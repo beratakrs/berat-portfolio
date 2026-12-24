@@ -1,0 +1,193 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+::selection {
+  background-color: #262626;
+  color: #fafafa;
+}
+
+:root {
+  color-scheme: dark;
+  --sh-class: #60a5fa;
+  --sh-identifier: #e5e5e5;
+  --sh-sign: #737373;
+  --sh-string: #34d399;
+  --sh-keyword: #f87171;
+  --sh-comment: #737373;
+  --sh-jsxliterals: #a78bfa;
+  --sh-property: #fb923c;
+  --sh-entity: #fb923c;
+}
+
+html {
+  min-width: 360px;
+  background-color: #08090B;
+  color: #F4F4F6;
+  font-family: var(--font-sans);
+}
+
+body {
+  overflow-x: clip;
+  background-color: #08090B;
+  letter-spacing: 0.005em;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+}
+
+:focus-visible {
+  outline: 2px solid #F2B705;
+  outline-offset: 3px;
+}
+
+.prose .anchor {
+  @apply absolute invisible no-underline;
+
+  margin-left: -1em;
+  padding-right: 0.5em;
+  width: 80%;
+  max-width: 700px;
+  cursor: pointer;
+}
+
+.anchor:hover {
+  @apply visible;
+}
+
+.prose a {
+  @apply underline transition-all decoration-neutral-600 hover:decoration-neutral-300 underline-offset-2 decoration-[0.1em];
+}
+
+.prose .anchor:after {
+  @apply text-neutral-700;
+  content: '#';
+}
+
+.prose *:hover > .anchor {
+  @apply visible;
+}
+
+.prose pre {
+  @apply bg-[#111318] rounded-lg overflow-x-auto border border-white/[0.08] py-3 px-4 text-sm font-mono;
+}
+
+.prose code {
+  @apply px-1.5 py-0.5 rounded-md bg-[#111318] border border-white/[0.08] font-mono text-[0.875em];
+}
+
+.prose pre code {
+  @apply p-0 bg-transparent border-0;
+  line-height: 1.6;
+}
+
+.prose code span {
+  @apply font-medium;
+}
+
+.prose img {
+  @apply m-0;
+}
+
+.prose p {
+  @apply my-4 text-neutral-300 leading-relaxed;
+}
+
+.prose h1 {
+  @apply text-3xl font-semibold tracking-tight mt-6 mb-2 text-neutral-100;
+}
+
+.prose h2 {
+  @apply text-xl font-semibold tracking-tight mt-8 mb-3 text-neutral-100;
+}
+
+.prose h3 {
+  @apply text-lg font-semibold tracking-tight mt-6 mb-2 text-neutral-100;
+}
+
+.prose h4 {
+  @apply text-base font-semibold tracking-tight mt-6 mb-2 text-neutral-100;
+}
+
+.prose strong {
+  @apply font-semibold text-neutral-100;
+}
+
+.prose ul {
+  @apply list-disc pl-6 text-neutral-300 space-y-1;
+}
+
+.prose ol {
+  @apply list-decimal pl-6 text-neutral-300 space-y-1;
+}
+
+.prose > :first-child {
+  margin-top: 1.25em !important;
+  margin-bottom: 1.25em !important;
+}
+
+pre::-webkit-scrollbar {
+  display: none;
+}
+
+pre {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+input[type='text'],
+input[type='email'] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+table {
+  display: block;
+  max-width: fit-content;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.title {
+  text-wrap: balance;
+}
+
+@keyframes settleIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes marqueeScroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.animate-settle { animation: settleIn 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-settle-delay-1 { animation: settleIn 520ms cubic-bezier(0.16, 1, 0.3, 1) 70ms both; }
+.animate-settle-delay-2 { animation: settleIn 520ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both; }
+.animate-settle-delay-3 { animation: settleIn 520ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both; }
+.animate-marquee { animation: marqueeScroll 34s linear infinite; }
+.animate-marquee:hover { animation-play-state: paused; }
+
+.bento-spotlight { position: relative; }
+.bento-spotlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: radial-gradient(460px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(242, 183, 5, 0.08), transparent 62%);
+}
+.bento-spotlight:hover::after { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-settle, .animate-settle-delay-1, .animate-settle-delay-2, .animate-settle-delay-3, .animate-marquee { animation: none !important; transition: none !important; }
+}

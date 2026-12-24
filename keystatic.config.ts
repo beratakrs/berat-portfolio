@@ -1,0 +1,161 @@
+import { config, fields, collection, singleton } from '@keystatic/core'
+
+const githubRepo = process.env.NEXT_PUBLIC_KEYSTATIC_GITHUB_REPO
+const isProd = process.env.NODE_ENV === 'production'
+
+function getStorage() {
+  if (isProd && githubRepo && githubRepo.includes('/')) {
+    const [owner, name] = githubRepo.split('/')
+    return {
+      kind: 'github' as const,
+      repo: { owner, name },
+    }
+  }
+  return { kind: 'local' as const }
+}
+
+export default config({
+  storage: getStorage(),
+  ui: {
+    brand: {
+      name: 'Berat Akarsu CMS',
+    },
+  },
+  singletons: {
+    hero: singleton({
+      label: 'Ana Sayfa (Hero & Fotoğraf)',
+      path: 'content/hero',
+      format: { data: 'json' },
+      schema: {
+        headline: fields.text({
+          label: 'Ana Başlık',
+          multiline: true,
+        }),
+        description: fields.text({
+          label: 'Kısa Açıklama',
+          multiline: true,
+        }),
+        image: fields.image({
+          label: 'Hero Fotoğrafı',
+          directory: 'public/images/portfolio',
+          publicPath: '/images/portfolio/',
+        }),
+        alt: fields.text({
+          label: 'Fotoğraf Açıklaması (Alt)',
+        }),
+        captionKicker: fields.text({
+          label: 'Görsel Üst Etiketi (örn. Güncel Odak · 2026)',
+        }),
+        captionTitle: fields.text({
+          label: 'Görsel Alt Başlığı',
+        }),
+      },
+    }),
+  },
+  collections: {
+    posts: collection({
+      label: 'Blog Yazıları',
+      slugField: 'title',
+      path: 'app/blog/posts/*',
+      format: { contentField: 'content' },
+      schema: {
+        title: fields.slug({ name: { label: 'Başlık' } }),
+        publishedAt: fields.date({
+          label: 'Yayın Tarihi',
+          validation: { isRequired: true },
+        }),
+        summary: fields.text({
+          label: 'Özet',
+          multiline: true,
+          validation: { isRequired: true },
+        }),
+        image: fields.image({
+          label: 'Kapak Görseli (Opsiyonel)',
+          directory: 'public/images/blog',
+          publicPath: '/images/blog/',
+        }),
+        content: fields.mdx({
+          label: 'İçerik',
+          extension: 'mdx',
+          options: {
+            image: {
+              directory: 'public/images/blog',
+              publicPath: '/images/blog/',
+            },
+          },
+        }),
+      },
+    }),
+    projects: collection({
+      label: 'Projeler',
+      slugField: 'title',
+      path: 'content/projects/*',
+      format: { data: 'json' },
+      schema: {
+        title: fields.slug({ name: { label: 'Proje Adı' } }),
+        order: fields.integer({
+          label: 'Sıralama',
+          defaultValue: 1,
+        }),
+        category: fields.select({
+          label: 'Kategori',
+          options: [
+            { label: 'Web Platformu', value: 'Web Platformu' },
+            { label: 'Otonom Sistemler', value: 'Otonom Sistemler' },
+            { label: 'Eğitim', value: 'Eğitim' },
+            { label: 'Yapay Zeka', value: 'Yapay Zeka' },
+          ],
+          defaultValue: 'Web Platformu',
+        }),
+        year: fields.text({ label: 'Yıl', defaultValue: '2026' }),
+        role: fields.text({ label: 'Rol' }),
+        summary: fields.text({ label: 'Kısa Özet', multiline: true }),
+        stack: fields.array(fields.text({ label: 'Teknoloji' }), {
+          label: 'Teknoloji Yığını',
+          itemLabel: (props) => props.value || 'Teknoloji',
+        }),
+        highlightMetric: fields.text({ label: 'Öne Çıkan Etiket' }),
+        visualType: fields.select({
+          label: 'Görsel Tipi',
+          options: [
+            { label: 'Fotoğraf', value: 'image' },
+            { label: 'Veri Akışı (Animasyon)', value: 'datastream' },
+            { label: 'Topografya (Animasyon)', value: 'topography' },
+          ],
+          defaultValue: 'image',
+        }),
+        image: fields.image({
+          label: 'Proje Fotoğrafı',
+          directory: 'public/images/portfolio',
+          publicPath: '/images/portfolio/',
+        }),
+        imageAlt: fields.text({ label: 'Fotoğraf Açıklaması (Alt)' }),
+        featured: fields.checkbox({
+          label: 'Öne Çıkan Büyük Kart',
+          defaultValue: false,
+        }),
+        bentoSpan: fields.text({
+          label: 'Grid Boyutu (Tailwind)',
+          defaultValue: 'md:col-span-3 lg:col-span-4 lg:row-span-1',
+        }),
+        client: fields.text({ label: 'Bağlam / Müşteri' }),
+        problem: fields.text({ label: 'Problem', multiline: true }),
+        architecture: fields.text({ label: 'Mimari Karar', multiline: true }),
+        outcome: fields.text({ label: 'Ölçülen Sonuç', multiline: true }),
+        metrics: fields.array(
+          fields.object({
+            value: fields.text({ label: 'Değer' }),
+            label: fields.text({ label: 'Açıklama' }),
+          }),
+          {
+            label: 'Proje Metrikleri',
+            itemLabel: (props) =>
+              `${props.fields.value.value || 'Değer'} — ${props.fields.label.value || ''}`,
+          }
+        ),
+        repoLabel: fields.text({ label: 'Repo / Domain Etiketi' }),
+        demoSlug: fields.text({ label: 'Demo Slug' }),
+      },
+    }),
+  },
+})

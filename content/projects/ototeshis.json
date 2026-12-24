@@ -1,0 +1,26 @@
+{
+  "title": "ototeshis.com.tr",
+  "order": 1,
+  "category": "Web Platformu",
+  "year": "2026",
+  "role": "Kurucu Geliştirici",
+  "summary": "Araç kronik sorunları kataloğu, karşılaştırma ve topluluk platformu.",
+  "stack": ["Next.js", "Supabase", "Vercel", "SEO"],
+  "highlightMetric": "Canlı platform",
+  "visualType": "image",
+  "image": "/images/portfolio/hero.jpg",
+  "imageAlt": "Karanlık bir geliştirici çalışma alanı",
+  "featured": true,
+  "bentoSpan": "md:col-span-6 lg:col-span-7 lg:row-span-2",
+  "client": "Bağımsız ürün",
+  "problem": "Araç sahipleri kronik sorunları dağınık forumlarda arıyor, model ve motor seçeneklerini karşılaştırmakta zorlanıyordu.",
+  "architecture": "Next.js App Router, Supabase veri modeli ve SEO odaklı içerik sayfaları tek bir üretim platformunda birleştirildi.",
+  "outcome": "Araç arızalarını keşfetmeyi, karşılaştırmayı ve topluluk katkısıyla doğrulamayı kolaylaştıran ölçeklenebilir bir temel oluşturuldu.",
+  "metrics": [
+    { "value": "Next.js", "label": "Üretim web uygulaması" },
+    { "value": "Supabase", "label": "Veri ve topluluk altyapısı" },
+    { "value": "SEO", "label": "Organik keşif odaklı yapı" }
+  ],
+  "repoLabel": "ototeshis.com.tr",
+  "demoSlug": "ototeshis"
+}
