@@ -90,6 +90,7 @@ export function getProjects(): ProjectItem[] {
           metrics: Array.isArray(raw.metrics) ? raw.metrics : [],
           repoLabel: raw.repoLabel || '',
           demoSlug: raw.demoSlug || slug,
+          url: raw.url || undefined,
         } satisfies ProjectItem,
       }
     })

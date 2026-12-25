@@ -169,6 +169,7 @@ export default config({
         ),
         repoLabel: fields.text({ label: 'Repo / Domain Etiketi' }),
         demoSlug: fields.text({ label: 'Demo Slug' }),
+        url: fields.url({ label: 'Canlı Site / Bağlantı (Opsiyonel)' }),
       },
     }),
   },

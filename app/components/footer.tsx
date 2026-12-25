@@ -10,17 +10,6 @@ export default function Footer() {
               className="flex items-center gap-1 transition-colors hover:text-[#F4F4F6]"
               rel="noopener noreferrer"
               target="_blank"
-              href="/rss"
-            >
-              <span>rss</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-          </li>
-          <li>
-            <a
-              className="flex items-center gap-1 transition-colors hover:text-[#F4F4F6]"
-              rel="noopener noreferrer"
-              target="_blank"
               href="https://github.com/beratakrs"
             >
               <span>github</span>

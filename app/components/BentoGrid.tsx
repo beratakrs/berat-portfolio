@@ -28,7 +28,7 @@ export function BentoGrid({
       ? projects
       : projects.filter((project) => project.category === activeCategory)
 
-  const pointer = (event: MouseEvent<HTMLButtonElement>) => {
+  const pointer = (event: MouseEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()
     event.currentTarget.style.setProperty(
       '--mouse-x',
@@ -87,13 +87,20 @@ export function BentoGrid({
             const project = localizeProject(rawProject, locale)
             const featured = activeCategory === 'Tümü' && project.featured
             return (
-              <button
+              <div
                 key={project.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelectProject(rawProject)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    onSelectProject(rawProject)
+                  }
+                }}
                 onMouseMove={pointer}
                 aria-label={`${project.title} ${t.openProjectSuffix}`}
-                className={`bento-spotlight group relative flex min-h-[310px] flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111318] text-left transition-all hover:-translate-y-1 hover:border-white/[0.2] ${featured ? 'min-h-[440px] lg:min-h-[540px]' : ''} ${activeCategory === 'Tümü' ? project.bentoSpan : 'md:col-span-3 lg:col-span-6'}`}
+                className={`bento-spotlight group relative flex min-h-[310px] cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111318] text-left transition-all hover:-translate-y-1 hover:border-white/[0.2] ${featured ? 'min-h-[440px] lg:min-h-[540px]' : ''} ${activeCategory === 'Tümü' ? project.bentoSpan : 'md:col-span-3 lg:col-span-6'}`}
               >
                 {project.visualType === 'image' && project.image ? (
                   <div
@@ -126,9 +133,22 @@ export function BentoGrid({
                       <span className="mx-2 text-[#565C6B]">·</span>
                       <span className="font-mono">{project.year}</span>
                     </p>
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.1] text-[#F2B705]">
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
+                    {project.url ? (
+                      <a
+                        href={project.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(event) => event.stopPropagation()}
+                        aria-label={`${project.title} — ${UI_COPY[locale].modal.visitSite}`}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#F2B705]/40 bg-[#F2B705]/10 text-[#F2B705] transition-colors hover:bg-[#F2B705] hover:text-[#08090B]"
+                      >
+                        <ArrowUpRight className="h-4 w-4" />
+                      </a>
+                    ) : (
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.1] text-[#F2B705]">
+                        <ArrowUpRight className="h-4 w-4" />
+                      </span>
+                    )}
                   </div>
                   <h3 className="mt-5 font-display text-xl font-semibold tracking-tight text-[#F4F4F6] sm:text-2xl">
                     {project.title}
@@ -136,16 +156,30 @@ export function BentoGrid({
                   <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[#A1A6B2] sm:text-base">
                     {project.summary}
                   </p>
-                  <div className="mt-6 border-t border-white/[0.1] pt-4">
-                    <p className="truncate text-xs text-[#888E9C]">
-                      {project.stack.join(' / ')}
-                    </p>
-                    <p className="mt-2 font-mono text-xs font-medium text-[#F2B705]">
-                      {project.highlightMetric}
-                    </p>
+                  <div className="mt-6 flex flex-wrap items-end justify-between gap-3 border-t border-white/[0.1] pt-4">
+                    <div className="min-w-0">
+                      <p className="truncate text-xs text-[#888E9C]">
+                        {project.stack.join(' / ')}
+                      </p>
+                      <p className="mt-2 font-mono text-xs font-medium text-[#F2B705]">
+                        {project.highlightMetric}
+                      </p>
+                    </div>
+                    {project.url && (
+                      <a
+                        href={project.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(event) => event.stopPropagation()}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#F2B705] px-3.5 py-2 text-xs font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948]"
+                      >
+                        <span>{project.repoLabel || project.title}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    )}
                   </div>
                 </div>
-              </button>
+              </div>
             )
           })}
         </div>

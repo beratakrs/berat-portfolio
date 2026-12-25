@@ -31,6 +31,7 @@ export interface ProjectItem {
   metrics: ProjectMetric[]
   repoLabel: string
   demoSlug: string
+  url?: string
 }
 
 export const HERO_MEDIA = {
@@ -81,6 +82,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     repoLabel: 'ototeshis.com.tr',
     demoSlug: 'ototeshis',
+    url: 'https://ototeshis.com.tr',
   },
   {
     id: 'pid-lidar',
