@@ -100,3 +100,58 @@ export function getProjects(): ProjectItem[] {
     return PROJECTS
   }
 }
+
+export type GoalStatus = 'planned' | 'in_progress' | 'completed'
+
+export type GoalCategory =
+  | 'Yazılım'
+  | 'Otonom / Robotik'
+  | 'Kariyer'
+  | 'Kişisel'
+
+export interface GoalItem {
+  id: string
+  title: string
+  titleEn?: string
+  order: number
+  year: string
+  category: GoalCategory
+  status: GoalStatus
+  summary: string
+  summaryEn?: string
+  targetMetric?: string
+  targetMetricEn?: string
+  url?: string
+}
+
+export function getGoals(): GoalItem[] {
+  try {
+    const dir = path.join(process.cwd(), 'content', 'goals')
+    if (!fs.existsSync(dir)) return []
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json'))
+    if (files.length === 0) return []
+
+    const items: GoalItem[] = files.map((file) => {
+      const slug = path.basename(file, '.json')
+      const raw = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf-8'))
+      return {
+        id: slug,
+        title: raw.title || slug,
+        titleEn: raw.titleEn || undefined,
+        order: typeof raw.order === 'number' ? raw.order : 99,
+        year: raw.year || '2027',
+        category: (raw.category || 'Yazılım') as GoalCategory,
+        status: (raw.status || 'in_progress') as GoalStatus,
+        summary: raw.summary || '',
+        summaryEn: raw.summaryEn || undefined,
+        targetMetric: raw.targetMetric || undefined,
+        targetMetricEn: raw.targetMetricEn || undefined,
+        url: raw.url || undefined,
+      }
+    })
+
+    return items.sort((a, b) => a.order - b.order)
+  } catch {
+    return []
+  }
+}

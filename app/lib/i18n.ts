@@ -8,6 +8,7 @@ export const UI_COPY = {
       projects: 'Projeler',
       approach: 'Yaklaşım',
       experience: 'Deneyim',
+      goals: 'Hedeflerim',
       blog: 'Blog',
       contactCta: 'İletişime Geç',
       mainNavLabel: 'Ana gezinme',
@@ -158,12 +159,35 @@ export const UI_COPY = {
       backToBlog: 'Tüm yazılara dön',
       empty: 'Henüz yayınlanmış yazı yok.',
     },
+    goals: {
+      kicker: 'Yol Haritası · 2027',
+      title: '2027 Hedeflerim',
+      description:
+        'Bu yıl odaklandığım ürün, mühendislik ve kişisel gelişim hedeflerimi burada açık şekilde takip ediyorum.',
+      progressLabel: 'Genel İlerleme',
+      completedOf: 'tamamlandı',
+      allFilter: 'Tümü',
+      statusLabels: {
+        planned: 'Planlandı',
+        in_progress: 'Devam Ediyor',
+        completed: 'Tamamlandı',
+      },
+      categoryLabels: {
+        Yazılım: 'Yazılım',
+        'Otonom / Robotik': 'Otonom / Robotik',
+        Kariyer: 'Kariyer',
+        Kişisel: 'Kişisel',
+      },
+      visitLink: 'Bağlantıyı Aç',
+      empty: 'Bu filtrede henüz hedef bulunmuyor.',
+    },
   },
   en: {
     nav: {
       projects: 'Projects',
       approach: 'Approach',
       experience: 'Experience',
+      goals: 'Goals',
       blog: 'Blog',
       contactCta: 'Get in Touch',
       mainNavLabel: 'Main navigation',
@@ -313,6 +337,28 @@ export const UI_COPY = {
       description: 'Notes on web development, architecture, and what I learn.',
       backToBlog: 'Back to all posts',
       empty: 'No published posts yet.',
+    },
+    goals: {
+      kicker: 'Roadmap · 2027',
+      title: '2027 Goals',
+      description:
+        'Publicly tracking the product, engineering, and personal growth milestones I am focusing on this year.',
+      progressLabel: 'Overall Progress',
+      completedOf: 'completed',
+      allFilter: 'All',
+      statusLabels: {
+        planned: 'Planned',
+        in_progress: 'In Progress',
+        completed: 'Completed',
+      },
+      categoryLabels: {
+        Yazılım: 'Software',
+        'Otonom / Robotik': 'Autonomous / Robotics',
+        Kariyer: 'Career',
+        Kişisel: 'Personal',
+      },
+      visitLink: 'Open Link',
+      empty: 'No goals in this filter yet.',
     },
   },
 } as const

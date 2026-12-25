@@ -8,7 +8,13 @@ import { UI_COPY } from 'app/lib/i18n'
 import { useLanguage } from './language-provider'
 import { LanguageSwitch } from './LanguageSwitch'
 
-type NavKey = 'projeler' | 'yaklasim' | 'deneyim' | 'blog'
+type NavKey = 'projeler' | 'yaklasim' | 'deneyim' | 'hedefler' | 'blog'
+
+function getInitialNavKey(pathname: string | null): NavKey {
+  if (pathname?.startsWith('/blog')) return 'blog'
+  if (pathname?.startsWith('/hedefler')) return 'hedefler'
+  return 'projeler'
+}
 
 export function Navbar() {
   const [open, setOpen] = useState(false)
@@ -16,8 +22,8 @@ export function Navbar() {
   const { locale } = useLanguage()
   const t = UI_COPY[locale].nav
 
-  const [activeKey, setActiveKey] = useState<NavKey>(
-    pathname?.startsWith('/blog') ? 'blog' : 'projeler'
+  const [activeKey, setActiveKey] = useState<NavKey>(() =>
+    getInitialNavKey(pathname)
   )
   const [ringReady, setRingReady] = useState(false)
 
@@ -26,6 +32,7 @@ export function Navbar() {
     projeler: null,
     yaklasim: null,
     deneyim: null,
+    hedefler: null,
     blog: null,
   })
 
@@ -33,6 +40,7 @@ export function Navbar() {
     { key: 'projeler', label: t.projects, href: '/#projeler' },
     { key: 'yaklasim', label: t.approach, href: '/#yaklasim' },
     { key: 'deneyim', label: t.experience, href: '/#deneyim' },
+    { key: 'hedefler', label: t.goals, href: '/hedefler' },
     { key: 'blog', label: t.blog, href: '/blog' },
   ]
 
@@ -58,6 +66,8 @@ export function Navbar() {
   useEffect(() => {
     if (pathname?.startsWith('/blog')) {
       setActiveKey('blog')
+    } else if (pathname?.startsWith('/hedefler')) {
+      setActiveKey('hedefler')
     } else if (pathname === '/') {
       const hash = window.location.hash.replace('#', '')
       if (hash === 'yaklasim' || hash === 'deneyim' || hash === 'projeler') {
@@ -72,7 +82,7 @@ export function Navbar() {
   useEffect(() => {
     if (pathname !== '/') return
 
-    const sectionIds: Exclude<NavKey, 'blog'>[] = [
+    const sectionIds: ('projeler' | 'yaklasim' | 'deneyim')[] = [
       'projeler',
       'yaklasim',
       'deneyim',
@@ -80,7 +90,7 @@ export function Navbar() {
 
     const onScroll = () => {
       const scrollMarker = window.scrollY + 180
-      let current: Exclude<NavKey, 'blog'> = 'projeler'
+      let current: 'projeler' | 'yaklasim' | 'deneyim' = 'projeler'
 
       for (const id of sectionIds) {
         const el = document.getElementById(id)
@@ -140,10 +150,7 @@ export function Navbar() {
           Berat Akarsu
         </a>
 
-        <nav
-          aria-label={t.mainNavLabel}
-          className="top-nav hidden md:flex"
-        >
+        <nav aria-label={t.mainNavLabel} className="top-nav hidden md:flex">
           <span
             ref={ringRef}
             className="top-nav-ring"
@@ -152,7 +159,7 @@ export function Navbar() {
           />
           {navItems.map((item, index) => {
             const isActive = activeKey === item.key
-            const isRoute = item.href.startsWith('/blog')
+            const isRoute = !item.href.startsWith('/#')
 
             if (isRoute) {
               return (
@@ -213,23 +220,44 @@ export function Navbar() {
       {open && (
         <div className="border-t border-white/[0.08] bg-[#0C0E12] px-5 py-5 md:hidden">
           <nav aria-label={t.mobileNavLabel} className="flex flex-col gap-1">
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => {
-                  setActiveKey(item.key)
-                  setOpen(false)
-                }}
-                className={`flex min-h-11 items-center rounded-lg px-3 text-base font-medium transition-colors ${
-                  activeKey === item.key
-                    ? 'border border-[#F2C13D]/50 bg-[#F2C13D]/10 text-[#F8D878]'
-                    : 'text-[#D2D6DF] hover:bg-white/[0.05] hover:text-white'
-                }`}
-              >
-                {item.label}
-              </a>
-            ))}
+            {navItems.map((item) => {
+              const isRoute = !item.href.startsWith('/#')
+              const className = `flex min-h-11 items-center rounded-lg px-3 text-base font-medium transition-colors ${
+                activeKey === item.key
+                  ? 'border border-[#F2C13D]/50 bg-[#F2C13D]/10 text-[#F8D878]'
+                  : 'text-[#D2D6DF] hover:bg-white/[0.05] hover:text-white'
+              }`
+
+              if (isRoute) {
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => {
+                      setActiveKey(item.key)
+                      setOpen(false)
+                    }}
+                    className={className}
+                  >
+                    {item.label}
+                  </Link>
+                )
+              }
+
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => {
+                    setActiveKey(item.key)
+                    setOpen(false)
+                  }}
+                  className={className}
+                >
+                  {item.label}
+                </a>
+              )
+            })}
             <a
               href="/#iletisim"
               onClick={() => setOpen(false)}

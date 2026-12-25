@@ -1,0 +1,13 @@
+import { GoalsPageClient } from 'app/components/goals-page-client'
+import { getGoals } from 'app/lib/content'
+
+export const metadata = {
+  title: '2027 Hedeflerim',
+  description:
+    '2027 yılı ürün, yazılım ve kişisel gelişim hedeflerim ve ilerleme durumları.',
+}
+
+export default function GoalsPage() {
+  const goals = getGoals()
+  return <GoalsPageClient goals={goals} />
+}

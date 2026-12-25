@@ -172,5 +172,59 @@ export default config({
         url: fields.url({ label: 'Canlı Site / Bağlantı (Opsiyonel)' }),
       },
     }),
+    goals: collection({
+      label: '2027 Hedeflerim',
+      slugField: 'title',
+      path: 'content/goals/*',
+      format: { data: 'json' },
+      schema: {
+        title: fields.slug({ name: { label: 'Hedef Başlığı (TR)' } }),
+        titleEn: fields.text({ label: 'Hedef Başlığı (EN - Opsiyonel)' }),
+        order: fields.integer({
+          label: 'Sıralama',
+          defaultValue: 1,
+        }),
+        year: fields.text({
+          label: 'Yıl',
+          defaultValue: '2027',
+        }),
+        category: fields.select({
+          label: 'Kategori',
+          options: [
+            { label: 'Yazılım', value: 'Yazılım' },
+            { label: 'Otonom / Robotik', value: 'Otonom / Robotik' },
+            { label: 'Kariyer', value: 'Kariyer' },
+            { label: 'Kişisel', value: 'Kişisel' },
+          ],
+          defaultValue: 'Yazılım',
+        }),
+        status: fields.select({
+          label: 'Durum',
+          options: [
+            { label: 'Planlandı', value: 'planned' },
+            { label: 'Devam Ediyor', value: 'in_progress' },
+            { label: 'Tamamlandı', value: 'completed' },
+          ],
+          defaultValue: 'in_progress',
+        }),
+        summary: fields.text({
+          label: 'Açıklama (TR)',
+          multiline: true,
+        }),
+        summaryEn: fields.text({
+          label: 'Açıklama (EN - Opsiyonel)',
+          multiline: true,
+        }),
+        targetMetric: fields.text({
+          label: 'Hedef Metrik (TR, örn. 100 Aktif Kullanıcı)',
+        }),
+        targetMetricEn: fields.text({
+          label: 'Hedef Metrik (EN - Opsiyonel)',
+        }),
+        url: fields.url({
+          label: 'İlgili Bağlantı (Opsiyonel)',
+        }),
+      },
+    }),
   },
 })
