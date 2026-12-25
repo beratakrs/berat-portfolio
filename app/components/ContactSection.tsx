@@ -1,14 +1,19 @@
 'use client'
 
-import { Copy, Send } from 'lucide-react'
+import { CheckCircle2, Copy, Loader2, Send } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { UI_COPY } from 'app/lib/i18n'
 import { useLanguage } from './language-provider'
 
+type FormStatus = 'idle' | 'submitting' | 'success' | 'error'
+
 export function ContactSection() {
   const [copied, setCopied] = useState(false)
   const [name, setName] = useState('')
+  const [senderEmail, setSenderEmail] = useState('')
   const [message, setMessage] = useState('')
+  const [botcheck, setBotcheck] = useState(false)
+  const [status, setStatus] = useState<FormStatus>('idle')
   const { locale } = useLanguage()
   const t = UI_COPY[locale].contact
   const email = 'beratakarsu2541@gmail.com'
@@ -21,17 +26,50 @@ export function ContactSection() {
     } catch {}
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const subject =
-      locale === 'en'
-        ? `Portfolio Inquiry — ${name.trim()}`
-        : `Portfolyo İletişim — ${name.trim()}`
-    const body =
-      locale === 'en'
-        ? `Name: ${name.trim()}\n\n${message.trim()}`
-        : `Ad Soyad: ${name.trim()}\n\n${message.trim()}`
-    window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    if (botcheck) return
+
+    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim()
+    if (!accessKey) {
+      setStatus('error')
+      return
+    }
+
+    setStatus('submitting')
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject: `Portfolyo Mesajı — ${name.trim()}`,
+          from_name: name.trim(),
+          name: name.trim(),
+          email: senderEmail.trim(),
+          replyto: senderEmail.trim(),
+          message: message.trim(),
+          botcheck: '',
+        }),
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data?.success) {
+        setStatus('success')
+        setName('')
+        setSenderEmail('')
+        setMessage('')
+      } else {
+        setStatus('error')
+      }
+    } catch {
+      setStatus('error')
+    }
   }
 
   return (
@@ -84,18 +122,47 @@ export function ContactSection() {
           className="rounded-2xl border border-white/[0.1] bg-[#111318] p-6 sm:p-8 lg:col-span-7"
           onSubmit={handleSubmit}
         >
-          <label className="block text-sm text-[#D2D6DF]">
-            {t.nameLabel}
-            <input
-              id="contact-name"
-              name="name"
-              required
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder={t.namePlaceholder}
-              className="mt-2 h-14 w-full rounded-xl border border-white/[0.1] bg-[#08090B] px-4 text-sm text-[#F4F4F6] outline-none placeholder:text-[#59616d] focus:border-[#F2B705]"
-            />
-          </label>
+          <input
+            type="checkbox"
+            name="botcheck"
+            checked={botcheck}
+            onChange={(event) => setBotcheck(event.target.checked)}
+            className="hidden"
+            tabIndex={-1}
+            autoComplete="off"
+          />
+          <div className="grid gap-5 sm:grid-cols-2">
+            <label className="text-sm text-[#D2D6DF]">
+              {t.nameLabel}
+              <input
+                id="contact-name"
+                name="name"
+                required
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value)
+                  if (status !== 'idle') setStatus('idle')
+                }}
+                placeholder={t.namePlaceholder}
+                className="mt-2 h-14 w-full rounded-xl border border-white/[0.1] bg-[#08090B] px-4 text-sm text-[#F4F4F6] outline-none placeholder:text-[#59616d] focus:border-[#F2B705]"
+              />
+            </label>
+            <label className="text-sm text-[#D2D6DF]">
+              {t.emailLabel}
+              <input
+                type="email"
+                name="email"
+                required
+                value={senderEmail}
+                onChange={(event) => {
+                  setSenderEmail(event.target.value)
+                  if (status !== 'idle') setStatus('idle')
+                }}
+                placeholder={t.emailPlaceholder}
+                className="mt-2 h-14 w-full rounded-xl border border-white/[0.1] bg-[#08090B] px-4 text-sm text-[#F4F4F6] outline-none placeholder:text-[#59616d] focus:border-[#F2B705]"
+              />
+            </label>
+          </div>
           <label className="mt-5 block text-sm text-[#D2D6DF]">
             {t.messageLabel}
             <textarea
@@ -103,19 +170,52 @@ export function ContactSection() {
               required
               rows={5}
               value={message}
-              onChange={(event) => setMessage(event.target.value)}
+              onChange={(event) => {
+                setMessage(event.target.value)
+                if (status !== 'idle') setStatus('idle')
+              }}
               placeholder={t.messagePlaceholder}
               className="mt-2 w-full resize-none rounded-xl border border-white/[0.1] bg-[#08090B] p-4 text-sm leading-relaxed text-[#F4F4F6] outline-none placeholder:text-[#59616d] focus:border-[#F2B705]"
             />
           </label>
+
+          {status === 'success' && (
+            <div
+              role="status"
+              className="mt-5 flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300"
+            >
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <span>{t.successMessage}</span>
+            </div>
+          )}
+
+          {status === 'error' && (
+            <div
+              role="alert"
+              className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+            >
+              {t.errorMessage}
+            </div>
+          )}
+
           <div className="mt-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <p className="text-sm text-[#9298A6]">{t.responseNote}</p>
             <button
               type="submit"
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#F2B705] px-6 py-3 text-sm font-semibold text-[#08090B] hover:bg-[#F7C948]"
+              disabled={status === 'submitting'}
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#F2B705] px-6 py-3 text-sm font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {t.submitCta}
-              <Send className="h-4 w-4" />
+              {status === 'submitting' ? (
+                <>
+                  {t.sendingCta}
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                </>
+              ) : (
+                <>
+                  {t.submitCta}
+                  <Send className="h-4 w-4" />
+                </>
+              )}
             </button>
           </div>
         </form>

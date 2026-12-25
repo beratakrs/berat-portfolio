@@ -138,13 +138,18 @@ export const UI_COPY = {
         'Web platformları, otomasyon ya da otonom sistemler üzerine bir fikriniz varsa detayları paylaşabilirsiniz.',
       nameLabel: 'Ad Soyad',
       namePlaceholder: 'Adınız Soyadınız',
-      emailLabel: 'E-posta',
-      emailPlaceholder: 'mail@ornek.com',
+      emailLabel: 'E-posta Adresiniz (Geri dönüş için)',
+      emailPlaceholder: 'ornek@mail.com',
       messageLabel: 'Proje veya Görüşme Özeti',
       messagePlaceholder:
         'Kapsam, hedefler veya fikrinizden kısaca bahsedebilirsiniz.',
       responseNote: 'Genellikle 24 saat içinde yanıtlıyorum.',
       submitCta: 'Mesaj Gönder',
+      sendingCta: 'Gönderiliyor...',
+      successMessage:
+        'Mesajınız başarıyla iletildi! En kısa sürede dönüş yapacağım.',
+      errorMessage:
+        'Mesaj gönderilirken bir sorun oluştu. Lütfen tekrar deneyin veya doğrudan e-posta gönderin.',
     },
     blog: {
       kicker: 'Yazılar · MDX',
@@ -289,13 +294,18 @@ export const UI_COPY = {
         'Have an idea around web platforms, automation, or autonomous systems? Feel free to share the details.',
       nameLabel: 'Full Name',
       namePlaceholder: 'Your Name',
-      emailLabel: 'Email',
+      emailLabel: 'Your Email (For reply)',
       emailPlaceholder: 'you@example.com',
       messageLabel: 'Project or Call Summary',
       messagePlaceholder:
         'Briefly describe the scope, goals, or your idea.',
       responseNote: 'I usually reply within 24 hours.',
       submitCta: 'Send Message',
+      sendingCta: 'Sending...',
+      successMessage:
+        'Your message has been sent! I will get back to you shortly.',
+      errorMessage:
+        'Something went wrong while sending your message. Please try again or email me directly.',
     },
     blog: {
       kicker: 'Writing · MDX',
