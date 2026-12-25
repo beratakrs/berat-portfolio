@@ -8,17 +8,10 @@ import { UI_COPY } from 'app/lib/i18n'
 import { useLanguage } from './language-provider'
 import { LanguageSwitch } from './LanguageSwitch'
 
-type NavKey =
-  | 'hakkimda'
-  | 'projeler'
-  | 'yaklasim'
-  | 'deneyim'
-  | 'hedefler'
-  | 'blog'
+type NavKey = 'hakkimda' | 'projeler' | 'deneyim' | 'hedefler' | 'blog'
 
 function getNavKeyFromPath(pathname: string | null): NavKey {
   if (pathname?.startsWith('/projeler')) return 'projeler'
-  if (pathname?.startsWith('/yaklasim')) return 'yaklasim'
   if (pathname?.startsWith('/deneyim')) return 'deneyim'
   if (pathname?.startsWith('/hedefler')) return 'hedefler'
   if (pathname?.startsWith('/blog')) return 'blog'
@@ -40,7 +33,6 @@ export function Navbar() {
   const itemRefs = useRef<Record<NavKey, HTMLAnchorElement | null>>({
     hakkimda: null,
     projeler: null,
-    yaklasim: null,
     deneyim: null,
     hedefler: null,
     blog: null,
@@ -49,7 +41,6 @@ export function Navbar() {
   const navItems: { key: NavKey; label: string; href: string }[] = [
     { key: 'hakkimda', label: t.about, href: '/' },
     { key: 'projeler', label: t.projects, href: '/projeler' },
-    { key: 'yaklasim', label: t.approach, href: '/yaklasim' },
     { key: 'deneyim', label: t.experience, href: '/deneyim' },
     { key: 'hedefler', label: t.goals, href: '/hedefler' },
     { key: 'blog', label: t.blog, href: '/blog' },
