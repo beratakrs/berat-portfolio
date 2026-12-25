@@ -1,15 +1,17 @@
 'use client'
 
 import { Copy, Send } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { UI_COPY } from 'app/lib/i18n'
 import { useLanguage } from './language-provider'
 
 export function ContactSection() {
   const [copied, setCopied] = useState(false)
+  const [name, setName] = useState('')
+  const [message, setMessage] = useState('')
   const { locale } = useLanguage()
   const t = UI_COPY[locale].contact
-  const email = 'iletisim@beratakarsu.dev'
+  const email = 'beratakarsu2541@gmail.com'
 
   const copyEmail = async () => {
     try {
@@ -17,6 +19,19 @@ export function ContactSection() {
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1600)
     } catch {}
+  }
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const subject =
+      locale === 'en'
+        ? `Portfolio Inquiry — ${name.trim()}`
+        : `Portfolyo İletişim — ${name.trim()}`
+    const body =
+      locale === 'en'
+        ? `Name: ${name.trim()}\n\n${message.trim()}`
+        : `Ad Soyad: ${name.trim()}\n\n${message.trim()}`
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
   }
 
   return (
@@ -67,38 +82,28 @@ export function ContactSection() {
         </div>
         <form
           className="rounded-2xl border border-white/[0.1] bg-[#111318] p-6 sm:p-8 lg:col-span-7"
-          action={`mailto:${email}`}
-          method="post"
-          encType="text/plain"
+          onSubmit={handleSubmit}
         >
-          <div className="grid gap-5 sm:grid-cols-2">
-            <label className="text-sm text-[#D2D6DF]">
-              {t.nameLabel}
-              <input
-                id="contact-name"
-                name="name"
-                required
-                placeholder={t.namePlaceholder}
-                className="mt-2 h-14 w-full rounded-xl border border-white/[0.1] bg-[#08090B] px-4 text-sm text-[#F4F4F6] outline-none placeholder:text-[#59616d] focus:border-[#F2B705]"
-              />
-            </label>
-            <label className="text-sm text-[#D2D6DF]">
-              {t.emailLabel}
-              <input
-                type="email"
-                name="email"
-                required
-                placeholder={t.emailPlaceholder}
-                className="mt-2 h-14 w-full rounded-xl border border-white/[0.1] bg-[#08090B] px-4 text-sm text-[#F4F4F6] outline-none placeholder:text-[#59616d] focus:border-[#F2B705]"
-              />
-            </label>
-          </div>
+          <label className="block text-sm text-[#D2D6DF]">
+            {t.nameLabel}
+            <input
+              id="contact-name"
+              name="name"
+              required
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder={t.namePlaceholder}
+              className="mt-2 h-14 w-full rounded-xl border border-white/[0.1] bg-[#08090B] px-4 text-sm text-[#F4F4F6] outline-none placeholder:text-[#59616d] focus:border-[#F2B705]"
+            />
+          </label>
           <label className="mt-5 block text-sm text-[#D2D6DF]">
             {t.messageLabel}
             <textarea
               name="message"
               required
               rows={5}
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
               placeholder={t.messagePlaceholder}
               className="mt-2 w-full resize-none rounded-xl border border-white/[0.1] bg-[#08090B] p-4 text-sm leading-relaxed text-[#F4F4F6] outline-none placeholder:text-[#59616d] focus:border-[#F2B705]"
             />
