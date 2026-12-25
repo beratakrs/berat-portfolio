@@ -140,14 +140,14 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#08090B]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 bg-[#08090B]/90 backdrop-blur-md">
       <div className="mx-auto flex h-[76px] max-w-[1280px] items-center justify-between gap-4 px-5 sm:gap-8 sm:px-8 lg:px-10">
         <a
           href="/#ust"
           onClick={() => setActiveKey('projeler')}
-          className="font-display text-lg font-semibold tracking-tight text-[#F4F4F6] transition-colors hover:text-[#F2B705]"
+          className="font-brand text-[26px] uppercase leading-none tracking-[0.06em] text-[#F4F4F6] transition-colors hover:text-[#F2B705]"
         >
-          Berat Akarsu
+          BERAT AKARSU
         </a>
 
         <nav aria-label={t.mainNavLabel} className="top-nav hidden md:flex">
