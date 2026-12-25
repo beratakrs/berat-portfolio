@@ -5,6 +5,7 @@ export type Locale = 'tr' | 'en'
 export const UI_COPY = {
   tr: {
     nav: {
+      about: 'Hakkımda',
       projects: 'Projeler',
       approach: 'Yaklaşım',
       experience: 'Deneyim',
@@ -184,6 +185,7 @@ export const UI_COPY = {
   },
   en: {
     nav: {
+      about: 'About',
       projects: 'Projects',
       approach: 'Approach',
       experience: 'Experience',

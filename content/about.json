@@ -1,0 +1,30 @@
+{
+  "kicker": "Hakkımda",
+  "kickerEn": "About Me",
+  "title": "Merhaba, ben Berat Akarsu.",
+  "titleEn": "Hi, I'm Berat Akarsu.",
+  "intro": "Ege Üniversitesi Bilgisayar Mühendisliği (%100 İngilizce) öğrencisiyim. Fikir aşamasından canlı ürüne kadar uçtan uca çalışan web platformları ve gerçek zamanlı otonom araç yazılımları geliştiriyorum.",
+  "introEn": "I'm a Computer Engineering (100% English) student at Ege University. I build end-to-end web platforms from idea to production, as well as real-time autonomous vehicle software.",
+  "body": "Yazılım geliştirirken sadece kod yazmaya değil, gerçek bir problemi en sade ve sürdürülebilir mimariyle çözmeye odaklanıyorum. Bir yanda Next.js, Supabase ve SEO odaklı kendi ürünlerimi (ototeshis.com.tr gibi) yayına alırken; diğer yanda TEKNOFEST Robotaksi hazırlıkları kapsamında Python, ROS 2, 2D LiDAR ve kontrol teorisi üzerine çalışıyorum.",
+  "bodyEn": "When building software, I focus not just on writing code, but on solving real problems with clean and sustainable architecture. On one side, I ship my own products like ototeshis.com.tr with Next.js, Supabase, and SEO; on the other, I work on Python, ROS 2, 2D LiDAR, and control theory for TEKNOFEST Robotaxi.",
+  "focusAreas": [
+    {
+      "title": "Full-stack Web Platformları",
+      "titleEn": "Full-stack Web Platforms",
+      "description": "Next.js, TypeScript, Supabase ve Vercel ile hızlı, SEO uyumlu ve ölçeklenebilir üretim uygulamaları.",
+      "descriptionEn": "Fast, SEO-friendly, scalable production web apps built with Next.js, TypeScript, Supabase, and Vercel."
+    },
+    {
+      "title": "Otonom Sistemler & Robotik",
+      "titleEn": "Autonomous Systems & Robotics",
+      "description": "ROS 2, 2D LiDAR algılama ve PID kontrol döngüleri ile simülasyon ve otonom sürüş yazılımları.",
+      "descriptionEn": "Simulation and autonomous driving software using ROS 2, 2D LiDAR perception, and PID control loops."
+    },
+    {
+      "title": "Yapay Zeka & Açık Kaynak",
+      "titleEn": "AI & Open Source",
+      "description": "Gemini API, OpenCV ve algoritma görselleştirme araçlarıyla öğrenmeyi ve üretkenliği hızlandıran projeler.",
+      "descriptionEn": "Projects accelerating learning and productivity with Gemini API, OpenCV, and algorithm visualization tools."
+    }
+  ]
+}

@@ -8,12 +8,21 @@ import { UI_COPY } from 'app/lib/i18n'
 import { useLanguage } from './language-provider'
 import { LanguageSwitch } from './LanguageSwitch'
 
-type NavKey = 'projeler' | 'yaklasim' | 'deneyim' | 'hedefler' | 'blog'
+type NavKey =
+  | 'hakkimda'
+  | 'projeler'
+  | 'yaklasim'
+  | 'deneyim'
+  | 'hedefler'
+  | 'blog'
 
-function getInitialNavKey(pathname: string | null): NavKey {
-  if (pathname?.startsWith('/blog')) return 'blog'
+function getNavKeyFromPath(pathname: string | null): NavKey {
+  if (pathname?.startsWith('/projeler')) return 'projeler'
+  if (pathname?.startsWith('/yaklasim')) return 'yaklasim'
+  if (pathname?.startsWith('/deneyim')) return 'deneyim'
   if (pathname?.startsWith('/hedefler')) return 'hedefler'
-  return 'projeler'
+  if (pathname?.startsWith('/blog')) return 'blog'
+  return 'hakkimda'
 }
 
 export function Navbar() {
@@ -23,12 +32,13 @@ export function Navbar() {
   const t = UI_COPY[locale].nav
 
   const [activeKey, setActiveKey] = useState<NavKey>(() =>
-    getInitialNavKey(pathname)
+    getNavKeyFromPath(pathname)
   )
   const [ringReady, setRingReady] = useState(false)
 
   const ringRef = useRef<HTMLSpanElement | null>(null)
   const itemRefs = useRef<Record<NavKey, HTMLAnchorElement | null>>({
+    hakkimda: null,
     projeler: null,
     yaklasim: null,
     deneyim: null,
@@ -37,9 +47,10 @@ export function Navbar() {
   })
 
   const navItems: { key: NavKey; label: string; href: string }[] = [
-    { key: 'projeler', label: t.projects, href: '/#projeler' },
-    { key: 'yaklasim', label: t.approach, href: '/#yaklasim' },
-    { key: 'deneyim', label: t.experience, href: '/#deneyim' },
+    { key: 'hakkimda', label: t.about, href: '/' },
+    { key: 'projeler', label: t.projects, href: '/projeler' },
+    { key: 'yaklasim', label: t.approach, href: '/yaklasim' },
+    { key: 'deneyim', label: t.experience, href: '/deneyim' },
     { key: 'hedefler', label: t.goals, href: '/hedefler' },
     { key: 'blog', label: t.blog, href: '/blog' },
   ]
@@ -64,47 +75,7 @@ export function Navbar() {
 
   // Sync active tab with route changes
   useEffect(() => {
-    if (pathname?.startsWith('/blog')) {
-      setActiveKey('blog')
-    } else if (pathname?.startsWith('/hedefler')) {
-      setActiveKey('hedefler')
-    } else if (pathname === '/') {
-      const hash = window.location.hash.replace('#', '')
-      if (hash === 'yaklasim' || hash === 'deneyim' || hash === 'projeler') {
-        setActiveKey(hash)
-      } else {
-        setActiveKey('projeler')
-      }
-    }
-  }, [pathname])
-
-  // Track visible section while scrolling on home page
-  useEffect(() => {
-    if (pathname !== '/') return
-
-    const sectionIds: ('projeler' | 'yaklasim' | 'deneyim')[] = [
-      'projeler',
-      'yaklasim',
-      'deneyim',
-    ]
-
-    const onScroll = () => {
-      const scrollMarker = window.scrollY + 180
-      let current: 'projeler' | 'yaklasim' | 'deneyim' = 'projeler'
-
-      for (const id of sectionIds) {
-        const el = document.getElementById(id)
-        if (el && el.offsetTop <= scrollMarker) {
-          current = id
-        }
-      }
-
-      setActiveKey((prev) => (prev === current ? prev : current))
-    }
-
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    setActiveKey(getNavKeyFromPath(pathname))
   }, [pathname])
 
   // Animate ring when activeKey changes
@@ -141,16 +112,16 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 bg-[#08090B]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-[76px] max-w-[1280px] items-center justify-between gap-4 px-5 sm:gap-8 sm:px-8 lg:px-10">
-        <a
-          href="/#ust"
-          onClick={() => setActiveKey('projeler')}
+      <div className="mx-auto flex h-[76px] max-w-[1280px] items-center justify-between gap-4 px-5 sm:gap-6 sm:px-8 lg:px-10">
+        <Link
+          href="/"
+          onClick={() => setActiveKey('hakkimda')}
           className="font-brand text-[26px] uppercase leading-none tracking-[0.06em] text-[#F4F4F6] transition-colors hover:text-[#F2B705]"
         >
           BERAT AKARSU
-        </a>
+        </Link>
 
-        <nav aria-label={t.mainNavLabel} className="top-nav hidden md:flex">
+        <nav aria-label={t.mainNavLabel} className="top-nav hidden lg:flex">
           <span
             ref={ringRef}
             className="top-nav-ring"
@@ -159,28 +130,9 @@ export function Navbar() {
           />
           {navItems.map((item, index) => {
             const isActive = activeKey === item.key
-            const isRoute = !item.href.startsWith('/#')
-
-            if (isRoute) {
-              return (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  ref={(el) => {
-                    itemRefs.current[item.key] = el
-                  }}
-                  aria-current={isActive ? 'page' : undefined}
-                  onClick={() => setActiveKey(item.key)}
-                  onKeyDown={(event) => handleKeyDown(event, index)}
-                  className="top-nav-item"
-                >
-                  {item.label}
-                </Link>
-              )
-            }
 
             return (
-              <a
+              <Link
                 key={item.key}
                 href={item.href}
                 ref={(el) => {
@@ -192,7 +144,7 @@ export function Navbar() {
                 className="top-nav-item"
               >
                 {item.label}
-              </a>
+              </Link>
             )
           })}
         </nav>
@@ -210,7 +162,7 @@ export function Navbar() {
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
             aria-label={open ? t.closeMenu : t.openMenu}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/[0.1] text-[#F4F4F6] md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/[0.1] text-[#F4F4F6] lg:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -218,46 +170,25 @@ export function Navbar() {
       </div>
 
       {open && (
-        <div className="border-t border-white/[0.08] bg-[#0C0E12] px-5 py-5 md:hidden">
+        <div className="border-t border-white/[0.08] bg-[#0C0E12] px-5 py-5 lg:hidden">
           <nav aria-label={t.mobileNavLabel} className="flex flex-col gap-1">
-            {navItems.map((item) => {
-              const isRoute = !item.href.startsWith('/#')
-              const className = `flex min-h-11 items-center rounded-lg px-3 text-base font-medium transition-colors ${
-                activeKey === item.key
-                  ? 'border border-[#F2C13D]/50 bg-[#F2C13D]/10 text-[#F8D878]'
-                  : 'text-[#D2D6DF] hover:bg-white/[0.05] hover:text-white'
-              }`
-
-              if (isRoute) {
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => {
-                      setActiveKey(item.key)
-                      setOpen(false)
-                    }}
-                    className={className}
-                  >
-                    {item.label}
-                  </Link>
-                )
-              }
-
-              return (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => {
-                    setActiveKey(item.key)
-                    setOpen(false)
-                  }}
-                  className={className}
-                >
-                  {item.label}
-                </a>
-              )
-            })}
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => {
+                  setActiveKey(item.key)
+                  setOpen(false)
+                }}
+                className={`flex min-h-11 items-center rounded-lg px-3 text-base font-medium transition-colors ${
+                  activeKey === item.key
+                    ? 'border border-[#F2C13D]/50 bg-[#F2C13D]/10 text-[#F8D878]'
+                    : 'text-[#D2D6DF] hover:bg-white/[0.05] hover:text-white'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
             <a
               href="/#iletisim"
               onClick={() => setOpen(false)}

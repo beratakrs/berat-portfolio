@@ -65,6 +65,52 @@ export default config({
         }),
       },
     }),
+    about: singleton({
+      label: 'Hakkımda',
+      path: 'content/about',
+      format: { data: 'json' },
+      schema: {
+        kicker: fields.text({ label: 'Üst Etiket (TR)' }),
+        kickerEn: fields.text({ label: 'Üst Etiket (EN - Opsiyonel)' }),
+        title: fields.text({ label: 'Başlık (TR)' }),
+        titleEn: fields.text({ label: 'Başlık (EN - Opsiyonel)' }),
+        intro: fields.text({
+          label: 'Giriş Paragrafı (TR)',
+          multiline: true,
+        }),
+        introEn: fields.text({
+          label: 'Giriş Paragrafı (EN - Opsiyonel)',
+          multiline: true,
+        }),
+        body: fields.text({
+          label: 'Detaylı Tanıtım (TR)',
+          multiline: true,
+        }),
+        bodyEn: fields.text({
+          label: 'Detaylı Tanıtım (EN - Opsiyonel)',
+          multiline: true,
+        }),
+        focusAreas: fields.array(
+          fields.object({
+            title: fields.text({ label: 'Alan Başlığı (TR)' }),
+            titleEn: fields.text({ label: 'Alan Başlığı (EN - Opsiyonel)' }),
+            description: fields.text({
+              label: 'Açıklama (TR)',
+              multiline: true,
+            }),
+            descriptionEn: fields.text({
+              label: 'Açıklama (EN - Opsiyonel)',
+              multiline: true,
+            }),
+          }),
+          {
+            label: 'Neler Yapıyorum? (Odak Alanları)',
+            itemLabel: (props) =>
+              props.fields.title.value || 'Odak Alanı',
+          }
+        ),
+      },
+    }),
   },
   collections: {
     posts: collection({

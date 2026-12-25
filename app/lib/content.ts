@@ -155,3 +155,86 @@ export function getGoals(): GoalItem[] {
     return []
   }
 }
+
+export interface AboutFocusArea {
+  title: string
+  titleEn?: string
+  description: string
+  descriptionEn?: string
+}
+
+export interface AboutContent {
+  kicker: string
+  kickerEn?: string
+  title: string
+  titleEn?: string
+  intro: string
+  introEn?: string
+  body: string
+  bodyEn?: string
+  focusAreas: AboutFocusArea[]
+}
+
+const DEFAULT_ABOUT: AboutContent = {
+  kicker: 'Hakkımda',
+  kickerEn: 'About Me',
+  title: 'Merhaba, ben Berat Akarsu.',
+  titleEn: "Hi, I'm Berat Akarsu.",
+  intro:
+    'Ege Üniversitesi Bilgisayar Mühendisliği (%100 İngilizce) öğrencisiyim. Fikir aşamasından canlı ürüne kadar uçtan uca çalışan web platformları ve gerçek zamanlı otonom araç yazılımları geliştiriyorum.',
+  introEn:
+    "I'm a Computer Engineering (100% English) student at Ege University. I build end-to-end web platforms from idea to production, as well as real-time autonomous vehicle software.",
+  body: 'Yazılım geliştirirken sadece kod yazmaya değil, gerçek bir problemi en sade ve sürdürülebilir mimariyle çözmeye odaklanıyorum. Bir yanda Next.js, Supabase ve SEO odaklı kendi ürünlerimi (ototeshis.com.tr gibi) yayına alırken; diğer yanda TEKNOFEST Robotaksi hazırlıkları kapsamında Python, ROS 2, 2D LiDAR ve kontrol teorisi üzerine çalışıyorum.',
+  bodyEn:
+    'When building software, I focus not just on writing code, but on solving real problems with clean and sustainable architecture. On one side, I ship my own products like ototeshis.com.tr with Next.js, Supabase, and SEO; on the other, I work on Python, ROS 2, 2D LiDAR, and control theory for TEKNOFEST Robotaxi.',
+  focusAreas: [
+    {
+      title: 'Full-stack Web Platformları',
+      titleEn: 'Full-stack Web Platforms',
+      description:
+        'Next.js, TypeScript, Supabase ve Vercel ile hızlı, SEO uyumlu ve ölçeklenebilir üretim uygulamaları.',
+      descriptionEn:
+        'Fast, SEO-friendly, scalable production web apps built with Next.js, TypeScript, Supabase, and Vercel.',
+    },
+    {
+      title: 'Otonom Sistemler & Robotik',
+      titleEn: 'Autonomous Systems & Robotics',
+      description:
+        'ROS 2, 2D LiDAR algılama ve PID kontrol döngüleri ile simülasyon ve otonom sürüş yazılımları.',
+      descriptionEn:
+        'Simulation and autonomous driving software using ROS 2, 2D LiDAR perception, and PID control loops.',
+    },
+    {
+      title: 'Yapay Zeka & Açık Kaynak',
+      titleEn: 'AI & Open Source',
+      description:
+        'Gemini API, OpenCV ve algoritma görselleştirme araçlarıyla öğrenmeyi ve üretkenliği hızlandıran projeler.',
+      descriptionEn:
+        'Projects accelerating learning and productivity with Gemini API, OpenCV, and algorithm visualization tools.',
+    },
+  ],
+}
+
+export function getAboutContent(): AboutContent {
+  try {
+    const filePath = path.join(process.cwd(), 'content', 'about.json')
+    if (!fs.existsSync(filePath)) return DEFAULT_ABOUT
+    const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'))
+    return {
+      kicker: raw.kicker || DEFAULT_ABOUT.kicker,
+      kickerEn: raw.kickerEn || DEFAULT_ABOUT.kickerEn,
+      title: raw.title || DEFAULT_ABOUT.title,
+      titleEn: raw.titleEn || DEFAULT_ABOUT.titleEn,
+      intro: raw.intro || DEFAULT_ABOUT.intro,
+      introEn: raw.introEn || DEFAULT_ABOUT.introEn,
+      body: raw.body || DEFAULT_ABOUT.body,
+      bodyEn: raw.bodyEn || DEFAULT_ABOUT.bodyEn,
+      focusAreas:
+        Array.isArray(raw.focusAreas) && raw.focusAreas.length > 0
+          ? raw.focusAreas
+          : DEFAULT_ABOUT.focusAreas,
+    }
+  } catch {
+    return DEFAULT_ABOUT
+  }
+}
