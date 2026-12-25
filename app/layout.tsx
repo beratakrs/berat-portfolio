@@ -1,15 +1,15 @@
 import './global.css'
 import type { Metadata } from 'next'
-import { Bebas_Neue } from 'next/font/google'
+import { Anton } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { SiteShell } from './components/site-shell'
 import { baseUrl } from './sitemap'
 
-const bebasNeue = Bebas_Neue({
+const anton = Anton({
   weight: '400',
   subsets: ['latin', 'latin-ext'],
-  variable: '--font-bebas-neue',
+  variable: '--font-anton',
   display: 'swap',
 })
 
@@ -51,7 +51,7 @@ export default function RootLayout({
   return (
     <html
       lang="tr"
-      className={`${bebasNeue.variable} dark text-[#F4F4F6] bg-[#08090B]`}
+      className={`${anton.variable} dark text-[#F4F4F6] bg-[#08090B]`}
     >
       <body className="antialiased min-h-screen font-sans selection:bg-[#F2B705] selection:text-[#08090B]">
         <SiteShell>{children}</SiteShell>

@@ -116,9 +116,13 @@ export function Navbar() {
         <Link
           href="/"
           onClick={() => setActiveKey('hakkimda')}
-          className="font-brand text-[26px] uppercase leading-none tracking-[0.06em] text-[#F4F4F6] transition-colors hover:text-[#F2B705]"
+          aria-label="Berat Akarsu — ana sayfa"
+          className="brand-wordmark"
         >
-          BERAT AKARSU
+          Berat Akarsu
+          <span className="brand-wordmark__fill" aria-hidden="true">
+            Berat Akarsu
+          </span>
         </Link>
 
         <nav aria-label={t.mainNavLabel} className="top-nav hidden lg:flex">

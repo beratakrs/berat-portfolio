@@ -4,7 +4,7 @@
   --font-display: Inter, ui-sans-serif, system-ui, sans-serif;
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-brand: var(--font-bebas-neue), 'Bebas Neue', Impact, sans-serif;
+  --font-brand: var(--font-anton), 'Anton', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
 }
 
 ::selection {
@@ -369,5 +369,61 @@ table {
   .top-nav-ring,
   .top-nav-item {
     transition: none;
+  }
+}
+
+/* ---------- Animated Brand Wordmark ---------- */
+.brand-wordmark {
+  --wm-paper: #f4f2ee;
+  --wm-gold: #e0ad27;
+
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  color: var(--wm-paper);
+  font-family: var(--font-brand);
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.brand-wordmark__fill {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: var(--wm-gold);
+  white-space: nowrap;
+  pointer-events: none;
+  clip-path: inset(0 100% 0 0);
+  filter: drop-shadow(0 0 24px rgba(224, 173, 39, 0.35));
+  transition:
+    clip-path 1000ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 1000ms ease;
+  will-change: clip-path;
+}
+
+.brand-wordmark:hover .brand-wordmark__fill,
+.brand-wordmark:focus-visible .brand-wordmark__fill {
+  clip-path: inset(0 0 0 0);
+  filter: drop-shadow(0 0 30px rgba(224, 173, 39, 0.5));
+}
+
+.brand-wordmark:focus-visible {
+  outline: 2px solid var(--wm-gold);
+  outline-offset: 8px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-wordmark__fill {
+    transition:
+      clip-path 160ms linear,
+      filter 160ms linear;
   }
 }
