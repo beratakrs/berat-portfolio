@@ -14,6 +14,10 @@ export interface HeroContent {
   alt: string
   captionKicker: string
   captionTitle: string
+  headlineEn?: string
+  descriptionEn?: string
+  captionKickerEn?: string
+  captionTitleEn?: string
 }
 
 const DEFAULT_HERO: HeroContent = {
@@ -39,6 +43,10 @@ export function getHeroContent(): HeroContent {
       alt: raw.alt || DEFAULT_HERO.alt,
       captionKicker: raw.captionKicker || DEFAULT_HERO.captionKicker,
       captionTitle: raw.captionTitle || DEFAULT_HERO.captionTitle,
+      headlineEn: raw.headlineEn || undefined,
+      descriptionEn: raw.descriptionEn || undefined,
+      captionKickerEn: raw.captionKickerEn || undefined,
+      captionTitleEn: raw.captionTitleEn || undefined,
     }
   } catch {
     return DEFAULT_HERO

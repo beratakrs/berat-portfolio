@@ -49,6 +49,20 @@ export default config({
         captionTitle: fields.text({
           label: 'Görsel Alt Başlığı',
         }),
+        headlineEn: fields.text({
+          label: 'Ana Başlık (İngilizce - Opsiyonel)',
+          multiline: true,
+        }),
+        descriptionEn: fields.text({
+          label: 'Kısa Açıklama (İngilizce - Opsiyonel)',
+          multiline: true,
+        }),
+        captionKickerEn: fields.text({
+          label: 'Görsel Üst Etiketi (İngilizce - Opsiyonel)',
+        }),
+        captionTitleEn: fields.text({
+          label: 'Görsel Alt Başlığı (İngilizce - Opsiyonel)',
+        }),
       },
     }),
   },

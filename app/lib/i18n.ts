@@ -1,0 +1,426 @@
+import type { ProjectCategory, ProjectItem } from 'app/data/projects'
+
+export type Locale = 'tr' | 'en'
+
+export const UI_COPY = {
+  tr: {
+    nav: {
+      projects: 'Projeler',
+      approach: 'Yaklaşım',
+      experience: 'Deneyim',
+      blog: 'Blog',
+      contactCta: 'İletişime Geç',
+      mainNavLabel: 'Ana gezinme',
+      mobileNavLabel: 'Mobil gezinme',
+      openMenu: 'Menüyü aç',
+      closeMenu: 'Menüyü kapat',
+      languageSwitchLabel: 'Dil seçimi',
+    },
+    hero: {
+      tags: ['İzmir', 'Full-stack Geliştirme', 'Otonom Sistemler'],
+      exploreProjects: 'Projeleri İncele',
+      scheduleCall: 'Görüşme Planla',
+      defaultHeadline:
+        'Fikirleri çalışan ürünlere, karmaşık sistemleri sade deneyimlere dönüştürüyorum.',
+      defaultDescription:
+        'Ege Üniversitesi Bilgisayar Mühendisliği (%100 İngilizce) öğrencisiyim. Full-stack web platformları ve otonom araç yazılımları geliştiriyorum.',
+      defaultCaptionKicker: 'Güncel Odak · 2026',
+      defaultCaptionTitle: 'Full-stack platformlar ve otonom araç yazılımları',
+      metrics: [
+        {
+          value: 'Ege Üni.',
+          label: 'Bilgisayar Mühendisliği · %100 İngilizce',
+        },
+        {
+          value: '4 Proje',
+          label: 'Web, simülasyon, eğitim ve yapay zekâ odaklı çalışma',
+        },
+        {
+          value: 'Full-stack',
+          label: 'Ürün fikrinden üretim ve SEO optimizasyonuna',
+        },
+        {
+          value: 'ROS 2',
+          label: 'Otonom sürüş ve kontrol sistemleriyle pratik deneyim',
+        },
+      ],
+    },
+    marquee: [
+      'Seçili Çalışmalar',
+      'Full-stack Web',
+      'Otonom Sistemler',
+      'Ürün Mühendisliği',
+      'Açık Kaynak',
+      'Eğitim',
+    ],
+    projects: {
+      kicker: 'Seçili Arşiv',
+      title: 'Öne Çıkan Projeler',
+      categoriesLabel: 'Proje kategorileri',
+      openProjectSuffix: 'proje detaylarını aç',
+      categoryLabels: {
+        Tümü: 'Tümü',
+        'Web Platformu': 'Web Platformu',
+        'Otonom Sistemler': 'Otonom Sistemler',
+        Eğitim: 'Eğitim',
+        'Yapay Zeka': 'Yapay Zeka',
+      } as Record<ProjectCategory, string>,
+    },
+    modal: {
+      closeLabel: 'Proje penceresini kapat',
+      copyLink: 'Bağlantıyı Kopyala',
+      copiedLink: 'Bağlantı Kopyalandı',
+      problem: 'Problem',
+      architecture: 'Mimari Karar',
+      outcome: 'Ölçülen Sonuç',
+      techStack: 'Kullanılan Teknoloji:',
+      previous: 'Önceki',
+      next: 'Sonraki',
+    },
+    principles: {
+      kicker: 'Nasıl çalışıyorum',
+      title: 'Kod kadar düşünceyi de tasarlıyorum.',
+      description:
+        'Bir projeyi yalnızca teslim edilecek ekranlar olarak değil, zaman içinde büyüyecek bir sistem olarak ele alıyorum.',
+      items: [
+        {
+          number: '01.',
+          title: 'Önce çalışan sistem',
+          description:
+            'Fikri hızlıca doğrulanabilir küçük parçalara ayırır, gerçek kullanıcı ve gerçek veriyle ölçülebilen bir temel kurarım.',
+        },
+        {
+          number: '02.',
+          title: 'Sade ama ölçeklenebilir',
+          description:
+            'Bileşen sınırlarını, veri akışını ve sorumlulukları baştan netleştirerek büyüdükçe kırılmayan sistemler tasarlarım.',
+        },
+        {
+          number: '03.',
+          title: 'Öğrenilebilir deneyim',
+          description:
+            'Teknik olarak güçlü ürünlerin aynı zamanda anlaşılır, erişilebilir ve kullanıcıyı yönlendiren bir arayüze sahip olmasına önem veririm.',
+        },
+      ],
+    },
+    experience: {
+      kicker: 'Deneyim',
+      title: 'Şimdiye kadar.',
+      items: [
+        {
+          period: 'Güncel',
+          role: 'Bilgisayar Mühendisliği Öğrencisi',
+          company: 'Ege Üniversitesi · İzmir',
+          summary:
+            'Kendi ürünlerimi geliştirirken web platformları, veri yapıları ve otonom araç yazılımları üzerine çalışıyorum.',
+        },
+        {
+          period: '2025 – Güncel',
+          role: 'Full-stack Geliştirici',
+          company: 'Bağımsız projeler',
+          summary:
+            'Next.js ve Supabase tabanlı ürünler geliştiriyor, üretim süreçlerinde performans ve SEO konularına odaklanıyorum.',
+        },
+        {
+          period: '2024 – Güncel',
+          role: 'Robotik & Yazılım Geliştiricisi',
+          company: 'TEKNOFEST Robotaksi hazırlığı',
+          summary:
+            'PID kontrolü, 2D LiDAR ve ROS 2 bileşenlerini simülasyon ve otonom sürüş senaryolarında uyguluyorum.',
+        },
+      ],
+    },
+    contact: {
+      kicker: 'İş Birliği & Danışmanlık',
+      title: 'Bir sonraki ürününüz üzerine konuşalım.',
+      description:
+        'Web platformları, otomasyon ya da otonom sistemler üzerine bir fikriniz varsa detayları paylaşabilirsiniz.',
+      nameLabel: 'Ad Soyad',
+      namePlaceholder: 'Adınız Soyadınız',
+      emailLabel: 'E-posta',
+      emailPlaceholder: 'mail@ornek.com',
+      messageLabel: 'Proje veya Görüşme Özeti',
+      messagePlaceholder:
+        'Kapsam, hedefler veya fikrinizden kısaca bahsedebilirsiniz.',
+      responseNote: 'Genellikle 24 saat içinde yanıtlıyorum.',
+      submitCta: 'Mesaj Gönder',
+    },
+    blog: {
+      kicker: 'Yazılar · MDX',
+      title: 'Blog',
+      description: 'Web geliştirme, mimari ve öğrendiklerim üzerine notlar.',
+      backToBlog: 'Tüm yazılara dön',
+      empty: 'Henüz yayınlanmış yazı yok.',
+    },
+  },
+  en: {
+    nav: {
+      projects: 'Projects',
+      approach: 'Approach',
+      experience: 'Experience',
+      blog: 'Blog',
+      contactCta: 'Get in Touch',
+      mainNavLabel: 'Main navigation',
+      mobileNavLabel: 'Mobile navigation',
+      openMenu: 'Open menu',
+      closeMenu: 'Close menu',
+      languageSwitchLabel: 'Language selector',
+    },
+    hero: {
+      tags: ['İzmir', 'Full-stack Engineering', 'Autonomous Systems'],
+      exploreProjects: 'Explore Projects',
+      scheduleCall: 'Schedule a Call',
+      defaultHeadline:
+        'Turning ideas into working products and complex systems into simple experiences.',
+      defaultDescription:
+        'Computer Engineering (100% English) student at Ege University. Building full-stack web platforms and autonomous vehicle software.',
+      defaultCaptionKicker: 'Current Focus · 2026',
+      defaultCaptionTitle: 'Full-stack platforms & autonomous vehicle software',
+      metrics: [
+        {
+          value: 'Ege Univ.',
+          label: 'Computer Engineering · 100% English',
+        },
+        {
+          value: '4 Projects',
+          label: 'Focused on web, simulation, education, and AI',
+        },
+        {
+          value: 'Full-stack',
+          label: 'From product idea to production and SEO optimization',
+        },
+        {
+          value: 'ROS 2',
+          label: 'Hands-on experience in autonomous driving & control systems',
+        },
+      ],
+    },
+    marquee: [
+      'Selected Work',
+      'Full-stack Web',
+      'Autonomous Systems',
+      'Product Engineering',
+      'Open Source',
+      'Education',
+    ],
+    projects: {
+      kicker: 'Selected Archive',
+      title: 'Featured Projects',
+      categoriesLabel: 'Project categories',
+      openProjectSuffix: 'open project details',
+      categoryLabels: {
+        Tümü: 'All',
+        'Web Platformu': 'Web Platform',
+        'Otonom Sistemler': 'Autonomous Systems',
+        Eğitim: 'Education',
+        'Yapay Zeka': 'AI',
+      } as Record<ProjectCategory, string>,
+    },
+    modal: {
+      closeLabel: 'Close project dialog',
+      copyLink: 'Copy Link',
+      copiedLink: 'Link Copied',
+      problem: 'Problem',
+      architecture: 'Architecture',
+      outcome: 'Measured Outcome',
+      techStack: 'Tech Stack:',
+      previous: 'Previous',
+      next: 'Next',
+    },
+    principles: {
+      kicker: 'How I work',
+      title: 'I design the thinking as much as the code.',
+      description:
+        'I treat every project not just as screens to ship, but as a system built to evolve cleanly over time.',
+      items: [
+        {
+          number: '01.',
+          title: 'Working system first',
+          description:
+            'I break ideas into small, verifiable pieces quickly and build a measurable foundation backed by real users and real data.',
+        },
+        {
+          number: '02.',
+          title: 'Simple yet scalable',
+          description:
+            'By clarifying component boundaries, data flow, and responsibilities upfront, I design systems that stay resilient as they grow.',
+        },
+        {
+          number: '03.',
+          title: 'Intuitive experience',
+          description:
+            'I care deeply that technically strong products also offer clear, accessible interfaces that naturally guide the user.',
+        },
+      ],
+    },
+    experience: {
+      kicker: 'Experience',
+      title: 'So far.',
+      items: [
+        {
+          period: 'Present',
+          role: 'Computer Engineering Student',
+          company: 'Ege University · İzmir',
+          summary:
+            'Working on web platforms, data structures, and autonomous vehicle software while shipping my own products.',
+        },
+        {
+          period: '2025 – Present',
+          role: 'Full-stack Developer',
+          company: 'Independent projects',
+          summary:
+            'Building Next.js and Supabase products with a strong focus on production performance and SEO.',
+        },
+        {
+          period: '2024 – Present',
+          role: 'Robotics & Software Developer',
+          company: 'TEKNOFEST Robotaxi preparation',
+          summary:
+            'Implementing PID control, 2D LiDAR perception, and ROS 2 components in simulation and autonomous driving scenarios.',
+        },
+      ],
+    },
+    contact: {
+      kicker: 'Collaboration & Consulting',
+      title: "Let's talk about your next product.",
+      description:
+        'Have an idea around web platforms, automation, or autonomous systems? Feel free to share the details.',
+      nameLabel: 'Full Name',
+      namePlaceholder: 'Your Name',
+      emailLabel: 'Email',
+      emailPlaceholder: 'you@example.com',
+      messageLabel: 'Project or Call Summary',
+      messagePlaceholder:
+        'Briefly describe the scope, goals, or your idea.',
+      responseNote: 'I usually reply within 24 hours.',
+      submitCta: 'Send Message',
+    },
+    blog: {
+      kicker: 'Writing · MDX',
+      title: 'Blog',
+      description: 'Notes on web development, architecture, and what I learn.',
+      backToBlog: 'Back to all posts',
+      empty: 'No published posts yet.',
+    },
+  },
+} as const
+
+type ProjectTranslation = Partial<
+  Pick<
+    ProjectItem,
+    | 'title'
+    | 'role'
+    | 'summary'
+    | 'highlightMetric'
+    | 'imageAlt'
+    | 'client'
+    | 'problem'
+    | 'architecture'
+    | 'outcome'
+    | 'metrics'
+  >
+>
+
+const PROJECT_TRANSLATIONS_EN: Record<string, ProjectTranslation> = {
+  ototeshis: {
+    title: 'ototeshis.com.tr',
+    role: 'Founding Developer',
+    summary:
+      'Catalog of chronic vehicle issues, model comparison, and community platform.',
+    highlightMetric: 'Live platform',
+    imageAlt: 'Dark developer workspace',
+    client: 'Independent product',
+    problem:
+      'Car owners had to hunt for chronic issues across scattered forums and struggled to compare models and engine options.',
+    architecture:
+      'Combined Next.js App Router, a structured Supabase data model, and SEO-focused content pages into a single production platform.',
+    outcome:
+      'Built a scalable foundation that makes discovering, comparing, and community-verifying vehicle faults effortless.',
+    metrics: [
+      { value: 'Next.js', label: 'Production web application' },
+      { value: 'Supabase', label: 'Data & community backend' },
+      { value: 'SEO', label: 'Organic discovery architecture' },
+    ],
+  },
+  'pid-lidar': {
+    title: 'PID & 2D LiDAR Simulator',
+    role: 'Simulation Developer',
+    summary:
+      'Interactive autonomous driving and control simulator built for TEKNOFEST Robotaxi preparation.',
+    highlightMetric: 'Real-time control',
+    client: 'TEKNOFEST Robotaxi preparation',
+    problem:
+      'Testing control algorithms directly on a physical vehicle was costly and hard to reproduce consistently.',
+    architecture:
+      'Unified a PID control loop, 2D LiDAR perception layer, and ROS 2 messaging inside an interactive simulation environment.',
+    outcome:
+      'Delivered a development tool for safely and repeatably observing autonomous driving behaviors.',
+    metrics: [
+      { value: 'PID', label: 'Control algorithm' },
+      { value: '2D', label: 'LiDAR perception layer' },
+      { value: 'ROS 2', label: 'Robotics messaging' },
+    ],
+  },
+  'algorithm-visualizer': {
+    title: 'Algorithm & CS Visualizer',
+    role: 'Open Source Developer',
+    summary:
+      'Open-source tool that makes data structures and algorithms concrete and visual.',
+    highlightMetric: 'Open source',
+    imageAlt: 'Technical drafting tools on a dark surface',
+    client: 'Student & developer community',
+    problem:
+      'Learning algorithms through code alone often leaves the internal mechanics of data structures abstract and invisible.',
+    architecture:
+      'Paired C and Python implementations with step-by-step visual state transitions and educational walkthroughs.',
+    outcome:
+      'Created an accessible toolkit for learning complex algorithmic ideas through hands-on experimentation.',
+    metrics: [
+      { value: 'C', label: 'Core algorithm implementations' },
+      { value: 'Python', label: 'Interactive learning flow' },
+      { value: 'OSS', label: 'Open to community contributions' },
+    ],
+  },
+  'jarvis-core': {
+    title: 'jarvis-core',
+    role: 'Prototype Developer',
+    summary: 'Modular local personal assistant prototype.',
+    highlightMetric: 'Modular architecture',
+    imageAlt: 'Dark optical lens and precision mechanism',
+    client: 'Personal R&D',
+    problem:
+      'As personal assistant features grew inside monolithic prototypes, adding new capabilities safely became increasingly difficult.',
+    architecture:
+      'Decoupled local Python modules, Gemini API integration, and OpenCV-based computer vision components.',
+    outcome:
+      'Established an extensible assistant core where new capabilities can be added and tested independently.',
+    metrics: [
+      { value: 'Python', label: 'Local application core' },
+      { value: 'Gemini', label: 'Language model integration' },
+      { value: 'OpenCV', label: 'Computer vision module' },
+    ],
+  },
+}
+
+export function localizeProject(
+  project: ProjectItem,
+  locale: Locale
+): ProjectItem {
+  if (locale === 'tr') return project
+  const tr = PROJECT_TRANSLATIONS_EN[project.id]
+  if (!tr) return project
+  return {
+    ...project,
+    ...tr,
+  }
+}
+
+export function formatLocalizedDate(date: string, locale: Locale) {
+  const normalized = date.includes('T') ? date : `${date}T00:00:00`
+  const targetDate = new Date(normalized)
+  return targetDate.toLocaleString(locale === 'en' ? 'en-US' : 'tr-TR', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
