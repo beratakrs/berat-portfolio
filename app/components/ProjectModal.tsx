@@ -1,7 +1,7 @@
 'use client'
 
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { useEffect } from 'react'
 import { PROJECTS, type ProjectItem } from 'app/data/projects'
 import { localizeProject, UI_COPY } from 'app/lib/i18n'
 import { useLanguage } from './language-provider'
@@ -17,7 +17,6 @@ export function ProjectModal({
   onClose: () => void
   onSelectProject: (project: ProjectItem) => void
 }) {
-  const [copied, setCopied] = useState(false)
   const { locale } = useLanguage()
   const t = UI_COPY[locale].modal
   const categoryLabels = UI_COPY[locale].projects.categoryLabels
@@ -43,16 +42,6 @@ export function ProjectModal({
   const nextRaw = projects[(index + 1) % projects.length]
   const previous = localizeProject(previousRaw, locale)
   const next = localizeProject(nextRaw, locale)
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        `${window.location.origin}/#${project.demoSlug}`
-      )
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1600)
-    } catch {}
-  }
 
   return (
     <div
@@ -106,31 +95,17 @@ export function ProjectModal({
                   <span className="font-mono text-xs">{project.repoLabel}</span>
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                {project.url && (
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#F2B705] px-4 py-2 text-xs font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948]"
-                  >
-                    {t.visitSite}
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={copyLink}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/[0.12] bg-[#171A21] px-4 py-2 text-xs font-medium text-[#E5E7EE] hover:border-white/[0.25]"
+              {project.url && (
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-10 items-center gap-1.5 self-start rounded-lg bg-[#F2B705] px-4 py-2 text-xs font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948] sm:self-auto"
                 >
-                  {copied ? (
-                    <Check className="h-3.5 w-3.5 text-[#F2B705]" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5 text-[#A1A6B2]" />
-                  )}
-                  {copied ? t.copiedLink : t.copyLink}
-                </button>
-              </div>
+                  {t.visitSite}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              )}
             </div>
             <dl className="mt-7 grid grid-cols-1 divide-y divide-white/[0.08] border-y border-white/[0.08] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               {project.metrics.map((metric) => (
