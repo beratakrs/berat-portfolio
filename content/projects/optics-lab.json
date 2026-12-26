@@ -1,0 +1,41 @@
+{
+  "title": "Optik & Işık Kırılması Laboratuvarı",
+  "order": 4,
+  "category": "Eğitim",
+  "year": "2026",
+  "role": "Fizik Motoru & Arayüz Geliştiricisi",
+  "summary": "Snell Yasası, Cauchy spektrum ayrışması, Tam İç Yansıma (TIR) ve mercek/prizma kırılmalarını tarayıcıda gerçek zamanlı ışın izleme (2D Ray Tracing) ile simüle eden etkileşimli optik laboratuvarı.",
+  "stack": [
+    "TypeScript",
+    "2D Ray Tracing",
+    "HTML5 Canvas",
+    "Next.js",
+    "React",
+    "Optik Fizik"
+  ],
+  "highlightMetric": "Canlı 2D Ray Tracing",
+  "visualType": "datastream",
+  "imageAlt": "2D geometrik optik prizma ve ışık kırılması simülasyonu",
+  "featured": false,
+  "bentoSpan": "md:col-span-3 lg:col-span-4 lg:row-span-1",
+  "client": "Eğitim & Fizik Görselleştirme",
+  "problem": "Geometrik optikte prizma renk ayrışması, kritik açı, tam iç yansıma ve mercek odaklanması statik ders çizimlerinde soyut kalıyordu.",
+  "architecture": "Harici fizik kütüphanesi kullanmadan saf TypeScript ile 2D ışın izleme motoru (optics-engine.ts), Snell & Fresnel denklemleri, Cauchy dalga boyu dispersiyonu ve sürükle-bırak/döndür destekli etkileşimli Canvas sahnesi geliştirildi.",
+  "outcome": "Lazer, paralel demet ve noktasal kaynaklarla prizma, ayna, ince/kalın kenarlı mercek, cam blok ve kürelerin kırılma indisi (IOR 1.00–2.42) anlık değiştirilerek canlı açı ölçümleriyle denenebiliyor.",
+  "metrics": [
+    {
+      "value": "Cauchy",
+      "label": "Beyaz ışıkta gerçek spektrum ayrışması"
+    },
+    {
+      "value": "6 Eleman",
+      "label": "Prizma, ayna, 2 mercek, blok ve küre"
+    },
+    {
+      "value": "IOR 1–2.42",
+      "label": "Snell, Fresnel ve Tam İç Yansıma (TIR)"
+    }
+  ],
+  "repoLabel": "optics-lab · 2D Ray Tracing",
+  "demoSlug": "optics-lab"
+}

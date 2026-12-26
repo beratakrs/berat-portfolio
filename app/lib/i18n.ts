@@ -34,8 +34,8 @@ export const UI_COPY = {
           label: 'Bilgisayar Mühendisliği · %100 İngilizce',
         },
         {
-          value: '6 Proje',
-          label: 'Web, CFD, veri analitiği, simülasyon, eğitim ve yapay zekâ',
+          value: '7 Proje',
+          label: 'Web, CFD, optik, veri analitiği, simülasyon ve yapay zekâ',
         },
         {
           value: 'Full-stack',
@@ -242,8 +242,8 @@ export const UI_COPY = {
           label: 'Computer Engineering · 100% English',
         },
         {
-          value: '6 Projects',
-          label: 'Focused on web, CFD, data analytics, simulation, education, and AI',
+          value: '7 Projects',
+          label: 'Focused on web, CFD, optics, data analytics, simulation, and AI',
         },
         {
           value: 'Full-stack',
@@ -554,6 +554,26 @@ const PROJECT_TRANSLATIONS_EN: Record<string, ProjectTranslation> = {
       { value: '240×120', label: 'Live D2Q9 Lattice Boltzmann grid' },
       { value: '4 Vehicles', label: 'Sedan, F1, SUV & Teardrop silhouettes' },
       { value: 'Cd & Cl', label: 'Real-time Downforce (kg/N) & Reynolds' },
+    ],
+  },
+  'optics-lab': {
+    title: 'Geometric Optics & Refraction Lab',
+    role: 'Physics Engine & UI Developer',
+    summary:
+      'Interactive 2D ray-tracing optics lab simulating Snell’s Law, Cauchy rainbow dispersion, Total Internal Reflection (TIR), mirrors, and lenses in real time.',
+    highlightMetric: 'Live 2D Ray Tracing',
+    imageAlt: '2D geometric optics prism and light refraction simulation',
+    client: 'Education & Physics Visualization',
+    problem:
+      'Concepts like prism spectral dispersion, critical angles, total internal reflection, and lens focusing often remain abstract in static textbook diagrams.',
+    architecture:
+      'Built a zero-dependency pure TypeScript 2D ray-tracing engine implementing Snell & Fresnel physics, Cauchy wavelength dispersion, and a draggable/rotatable interactive Canvas workbench.',
+    outcome:
+      'Enables hands-on experimentation with laser, parallel beam, and point sources across prisms, mirrors, convex/concave lenses, blocks, and spheres with live IOR (1.00–2.42) and angle readouts.',
+    metrics: [
+      { value: 'Cauchy', label: 'Real white-light spectral dispersion' },
+      { value: '6 Optics', label: 'Prism, mirror, 2 lenses, block & sphere' },
+      { value: 'IOR 1–2.42', label: 'Snell, Fresnel & Total Internal Reflection' },
     ],
   },
 }

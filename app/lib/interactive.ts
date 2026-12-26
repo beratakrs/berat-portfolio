@@ -13,6 +13,20 @@ export interface InteractiveDemo {
 
 export const INTERACTIVE_DEMOS: InteractiveDemo[] = [
   {
+    slug: 'optics-lab',
+    projectId: 'optics-lab',
+    title: 'Optik & Işık Kırılması Laboratuvarı',
+    titleEn: 'Geometric Optics & Refraction Lab',
+    kicker: 'İnteraktif · 2D Ray Tracing',
+    kickerEn: 'Interactive · 2D Ray Tracing',
+    caption:
+      'Prizma Gökkuşağı ve hazır sahneler arasında geçiş yapın; ışık kaynaklarını, prizmaları, aynaları ve mercekleri sürükleyip döndürün. Kırılma indisini (IOR) değiştirerek Snell Yasası, Cauchy spektrum ayrışması ve Tam İç Yansıma (TIR) etkisini canlı izleyin.',
+    captionEn:
+      'Switch between Prism Rainbow and preset scenes; drag and rotate light sources, prisms, mirrors, and lenses. Adjust refractive index (IOR) to observe Snell’s Law, Cauchy dispersion, and Total Internal Reflection (TIR) live.',
+    embedUrl: '/demos/optics-lab',
+    room: 'projects',
+  },
+  {
     slug: 'wind-tunnel',
     projectId: 'wind-tunnel',
     title: 'Otomotiv Rüzgar Tüneli — 2D LBM CFD',
