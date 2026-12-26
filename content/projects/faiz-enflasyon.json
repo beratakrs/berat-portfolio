@@ -1,0 +1,40 @@
+{
+  "title": "Bileşik Faiz vs. Enflasyon Simülatörü",
+  "order": 5,
+  "category": "Veri & Analitik",
+  "year": "2026",
+  "role": "Geliştirici & Veri Görselleştirme",
+  "summary": "Nominal getiri ile enflasyonun alım gücü üzerindeki gerçek etkisini 4 ekonomik senaryo, etkileşimli eğriler ve somut tüketim sepetiyle görselleştiren finansal simülatör.",
+  "stack": [
+    "TypeScript",
+    "Next.js",
+    "React",
+    "Tailwind CSS",
+    "Finansal Modelleme"
+  ],
+  "highlightMetric": "Nominal vs. Reel Analiz",
+  "visualType": "datastream",
+  "imageAlt": "Bileşik faiz ve enflasyon alım gücü karşılaştırma simülasyonu",
+  "featured": false,
+  "bentoSpan": "md:col-span-3 lg:col-span-4 lg:row-span-1",
+  "client": "Finansal Okuryazarlık & Etkileşimli Araç",
+  "problem": "Yüksek faiz ve yüksek enflasyon dönemlerinde nominal bakiye artışı yanıltıcı olabiliyor; paranın gerçek alım gücündeki erime veya reel kazanç soyut yüzdelerle zor anlaşılıyor.",
+  "architecture": "Harici grafik kütüphanesi kullanmadan saf React ve TypeScript ile bileşik büyüme, reel getiri (Fisher denklemi) ve enflasyon düzeltmeli alım gücü sepeti hesaplayıcısı tasarlandı.",
+  "outcome": "Yastık Altı, Kafa Kafaya, Enflasyonu Yenen ve Sakin Ekonomi senaryolarıyla faiz, enflasyon, vade ve başlangıç tutarı anında değiştirilerek gerçek alım gücüne etkisi somut ürün sepetiyle görülebiliyor.",
+  "metrics": [
+    {
+      "value": "4 Senaryo",
+      "label": "Yastık Altı, Kafa Kafaya, Reel Kazanç, Sakin"
+    },
+    {
+      "value": "Alım Gücü",
+      "label": "Kahve, sinema, altın sepeti dönüşümü"
+    },
+    {
+      "value": "0 Bağımlılık",
+      "label": "Saf TypeScript + özel SVG/UI motoru"
+    }
+  ],
+  "repoLabel": "faiz-enflasyon · Simülatör",
+  "demoSlug": "faiz-enflasyon"
+}

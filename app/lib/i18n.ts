@@ -34,8 +34,8 @@ export const UI_COPY = {
           label: 'Bilgisayar Mühendisliği · %100 İngilizce',
         },
         {
-          value: '7 Proje',
-          label: 'Web, CFD, optik, veri analitiği, simülasyon ve yapay zekâ',
+          value: '8 Proje',
+          label: 'Web, CFD, optik, finans, veri analitiği ve yapay zekâ',
         },
         {
           value: 'Full-stack',
@@ -242,8 +242,8 @@ export const UI_COPY = {
           label: 'Computer Engineering · 100% English',
         },
         {
-          value: '7 Projects',
-          label: 'Focused on web, CFD, optics, data analytics, simulation, and AI',
+          value: '8 Projects',
+          label: 'Focused on web, CFD, optics, finance, data analytics, and AI',
         },
         {
           value: 'Full-stack',
@@ -574,6 +574,26 @@ const PROJECT_TRANSLATIONS_EN: Record<string, ProjectTranslation> = {
       { value: 'Cauchy', label: 'Real white-light spectral dispersion' },
       { value: '6 Optics', label: 'Prism, mirror, 2 lenses, block & sphere' },
       { value: 'IOR 1–2.42', label: 'Snell, Fresnel & Total Internal Reflection' },
+    ],
+  },
+  'faiz-enflasyon': {
+    title: 'Compound Interest vs. Inflation Simulator',
+    role: 'Developer & Data Visualization',
+    summary:
+      'Interactive financial simulator comparing nominal compound growth against inflation-adjusted real purchasing power across 4 economic scenarios and a tangible everyday basket.',
+    highlightMetric: 'Nominal vs. Real Analysis',
+    imageAlt: 'Compound interest and inflation purchasing power simulator',
+    client: 'Financial Literacy & Interactive Tool',
+    problem:
+      'In high-interest, high-inflation environments, rising nominal balances can mask real purchasing-power erosion when viewed only as abstract percentages.',
+    architecture:
+      'Built a zero-dependency React & TypeScript financial engine modeling compound interest, real returns, and inflation-adjusted basket equivalents with custom editorial controls.',
+    outcome:
+      'Lets users test 4 preset macroeconomic scenarios or tune interest, inflation, and time horizons live to see real purchasing power in everyday items.',
+    metrics: [
+      { value: '4 Scenarios', label: 'Cash, Break-even, Real Gain & Calm' },
+      { value: 'Real Basket', label: 'Coffee, cinema & gold equivalents' },
+      { value: '0 Deps', label: 'Pure TypeScript & custom UI engine' },
     ],
   },
 }

@@ -13,6 +13,20 @@ export interface InteractiveDemo {
 
 export const INTERACTIVE_DEMOS: InteractiveDemo[] = [
   {
+    slug: 'faiz-enflasyon',
+    projectId: 'faiz-enflasyon',
+    title: 'Bileşik Faiz vs. Enflasyon Simülatörü',
+    titleEn: 'Compound Interest vs. Inflation Simulator',
+    kicker: 'İnteraktif · Finansal Modelleme',
+    kickerEn: 'Interactive · Financial Modeling',
+    caption:
+      'Hazır senaryoları (Yastık Altı, Kafa Kafaya, Enflasyonu Yenen, Sakin Ekonomi) deneyin ya da faiz, enflasyon ve vade kaydırıcılarını değiştirerek nominal bakiye ile gerçek alım gücü arasındaki farkı ürün sepeti üzerinden inceleyin.',
+    captionEn:
+      'Explore preset economic scenarios or adjust interest rate, inflation, and horizon sliders to compare nominal balance growth against real purchasing power through a tangible everyday basket.',
+    embedUrl: '/demos/faiz-enflasyon',
+    room: 'projects',
+  },
+  {
     slug: 'optics-lab',
     projectId: 'optics-lab',
     title: 'Optik & Işık Kırılması Laboratuvarı',
