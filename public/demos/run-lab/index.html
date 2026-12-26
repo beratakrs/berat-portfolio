@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>run-lab · Koşu &amp; Performans Laboratuvarı</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="vendor/plotly.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SOL KENAR ÇUBUĞU -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">run<span class="accent">-lab</span></div>
+        <div class="brand-sub">Koşu &amp; Performans Laboratuvarı</div>
+      </div>
+
+      <!-- OneDrive Klasör Senkronizasyon Kartı -->
+      <div class="sync-card">
+        <div class="sync-header">
+          <span class="sync-status">
+            <span class="live-dot"></span>
+            <span id="sync-status-label">Klasör İzleniyor</span>
+          </span>
+          <button id="btn-refresh" class="icon-btn" title="Yenile">↻</button>
+        </div>
+        <div id="sync-folder-path" class="sync-path" title="">Yükleniyor...</div>
+        <div class="sync-actions">
+          <button id="btn-select-folder" class="btn-secondary">Klasör</button>
+          <button id="btn-import-file" class="btn-secondary">+ GPX/FIT</button>
+          <button id="btn-open-folder" class="btn-ghost" title="Windows Gezgini'nde Aç">Aç</button>
+        </div>
+        <div class="manual-actions">
+          <button id="btn-open-manual-modal" class="btn-primary">+ Manuel Koşu</button>
+          <button id="btn-import-csv" class="btn-secondary">CSV İçe Aktar</button>
+        </div>
+        <div class="apple-action">
+          <button id="btn-import-apple" class="btn-apple">Apple Sağlık (.zip) İçe Aktar</button>
+        </div>
+      </div>
+
+      <!-- Birleşik Koşu Listesi -->
+      <div class="sidebar-section-label">
+        <span>KOŞU GÜNLÜĞÜ</span>
+        <span id="run-count" class="count-pill">0</span>
+      </div>
+      <div id="run-list" class="run-list">
+        <div class="empty-list">Kayıtlar yükleniyor...</div>
+      </div>
+
+      <!-- Sporcu & Analiz Parametreleri -->
+      <div class="settings-panel">
+        <div class="sidebar-section-label"><span>PARAMETRELER</span></div>
+
+        <div class="setting-row">
+          <label for="input-max-hr">Maks. Nabız</label>
+          <span id="val-max-hr" class="setting-val">190 bpm</span>
+        </div>
+        <input id="input-max-hr" type="range" min="160" max="215" step="1" value="190" />
+
+        <div class="setting-row">
+          <label>Hedef Nabız Bandı (145 bpm)</label>
+          <span id="val-hr-band" class="setting-val">140–150</span>
+        </div>
+        <div class="dual-input">
+          <input id="input-hr-min" type="number" min="110" max="180" value="140" />
+          <span class="dash">–</span>
+          <input id="input-hr-max" type="number" min="120" max="195" value="150" />
+          <span class="unit">bpm</span>
+        </div>
+
+        <div class="setting-row">
+          <label for="input-riegel-k">Riegel Katsayısı (k)</label>
+          <span id="val-riegel-k" class="setting-val">1.06</span>
+        </div>
+        <input id="input-riegel-k" type="range" min="1.04" max="1.10" step="0.01" value="1.06" />
+
+        <div class="setting-row">
+          <label for="input-warmup">Drift Isınma Filtresi</label>
+          <span id="val-warmup" class="setting-val">3 dk</span>
+        </div>
+        <input id="input-warmup" type="range" min="0" max="10" step="1" value="3" />
+      </div>
+    </aside>
+
+    <!-- ANA İÇERİK -->
+    <main class="main-content">
+      <!-- Üst Görünüm Anahtarı -->
+      <div class="top-nav">
+        <div class="segmented segmented-lg" id="main-view-tabs">
+          <button class="seg-btn active" data-view="detail">Koşu Detayı</button>
+          <button class="seg-btn" data-view="trends">İlerleme &amp; Trendler</button>
+          <button class="seg-btn" data-view="compare">Karşılaştır (A vs B)</button>
+          <button class="seg-btn" data-view="plan">24 km Plan &amp; Yük</button>
+        </div>
+      </div>
+
+      <!-- BOŞ DURUM -->
+      <div id="empty-state" class="empty-state hidden">
+        <h2>Henüz koşu kaydı yok</h2>
+        <p>
+          Sol menüden <strong>+ Manuel Koşu</strong> ile hemen kayıt ekleyebilir,
+          <strong>CSV İçe Aktar</strong> kullanabilir veya OneDrive klasörüne
+          <code>.gpx</code> / <code>.fit</code> dosyası bırakabilirsin.
+        </p>
+      </div>
+
+      <!-- 1. DOSYA (.GPX / .FIT) DETAY GÖRÜNÜMÜ -->
+      <div id="dashboard-view" class="dashboard-view hidden">
+        <header class="run-header">
+          <div>
+            <div class="title-row">
+              <h1 id="run-title" class="run-title">—</h1>
+              <span id="run-source-badge" class="source-pill">GPX</span>
+            </div>
+            <div id="run-meta" class="run-meta">—</div>
+          </div>
+          <div class="meta-pills">
+            <span id="pill-cadence" class="meta-pill">Kadans: —</span>
+            <span id="pill-power" class="meta-pill">Güç: —</span>
+            <span id="pill-gct" class="meta-pill">GCT: —</span>
+            <span id="pill-stride" class="meta-pill">Adım: —</span>
+            <span id="pill-vo" class="meta-pill">Salınım: —</span>
+            <span id="pill-elev" class="meta-pill">İrtifa: —</span>
+            <button id="btn-delete-file-run" class="btn-danger" title="Bu koşu dosyasını sil">Koşuyu Sil</button>
+          </div>
+        </header>
+
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">MESAFE</div>
+            <div class="kpi-value"><span id="kpi-dist">—</span> <span class="kpi-unit">km</span></div>
+            <div id="kpi-duration" class="kpi-sub">Süre: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">ORTALAMA TEMPO</div>
+            <div class="kpi-value"><span id="kpi-pace">—</span> <span class="kpi-unit">/km</span></div>
+            <div id="kpi-hm-pace" class="kpi-sub">Hedef 24K: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">ORTALAMA NABIZ</div>
+            <div id="kpi-hr" class="kpi-value color-red">—</div>
+            <div id="kpi-max-hr" class="kpi-sub">Maks: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">KARDİYAK KAYMA (PA:HR)</div>
+            <div id="kpi-drift" class="kpi-value">—</div>
+            <div id="kpi-drift-sub" class="kpi-sub">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">24K HEDEF TAHMİNİ</div>
+            <div id="kpi-hm-time" class="kpi-value color-orange">—</div>
+            <div id="kpi-hm-sub" class="kpi-sub">k = 1.06</div>
+          </div>
+        </section>
+
+        <section class="grid-row grid-telemetry">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title">
+                <span class="dot dot-cyan"></span>Koşu Telemetrisi
+              </div>
+              <div class="segmented" id="telemetry-tabs">
+                <button class="seg-btn active" data-tab="pace_hr">Tempo &amp; Nabız</button>
+                <button class="seg-btn" data-tab="power_cad">Güç &amp; Kadans</button>
+                <button class="seg-btn" data-tab="biomech">Biyomekanik</button>
+              </div>
+            </div>
+            <div id="chart-telemetry" class="chart-box chart-tall"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title">
+                <span class="dot dot-orange"></span>GPS Parkur
+              </div>
+              <div class="segmented" id="map-tabs">
+                <button class="seg-btn active" data-mode="hr">Nabız</button>
+                <button class="seg-btn" data-mode="pace">Tempo</button>
+              </div>
+            </div>
+            <div id="chart-map" class="chart-box chart-tall"></div>
+          </div>
+        </section>
+
+        <section class="grid-row grid-splits">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title">
+                <span class="dot dot-green"></span>Kilometre Bazlı Splitler
+              </div>
+            </div>
+            <div id="chart-splits" class="chart-box chart-medium"></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>KM</th>
+                    <th>Mesafe</th>
+                    <th>Tempo</th>
+                    <th>Δ Ort.</th>
+                    <th>Nabız</th>
+                    <th>Kadans</th>
+                    <th>Güç</th>
+                    <th>İrtifa</th>
+                  </tr>
+                </thead>
+                <tbody id="splits-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title">
+                <span class="dot dot-red"></span>Nabız Bölgeleri
+              </div>
+              <span id="zones-maxhr-tag" class="subtle-tag">Maks 190 bpm</span>
+            </div>
+            <div id="zones-container" class="zones-container"></div>
+          </div>
+        </section>
+
+        <section class="grid-row grid-equal">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title">
+                <span class="dot dot-amber"></span>Verimlilik &amp; Kardiyak Kayma
+              </div>
+              <span id="drift-badge" class="status-badge">—</span>
+            </div>
+            <div id="drift-body"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title">
+                <span class="dot dot-orange"></span>24 km Hedef Projeksiyonu
+              </div>
+              <span id="riegel-tag" class="subtle-tag">Riegel k=1.06</span>
+            </div>
+            <div id="race-body"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 2. MANUEL KOŞU DETAY GÖRÜNÜMÜ -->
+      <div id="manual-detail-view" class="dashboard-view hidden">
+        <header class="run-header">
+          <div>
+            <div class="title-row">
+              <h1 id="m-run-title" class="run-title">—</h1>
+              <span class="source-pill source-pill-manual">Manuel</span>
+            </div>
+            <div id="m-run-meta" class="run-meta">—</div>
+          </div>
+          <div class="meta-pills">
+            <button id="btn-delete-manual" class="btn-danger">Kaydı Sil</button>
+          </div>
+        </header>
+
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">MESAFE</div>
+            <div class="kpi-value"><span id="m-kpi-dist">—</span> <span class="kpi-unit">km</span></div>
+            <div id="m-kpi-duration" class="kpi-sub">Süre: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">ORTALAMA TEMPO</div>
+            <div class="kpi-value"><span id="m-kpi-pace">—</span> <span class="kpi-unit">/km</span></div>
+            <div id="m-kpi-hm-pace" class="kpi-sub">Hedef 21.1K: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">ORTALAMA NABIZ</div>
+            <div id="m-kpi-hr" class="kpi-value color-red">—</div>
+            <div class="kpi-sub">Manuel kayıt özeti</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">KADANS</div>
+            <div id="m-kpi-cad" class="kpi-value color-green">—</div>
+            <div id="m-kpi-gct" class="kpi-sub">Zemin Temas: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">24K HEDEF TAHMİNİ</div>
+            <div id="m-kpi-hm-time" class="kpi-value color-orange">—</div>
+            <div id="m-kpi-power" class="kpi-sub">Güç: —</div>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-bottom:14px;">
+          <div class="panel-header">
+            <div class="section-title">
+              <span class="dot dot-green"></span>Kişisel Ortalamanla Karşılaştırma
+            </div>
+            <span class="subtle-tag">Bu koşu vs. genel ortalaman</span>
+          </div>
+          <div id="chart-manual-compare" class="chart-box chart-medium"></div>
+        </section>
+
+        <section class="grid-row grid-equal">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title">
+                <span class="dot dot-orange"></span>24 km Hedef Projeksiyonu
+              </div>
+              <span id="m-riegel-tag" class="subtle-tag">Riegel k=1.06</span>
+            </div>
+            <div id="m-race-body"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title">
+                <span class="dot dot-cyan"></span>Antrenman Notu &amp; Biyomekanik
+              </div>
+              <span class="subtle-tag">CSV Kaydı</span>
+            </div>
+            <div id="m-notes-body"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 3. BİRLEŞİK İLERLEME & TRENDLER (LABORATUVAR) GÖRÜNÜMÜ -->
+      <div id="trends-view" class="dashboard-view hidden">
+        <header class="run-header">
+          <div>
+            <h1 class="run-title">İstatistik &amp; Performans Laboratuvarı</h1>
+            <div id="trends-meta" class="run-meta">Tüm .gpx / .fit ve manuel kayıtların birleşik analizi</div>
+          </div>
+        </header>
+
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">TOPLAM KOŞU</div>
+            <div id="t-kpi-count" class="kpi-value">—</div>
+            <div id="t-kpi-sources" class="kpi-sub">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">TOPLAM MESAFE</div>
+            <div class="kpi-value"><span id="t-kpi-dist">—</span> <span class="kpi-unit">km</span></div>
+            <div id="t-kpi-dur" class="kpi-sub">Toplam süre: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">GENEL ORT. TEMPO</div>
+            <div class="kpi-value"><span id="t-kpi-pace">—</span> <span class="kpi-unit">/km</span></div>
+            <div class="kpi-sub">Mesafe ağırlıklı ortalama</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">ORT. NABIZ / KADANS</div>
+            <div id="t-kpi-hr" class="kpi-value color-red">—</div>
+            <div id="t-kpi-cad" class="kpi-sub">Ort. Kadans: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">HEDEF BANT UYUMU</div>
+            <div id="t-kpi-band" class="kpi-value color-green">—</div>
+            <div id="t-kpi-band-sub" class="kpi-sub">145–155 bpm bandı</div>
+          </div>
+        </section>
+
+        <!-- Satır 1: Haftalık Hacim + Aerobik Verimlilik (Tempo vs Nabız Scatter) -->
+        <section class="grid-row grid-equal">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title"><span class="dot dot-orange"></span>Haftalık Koşu Hacmi (km)</div>
+              <span class="subtle-tag">2027 Yarı Maraton hacim takibi</span>
+            </div>
+            <div id="chart-trend-weekly" class="chart-box chart-medium"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title"><span class="dot dot-green"></span>Aerobik Verimlilik (Tempo vs. Nabız)</div>
+              <span class="subtle-tag">Sol-alt = daha verimli</span>
+            </div>
+            <div id="chart-trend-scatter" class="chart-box chart-medium"></div>
+          </div>
+        </section>
+
+        <!-- Satır 2: Mesafe & Tempo + Nabız & Kadans -->
+        <section class="grid-row grid-equal">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title"><span class="dot dot-cyan"></span>Mesafe &amp; Tempo Trendi</div>
+            </div>
+            <div id="chart-trend-dist" class="chart-box chart-medium"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title"><span class="dot dot-red"></span>Nabız &amp; Kadans Trendi</div>
+            </div>
+            <div id="chart-trend-hr" class="chart-box chart-medium"></div>
+          </div>
+        </section>
+
+        <!-- Satır 2.5: 145 bpm Aerobik Verimlilik & Eşdeğer Tempo Takibi -->
+        <section class="panel" style="margin-bottom:14px;">
+          <div class="panel-header">
+            <div class="section-title">
+              <span class="dot dot-green"></span>145 bpm Aerobik Verimlilik Takibi (EF &amp; Eşdeğer Tempo)
+            </div>
+            <span id="aerobic-145-tag" class="subtle-tag">Aynı nabızda ne kadar hızlandın?</span>
+          </div>
+          <div id="chart-trend-ef145" class="chart-box chart-medium"></div>
+        </section>
+
+        <!-- Satır 3: Kişisel Rekorlar (PR) + 21.1K Yarış Split Strateji Simülatörü -->
+        <section class="grid-row grid-equal">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title"><span class="dot dot-amber"></span>Kişisel En İyiler (PR) &amp; Özet</div>
+            </div>
+            <div class="table-wrap" style="max-height:none;margin-top:4px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Metrik</th>
+                    <th>En İyi Değer</th>
+                    <th>Detay</th>
+                  </tr>
+                </thead>
+                <tbody id="pr-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title"><span class="dot dot-orange"></span>24 km Hedef Split Stratejisi</div>
+              <div class="strategy-controls">
+                <select id="hm-target-select" class="compact-select" title="Hedef 24 km Süresi">
+                  <option value="135">2:15:00</option>
+                  <option value="145">2:25:00</option>
+                  <option value="155" selected>2:35:00</option>
+                  <option value="165">2:45:00</option>
+                  <option value="180">3:00:00</option>
+                </select>
+                <select id="hm-pacing-select" class="compact-select" title="Tempo Stratejisi">
+                  <option value="even">Eşit Tempo</option>
+                  <option value="negative" selected>Negatif Split</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap" style="max-height:none;margin-top:4px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Geçiş</th>
+                    <th>Segment Temposu</th>
+                    <th>Kümülatif Süre</th>
+                  </tr>
+                </thead>
+                <tbody id="hm-strategy-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div class="section-title"><span class="dot dot-amber"></span>Birleşik Koşu Kayıtları</div>
+            <span class="subtle-tag">Detay için satıra tıkla</span>
+          </div>
+          <div class="table-wrap" style="max-height:280px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>Kaynak</th>
+                  <th>Mesafe</th>
+                  <th>Süre</th>
+                  <th>Ort. Tempo</th>
+                  <th>Ort. Nabız</th>
+                  <th>Kadans</th>
+                  <th>EF</th>
+                </tr>
+              </thead>
+              <tbody id="trends-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- 4. İKİ KOŞU KARŞILAŞTIRMA (A vs B) GÖRÜNÜMÜ -->
+      <div id="compare-view" class="dashboard-view hidden">
+        <header class="run-header">
+          <div>
+            <h1 class="run-title">Koşu Karşılaştırma (A vs B)</h1>
+            <div class="run-meta">Aynı parkurdaki veya farklı dönemlerdeki iki koşuyu tempo, nabız ve verimlilik olarak kıyasla</div>
+          </div>
+        </header>
+
+        <section class="compare-picker-bar">
+          <div class="picker-col">
+            <label for="compare-select-a"><span class="dot dot-cyan"></span> Koşu A (Referans / Eski)</label>
+            <select id="compare-select-a" class="compare-select"></select>
+          </div>
+          <button id="btn-swap-compare" class="btn-secondary swap-btn" title="A ve B koşularını yer değiştir">⇄ Değiştir</button>
+          <div class="picker-col">
+            <label for="compare-select-b"><span class="dot dot-orange"></span> Koşu B (Karşılaştırılan / Yeni)</label>
+            <select id="compare-select-b" class="compare-select"></select>
+          </div>
+        </section>
+
+        <div id="compare-empty" class="empty-state hidden" style="margin-top:6vh;">
+          <h2>Karşılaştırma için en az 2 koşu gerekli</h2>
+          <p>En az iki koşu kaydı eklediğinde burada kilometre bazlı tempo, nabız ve verimlilik farklarını görebilirsin.</p>
+        </div>
+
+        <div id="compare-content" class="hidden">
+          <section class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">MESAFE FARKI (B − A)</div>
+              <div id="c-kpi-dist" class="kpi-value">—</div>
+              <div id="c-kpi-dist-sub" class="kpi-sub">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">TEMPO FARKI</div>
+              <div id="c-kpi-pace" class="kpi-value">—</div>
+              <div id="c-kpi-pace-sub" class="kpi-sub">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">NABIZ FARKI</div>
+              <div id="c-kpi-hr" class="kpi-value">—</div>
+              <div id="c-kpi-hr-sub" class="kpi-sub">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">AEROBİK VERİMLİLİK (EF)</div>
+              <div id="c-kpi-ef" class="kpi-value">—</div>
+              <div id="c-kpi-ef-sub" class="kpi-sub">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">KARDİYAK KAYMA FARKI</div>
+              <div id="c-kpi-drift" class="kpi-value">—</div>
+              <div id="c-kpi-drift-sub" class="kpi-sub">—</div>
+            </div>
+          </section>
+
+          <section class="grid-row grid-equal">
+            <div class="panel">
+              <div class="panel-header">
+                <div class="section-title"><span class="dot dot-cyan"></span>Tempo Eğrisi Karşılaştırması</div>
+                <span class="subtle-tag">Mesafe ekseninde üst üste</span>
+              </div>
+              <div id="chart-compare-pace" class="chart-box chart-medium"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <div class="section-title"><span class="dot dot-red"></span>Nabız Eğrisi Karşılaştırması</div>
+                <span class="subtle-tag">Hedef 140–150 bpm bandı</span>
+              </div>
+              <div id="chart-compare-hr" class="chart-box chart-medium"></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div class="section-title"><span class="dot dot-green"></span>Kilometre Bazlı Split Fark Tablosu</div>
+              <span class="subtle-tag">Negatif Δ tempo = Koşu B daha hızlı · Negatif Δ nabız = Koşu B daha ekonomik</span>
+            </div>
+            <div class="table-wrap" style="max-height:290px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>KM</th>
+                    <th>Koşu A Tempo</th>
+                    <th>Koşu B Tempo</th>
+                    <th>Δ Tempo</th>
+                    <th>Koşu A Nabız</th>
+                    <th>Koşu B Nabız</th>
+                    <th>Δ Nabız</th>
+                  </tr>
+                </thead>
+                <tbody id="compare-splits-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- 5. 24 KM YOL HARİTASI & ACWR ANTRENMAN YÜKÜ GÖRÜNÜMÜ -->
+      <div id="plan-view" class="dashboard-view hidden">
+        <header class="run-header">
+          <div>
+            <h1 class="run-title">24 km Yol Haritası &amp; Antrenman Yükü (ACWR)</h1>
+            <div id="plan-meta" class="run-meta">Sakatlık önleyici yük dengesi ve 8 km'den 24 km @ 145 bpm'e kademeli plan</div>
+          </div>
+          <span id="acwr-status-badge" class="status-badge">—</span>
+        </header>
+
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">ACWR ORANI (7G / 28G)</div>
+            <div id="p-kpi-acwr" class="kpi-value">—</div>
+            <div id="p-kpi-acwr-sub" class="kpi-sub">İdeal bant: 0.80 – 1.30</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">AKUT / KRONİK YÜK</div>
+            <div id="p-kpi-loads" class="kpi-value">—</div>
+            <div class="kpi-sub">Günlük ort. TRIMP (7g / 28g)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">SON 7 GÜN HACİM</div>
+            <div class="kpi-value"><span id="p-kpi-7d">—</span> <span class="kpi-unit">km</span></div>
+            <div id="p-kpi-ramp" class="kpi-sub">Önceki hafta: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">24 KM İLERLEME</div>
+            <div id="p-kpi-prog" class="kpi-value color-orange">—</div>
+            <div id="p-kpi-longest" class="kpi-sub">En uzun koşu: —</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">SIRADAKİ UZUN KOŞU</div>
+            <div id="p-kpi-next" class="kpi-value color-green">—</div>
+            <div id="p-kpi-next-sub" class="kpi-sub">Hedef: 140–150 bpm</div>
+          </div>
+        </section>
+
+        <div id="acwr-advice-banner" class="advice-banner">
+          Yük verisi hesaplanıyor...
+        </div>
+
+        <section class="grid-row grid-equal">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title"><span class="dot dot-green"></span>ACWR Sakatlık Riski &amp; Yük Oranı</div>
+              <span class="subtle-tag">Yeşil bant (0.8–1.3) = Optimal gelişim</span>
+            </div>
+            <div id="chart-plan-acwr" class="chart-box chart-medium"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title"><span class="dot dot-orange"></span>Akut (7g) vs. Kronik (28g) TRIMP Yükü</div>
+              <span class="subtle-tag">Günlük yük barları + trend çizgileri</span>
+            </div>
+            <div id="chart-plan-trimp" class="chart-box chart-medium"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div class="section-title"><span class="dot dot-orange"></span>24 km Kademeli Uzun Koşu Yol Haritası</div>
+            <span id="roadmap-progress-tag" class="subtle-tag">0 / 12 aşama tamamlandı</span>
+          </div>
+          <div class="roadmap-progress-bar">
+            <div id="roadmap-progress-fill" class="roadmap-progress-fill" style="width:0%;"></div>
+          </div>
+          <div id="roadmap-grid" class="roadmap-grid"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MANUEL KOŞU EKLE MODALI -->
+  <div id="manual-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>Manuel Koşu Ekle</h2>
+          <div class="modal-sub">Kayıt <code>data/manual_runs.csv</code> dosyasına eklenir.</div>
+        </div>
+        <button id="btn-close-modal" class="icon-btn" title="Kapat">✕</button>
+      </div>
+
+      <form id="manual-run-form" class="modal-form">
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="f-date">Tarih *</label>
+            <input id="f-date" type="date" required />
+          </div>
+          <div class="form-field">
+            <label for="f-dist">Mesafe (km) *</label>
+            <input id="f-dist" type="number" step="0.01" min="0.1" max="250" placeholder="ör. 4.11" required />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="f-duration">Süre (dk:sn veya sa:dk:sn) *</label>
+            <input id="f-duration" type="text" placeholder="ör. 27:35 veya 1:04:12" required />
+          </div>
+          <div class="form-field">
+            <label>Otomatik Tempo</label>
+            <div id="f-pace-preview" class="pace-preview">--:-- /km</div>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="f-hr">Ortalama Nabız (bpm)</label>
+            <input id="f-hr" type="number" min="40" max="230" placeholder="ör. 152" />
+          </div>
+          <div class="form-field">
+            <label for="f-cad">Kadans (spm)</label>
+            <input id="f-cad" type="number" min="80" max="260" placeholder="ör. 166" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="f-power">Koşu Gücü (Watt, opsiyonel)</label>
+            <input id="f-power" type="number" min="30" max="1000" placeholder="ör. 210" />
+          </div>
+          <div class="form-field">
+            <label for="f-gct">Zemin Temas Süresi (ms, opsiyonel)</label>
+            <input id="f-gct" type="number" min="100" max="600" placeholder="ör. 295" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="f-notes">Kısa Not (opsiyonel)</label>
+          <input id="f-notes" type="text" maxlength="160" placeholder="ör. Kültürpark düz zemin, Zone 2 odaklı" />
+        </div>
+
+        <div id="form-error" class="form-error hidden"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-modal" class="btn-secondary">Vazgeç</button>
+          <button type="submit" class="btn-primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Bildirimi -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="web-bridge.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

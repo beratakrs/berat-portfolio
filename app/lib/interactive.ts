@@ -13,6 +13,20 @@ export interface InteractiveDemo {
 
 export const INTERACTIVE_DEMOS: InteractiveDemo[] = [
   {
+    slug: 'run-lab',
+    projectId: 'run-lab',
+    title: 'run-lab — Koşu & Performans Laboratuvarı',
+    titleEn: 'run-lab — Running & Performance Lab',
+    kicker: 'İnteraktif · Sentetik Demo + Yerel GPX',
+    kickerEn: 'Interactive · Synthetic Demo + Local GPX',
+    caption:
+      'Örnek sentetik koşular üzerinden GPS parkur haritasını, kilometre splitlerini, Zone 1–5 nabız dağılımını, kardiyak kaymayı, A vs B karşılaştırmayı ve 24 km ACWR yol haritasını inceleyebilir; isterseniz "+ GPX/FIT" ile kendi .gpx dosyanızı sunucuya yüklemeden tamamen tarayıcınızda analiz edebilirsiniz.',
+    captionEn:
+      'Explore GPS route maps, km splits, HR Zones 1–5, cardiac drift, A vs B run comparison, and the 24 km ACWR roadmap using synthetic demo runs — or click "+ GPX/FIT" to analyze your own .gpx file 100% privately in your browser.',
+    embedUrl: '/demos/run-lab/index.html',
+    room: 'projects',
+  },
+  {
     slug: 'pid-lidar',
     projectId: 'pid-lidar',
     title: 'PID & 2D LiDAR Otonom Kontrol Simülatörü',
