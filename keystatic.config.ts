@@ -277,6 +277,11 @@ export default config({
         targetMetricEn: fields.text({
           label: 'Hedef Metrik (EN - Opsiyonel)',
         }),
+        image: fields.image({
+          label: 'Kapak Görseli (Opsiyonel)',
+          directory: 'public/images/goals',
+          publicPath: '/images/goals/',
+        }),
         url: fields.url({
           label: 'İlgili Bağlantı (Opsiyonel)',
         }),

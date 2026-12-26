@@ -121,6 +121,7 @@ export interface GoalItem {
   summaryEn?: string
   targetMetric?: string
   targetMetricEn?: string
+  image?: string
   url?: string
 }
 
@@ -146,6 +147,7 @@ export function getGoals(): GoalItem[] {
         summaryEn: raw.summaryEn || undefined,
         targetMetric: raw.targetMetric || undefined,
         targetMetricEn: raw.targetMetricEn || undefined,
+        image: raw.image || undefined,
         url: raw.url || undefined,
       }
     })
