@@ -13,6 +13,20 @@ export interface InteractiveDemo {
 
 export const INTERACTIVE_DEMOS: InteractiveDemo[] = [
   {
+    slug: 'pid-lidar',
+    projectId: 'pid-lidar',
+    title: 'PID & 2D LiDAR Otonom Kontrol Simülatörü',
+    titleEn: 'PID & 2D LiDAR Autonomous Control Simulator',
+    kicker: 'İnteraktif · 4 Mod · 60 FPS',
+    kickerEn: 'Interactive · 4 Modes · 60 FPS',
+    caption:
+      'Üst sekmelerden Hız Sabitleme (Mod A), Şerit Takibi + 2D LiDAR + Pure Pursuit / Stanley / Ghost Car (Mod B), CAN-Bus Log Parser (Mod C) ve Otonom Park (Mod D) arasında geçiş yapabilir; Kp/Ki/Kd katsayılarını ve sensör arızalarını canlı test edebilirsiniz.',
+    captionEn:
+      'Switch between Cruise Control (Mode A), Lane Keeping + 2D LiDAR + Pure Pursuit / Stanley / Ghost Car (Mode B), CAN-Bus Log Parser (Mode C), and Autonomous Parking (Mode D). Tune Kp/Ki/Kd gains and inject sensor faults live.',
+    embedUrl: '/demos/pid-lidar/index.html',
+    room: 'projects',
+  },
+  {
     slug: 'cs-lab',
     projectId: 'algorithm-visualizer',
     title: 'cs-lab — Algoritma & CS Stüdyosu',

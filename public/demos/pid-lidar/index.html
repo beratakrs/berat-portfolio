@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PID &amp; Otonom Sürüş Kontrol Simülatörü</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst Gezinme Çubuğu -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1>PID &amp; Otonom Kontrol Simülatörü</h1>
+          <span class="brand-sub">Boylamsal &amp; Yanal Kontrol Laboratuvarı</span>
+        </div>
+      </div>
+
+      <!-- Çalışma Modu Sekmeleri -->
+      <nav class="mode-tabs" role="tablist" aria-label="Simülasyon Modu">
+        <button id="tab-mode-a" class="mode-tab active" role="tab" aria-selected="true" data-mode="longitudinal">
+          <span class="tab-badge">MOD A</span>
+          <span>Hız Sabitleme</span>
+        </button>
+        <button id="tab-mode-b" class="mode-tab" role="tab" aria-selected="false" data-mode="lateral">
+          <span class="tab-badge">MOD B</span>
+          <span>Şerit Takibi</span>
+        </button>
+        <button id="tab-mode-c" class="mode-tab" role="tab" aria-selected="false" data-mode="can_analyzer">
+          <span class="tab-badge mod-c">MOD C</span>
+          <span>CAN-Bus Log Parser</span>
+        </button>
+        <button id="tab-mode-d" class="mode-tab" role="tab" aria-selected="false" data-mode="parking">
+          <span class="tab-badge mod-d">MOD D</span>
+          <span>Otonom Park</span>
+        </button>
+      </nav>
+
+      <!-- Sağ Üst Hızlı Aksiyonlar -->
+      <div class="topbar-actions">
+        <div class="sim-status" id="sim-status">
+          <span class="status-indicator running" id="status-dot"></span>
+          <span id="status-label">Çalışıyor</span>
+          <span class="sim-clock" id="sim-clock">00.0s</span>
+          <span class="fps-badge" id="fps-badge" title="Canlı çizim kare hızı">60 FPS</span>
+        </div>
+        <button id="btn-ai-advisor" class="btn btn-ai" title="Aktif modun telemetrisini ve PID/CAN verilerini tek tıkla analiz et">
+          <span>✦</span>
+          <span>AI Analiz</span>
+        </button>
+        <button id="btn-export-code" class="btn btn-outline" title="Aktif algoritmayı ROS 2 Python veya C++ kodu olarak dışa aktar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          <span>Python / C++ Çıktısı</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Ana İçerik Alanı (Mod A & Mod B): Sol (Simülasyon + Telemetri), Sağ (Kontrol Paneli) -->
+    <main class="workspace" id="sim-workspace">
+      <section class="stage-column">
+        <!-- Mod B Algoritma Seçici & Hayalet Araç Çubuğu (Sadece Mod B'de görünür) -->
+        <div class="card algo-toolbar hidden" id="lateral-algo-bar">
+          <div class="algo-group">
+            <span class="toolbar-label">Kontrolcü</span>
+            <div class="segmented-control" id="algo-switcher" role="group" aria-label="Yanal Kontrol Algoritması">
+              <button class="seg-btn active" data-algo="pid">PID</button>
+              <button class="seg-btn" data-algo="pure_pursuit">Pure Pursuit</button>
+              <button class="seg-btn" data-algo="stanley">Stanley</button>
+              <button class="seg-btn" data-algo="ros2">Harici (ROS 2)</button>
+            </div>
+          </div>
+
+          <div class="algo-group">
+            <label class="toggle-switch" title="İkinci bir algoritmayı yarı saydam hayalet araç olarak aynı parkurda yarıştır">
+              <input type="checkbox" id="chk-compare-mode" />
+              <span class="toggle-track"></span>
+              <span class="toggle-text">Karşılaştırma (Ghost Car)</span>
+            </label>
+            <select id="select-ghost-algo" class="mini-select hidden" aria-label="Hayalet Araç Algoritması">
+              <option value="stanley">vs Stanley</option>
+              <option value="pure_pursuit">vs Pure Pursuit</option>
+              <option value="pid">vs PID</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Canlı Simülasyon Tuvali Kartı -->
+        <div class="card canvas-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 id="canvas-title">1D Araç Dinamiği — Hız Sabitleme</h2>
+              <span class="card-subtitle" id="canvas-formula">m·dv/dt = F_motor − b·v − F_bozucu (RK4)</span>
+            </div>
+
+            <div class="sim-controls">
+              <!-- Senaryo Kayıt Grubu (Mod B'de görünür) -->
+              <div class="rec-controls hidden" id="rec-controls">
+                <button id="btn-rec" class="btn btn-rec" title="Telemetri kaydını başlat / durdur">
+                  <span class="rec-dot" id="rec-dot"></span>
+                  <span id="btn-rec-text">REC</span>
+                </button>
+                <span class="rec-badge hidden" id="rec-badge">00:00.0 · 0 kare</span>
+                <select id="select-rec-hz" class="mini-select" title="Kayıt örnekleme frekansı">
+                  <option value="30" selected>30 Hz</option>
+                  <option value="20">20 Hz</option>
+                </select>
+                <button id="btn-load-bag-top" class="btn btn-ghost btn-sm" title="Kayıtlı JSON sim-bag dosyasını yükleyip oynat">Bag Yükle</button>
+              </div>
+
+              <button id="btn-toggle" class="btn btn-primary" title="Başlat / Duraklat (Space)">
+                <span id="btn-toggle-icon">⏸</span>
+                <span id="btn-toggle-text">Duraklat</span>
+              </button>
+              <button id="btn-reset" class="btn btn-ghost" title="Simülasyonu Sıfırla (R)">
+                <span>↺</span>
+                <span>Sıfırla</span>
+              </button>
+              <button id="btn-disturbance" class="btn btn-warn" title="Ani rüzgar / kayma uygula (D)">
+                <span>⚡</span>
+                <span id="btn-disturbance-text">Bozucu Etki Uygula</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="sim-canvas"></canvas>
+            <!-- Mod B Parkur Seçici (Sadece Mod B'de görünür) -->
+            <div class="canvas-overlay-controls hidden" id="road-profile-bar">
+              <span class="overlay-label">Parkur:</span>
+              <button class="pill-btn active" data-profile="sine">Yumuşak Sinüs</button>
+              <button class="pill-btn" data-profile="sharp_s">Keskin S-Viraj</button>
+              <button class="pill-btn" data-profile="step">Ani Şerit Atlama</button>
+              <button class="pill-btn" data-profile="custom">✎ Özel Parkur (Çiz)</button>
+            </div>
+            <!-- Mod B İnteraktif Engel Araç Çubuğu -->
+            <div class="canvas-overlay-bottom hidden" id="obstacle-toolbar">
+              <span class="overlay-label">Engel:</span>
+              <button class="pill-btn active" data-obstool="cone">▲ Koni</button>
+              <button class="pill-btn" data-obstool="car">▬ Duran Araç</button>
+              <span class="toolbar-sep"></span>
+              <button class="pill-btn" id="btn-obs-sample">Örnek Senaryo</button>
+              <button class="pill-btn" id="btn-obs-clear">Temizle</button>
+              <span class="overlay-hint">Sol tık: Ekle · Sağ tık: Sil</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Performans Metrikleri Şeridi -->
+        <div class="metrics-strip">
+          <div class="metric-card">
+            <span class="metric-label" id="metric-label-1">Aşma Yüzdesi (Overshoot)</span>
+            <span class="metric-value" id="metric-val-1">0.0%</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label" id="metric-label-2">Yükselme Süresi (Rise Time)</span>
+            <span class="metric-value" id="metric-val-2">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label" id="metric-label-3">Oturma Süresi (Settling ±%2)</span>
+            <span class="metric-value" id="metric-val-3">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label" id="metric-label-4">Kalıcı Durum Hatası (e_ss)</span>
+            <span class="metric-value" id="metric-val-4">0.00</span>
+          </div>
+        </div>
+
+        <!-- Karşılaştırma Modu (Ghost Car) Yan Yana RMSE Kartı -->
+        <div class="card compare-card hidden" id="compare-rmse-card">
+          <div class="compare-side primary">
+            <span class="compare-badge primary-badge">BİRİNCİL</span>
+            <strong id="compare-primary-name">Pure Pursuit</strong>
+            <span class="compare-metric">RMSE: <b id="compare-primary-rmse">0.000 m</b></span>
+            <span class="compare-sub">Maks CTE: <span id="compare-primary-max">0.00 m</span></span>
+          </div>
+          <div class="compare-vs" id="compare-winner-badge">VS</div>
+          <div class="compare-side ghost">
+            <span class="compare-badge ghost-badge">GHOST</span>
+            <strong id="compare-ghost-name">Stanley</strong>
+            <span class="compare-metric">RMSE: <b id="compare-ghost-rmse">0.000 m</b></span>
+            <span class="compare-sub">Maks CTE: <span id="compare-ghost-max">0.00 m</span></span>
+          </div>
+        </div>
+
+        <!-- Gerçek Zamanlı Telemetri Grafikleri -->
+        <div class="charts-grid">
+          <div class="card chart-card">
+            <div class="card-header compact">
+              <h3 id="chart-1-title">Çıkış vs Hedef (Output / Setpoint)</h3>
+              <div class="legend" id="legend-output">
+                <span class="legend-item"><i class="dot dot-setpoint"></i>Hedef</span>
+                <span class="legend-item"><i class="dot dot-output"></i>Çıkış</span>
+                <span class="legend-item"><i class="dot dot-measured"></i>Ölçüm</span>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-output"></canvas>
+            </div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header compact">
+              <h3 id="chart-2-title">Hata ve P / I / D Bileşenleri</h3>
+              <div class="legend interactive" id="legend-pid">
+                <button class="legend-toggle active" data-series="error"><i class="dot dot-error"></i><span id="leg-err">Hata</span></button>
+                <button class="legend-toggle active" data-series="p"><i class="dot dot-p"></i><span id="leg-p">P</span></button>
+                <button class="legend-toggle active" data-series="i"><i class="dot dot-i"></i><span id="leg-i">I</span></button>
+                <button class="legend-toggle active" data-series="d"><i class="dot dot-d"></i><span id="leg-d">D</span></button>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-pid"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sağ Kontrol Paneli -->
+      <aside class="control-column" id="sim-control-column">
+        <!-- Mod B Kokpit Alt-Sekmeleri (Sıfır Kaydırma Karmaşası) -->
+        <div class="cockpit-subtabs hidden" id="sidebar-subtabs" role="tablist" aria-label="Kokpit Paneli Kategorileri">
+          <button class="subtab-btn active" data-subtab="control" role="tab" aria-selected="true">Kontrol</button>
+          <button class="subtab-btn" data-subtab="perception" role="tab" aria-selected="false">Algılama</button>
+          <button class="subtab-btn" data-subtab="track" role="tab" aria-selected="false">Parkur</button>
+          <button class="subtab-btn" data-subtab="bus" role="tab" aria-selected="false">Ağ / CAN</button>
+        </div>
+
+        <!-- Hızlı Ön Ayarlar (PID seçiliyken görünür) -->
+        <div class="card panel-section" id="panel-presets" data-panel-group="control">
+          <div class="section-header">
+            <h3>Hızlı Ön Ayarlar (Presets)</h3>
+          </div>
+          <div class="presets-grid">
+            <button class="preset-btn" data-preset="p_only">
+              <strong>Sadece P</strong>
+              <span>Osilasyonlu</span>
+            </button>
+            <button class="preset-btn active" data-preset="critically_damped">
+              <strong>Kritik Sönümlü</strong>
+              <span>İdeal Yanıt</span>
+            </button>
+            <button class="preset-btn" data-preset="overdamped">
+              <strong>Aşırı Sönümlü</strong>
+              <span>Yavaş &amp; Yumuşak</span>
+            </button>
+            <button class="preset-btn" data-preset="windup">
+              <strong>Integral Windup</strong>
+              <span>Doyum &amp; Taşma</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PID Kazançları Paneli -->
+        <div class="card panel-section" id="panel-pid" data-panel-group="control">
+          <div class="section-header">
+            <h3>PID Denetleyici</h3>
+            <label class="toggle-switch" title="Integral Windup önleyici (clamping)">
+              <input type="checkbox" id="chk-anti-windup" checked />
+              <span class="toggle-track"></span>
+              <span class="toggle-text">Anti-Windup</span>
+            </label>
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-kp"><span class="tag tag-p">Kp</span> Oransal Kazanç</label>
+              <input type="number" id="input-kp" class="num-input" step="0.1" min="0" max="5000" />
+            </div>
+            <input type="range" id="slider-kp" class="slider slider-p" min="0" max="1500" step="1" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-ki"><span class="tag tag-i">Ki</span> İntegral Kazancı</label>
+              <input type="number" id="input-ki" class="num-input" step="0.05" min="0" max="2000" />
+            </div>
+            <input type="range" id="slider-ki" class="slider slider-i" min="0" max="400" step="0.5" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-kd"><span class="tag tag-d">Kd</span> Türevsel Kazanç</label>
+              <input type="number" id="input-kd" class="num-input" step="0.05" min="0" max="1000" />
+            </div>
+            <input type="range" id="slider-kd" class="slider slider-d" min="0" max="300" step="0.5" />
+          </div>
+        </div>
+
+        <!-- Pure Pursuit Parametreleri Paneli -->
+        <div class="card panel-section hidden" id="panel-pure-pursuit" data-panel-group="control">
+          <div class="section-header">
+            <h3>Pure Pursuit</h3>
+            <span class="unit-badge" id="pp-effective-ld">Ld: 5.5 m</span>
+          </div>
+
+          <div class="control-row" id="row-pp-ld">
+            <div class="control-label-line">
+              <label for="slider-pp-ld"><span class="tag tag-p">Ld</span> İleri Bakış Mesafesi</label>
+              <div class="input-with-unit">
+                <input type="number" id="input-pp-ld" class="num-input" min="1.0" max="15.0" step="0.2" value="5.5" />
+                <span class="mini-unit">m</span>
+              </div>
+            </div>
+            <input type="range" id="slider-pp-ld" class="slider slider-p" min="1.0" max="15.0" step="0.2" value="5.5" />
+          </div>
+
+          <div class="control-row">
+            <label class="toggle-switch" title="İleri bakış mesafesini hıza göre dinamik hesapla: Ld = k_dd * v + L_min">
+              <input type="checkbox" id="chk-pp-dynamic" />
+              <span class="toggle-track"></span>
+              <span class="toggle-text">Dinamik İleri Bakış (Ld = k_dd·v + L_min)</span>
+            </label>
+          </div>
+
+          <div class="control-row hidden" id="row-pp-kdd">
+            <div class="control-label-line">
+              <label for="slider-pp-kdd"><span class="tag tag-i">k_dd</span> Hız Kazancı</label>
+              <div class="input-with-unit">
+                <input type="number" id="input-pp-kdd" class="num-input" min="0.1" max="1.2" step="0.02" value="0.42" />
+                <span class="mini-unit">s</span>
+              </div>
+            </div>
+            <input type="range" id="slider-pp-kdd" class="slider slider-i" min="0.1" max="1.2" step="0.02" value="0.42" />
+          </div>
+
+          <div class="control-row hidden" id="row-pp-lmin">
+            <div class="control-label-line">
+              <label for="slider-pp-lmin"><span class="tag tag-d">L_min</span> Taban Mesafe</label>
+              <div class="input-with-unit">
+                <input type="number" id="input-pp-lmin" class="num-input" min="1.0" max="6.0" step="0.2" value="2.0" />
+                <span class="mini-unit">m</span>
+              </div>
+            </div>
+            <input type="range" id="slider-pp-lmin" class="slider slider-d" min="1.0" max="6.0" step="0.2" value="2.0" />
+          </div>
+        </div>
+
+        <!-- Stanley Parametreleri Paneli -->
+        <div class="card panel-section hidden" id="panel-stanley" data-panel-group="control">
+          <div class="section-header">
+            <h3>Stanley Kontrolcüsü</h3>
+            <span class="unit-badge">Ön Aks</span>
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-st-k"><span class="tag tag-p">k</span> Kontrol Kazancı (Gain)</label>
+              <input type="number" id="input-st-k" class="num-input" min="0.1" max="6.0" step="0.1" value="1.8" />
+            </div>
+            <input type="range" id="slider-st-k" class="slider slider-p" min="0.1" max="6.0" step="0.1" value="1.8" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-st-ks"><span class="tag tag-i">k_s</span> Yumuşatma Sabiti</label>
+              <div class="input-with-unit">
+                <input type="number" id="input-st-ks" class="num-input" min="0.1" max="5.0" step="0.1" value="1.0" />
+                <span class="mini-unit">m/s</span>
+              </div>
+            </div>
+            <input type="range" id="slider-st-ks" class="slider slider-i" min="0.1" max="5.0" step="0.1" value="1.0" />
+          </div>
+        </div>
+
+        <!-- Hedef (Setpoint) / İleri Hız Ayarı -->
+        <div class="card panel-section" id="panel-setpoint" data-panel-group="control">
+          <div class="section-header">
+            <h3 id="setpoint-section-title">Hedef Hız (Setpoint)</h3>
+            <span class="unit-badge" id="setpoint-unit">m/s</span>
+          </div>
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-setpoint" id="setpoint-label">Hedef Hız</label>
+              <input type="number" id="input-setpoint" class="num-input" step="1" />
+            </div>
+            <input type="range" id="slider-setpoint" class="slider" />
+          </div>
+
+          <!-- Mod B: Viraja Göre Otomatik Hız Planlayıcısı (Mod A + B Birleşimi) -->
+          <div class="control-row hidden" id="row-curve-speed-toggle">
+            <label class="toggle-switch" title="Öndeki yol eğriliğine göre hedef hızı otomatik düşür (v = sqrt(a_lat_max / |κ|))">
+              <input type="checkbox" id="chk-curve-speed" checked />
+              <span class="toggle-track"></span>
+              <span class="toggle-text">Viraja Göre Otomatik Hız</span>
+            </label>
+          </div>
+          <div class="control-row hidden" id="row-max-lat-accel">
+            <div class="control-label-line">
+              <label for="slider-max-lat-accel">Maks. Yanal İvme (a_lat)</label>
+              <div class="input-with-unit">
+                <input type="number" id="input-max-lat-accel" class="num-input" min="1.5" max="7.0" step="0.2" value="3.5" />
+                <span class="mini-unit">m/s²</span>
+              </div>
+            </div>
+            <input type="range" id="slider-max-lat-accel" class="slider" min="1.5" max="7.0" step="0.2" value="3.5" />
+          </div>
+        </div>
+
+        <!-- TEKNOFEST Yarışma Görevleri & Puan Kartı (Mod B'de görünür) -->
+        <details class="card panel-section lidar-details hidden" id="panel-competition" data-panel-group="track" open>
+          <summary class="section-header lidar-summary">
+            <h3>TEKNOFEST Görev &amp; Puan</h3>
+            <span class="ros-status-pill connected" id="comp-score-pill">100 · GEÇTİ</span>
+          </summary>
+
+          <div class="lidar-body">
+            <div class="lidar-telemetry-strip">
+              <div class="lidar-stat">
+                <span>Çarpışma</span>
+                <strong id="comp-collisions">0</strong>
+              </div>
+              <div class="lidar-stat">
+                <span>Şerit İhlal</span>
+                <strong id="comp-lane-vio">0.0s</strong>
+              </div>
+              <div class="lidar-stat">
+                <span>Durak / Işık</span>
+                <strong id="comp-tasks">0 / 0</strong>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <label class="toggle-switch" title="Kırmızı ışıkta ve durak alanında otomatik dur-kalk yap">
+                <input type="checkbox" id="chk-auto-mission" checked />
+                <span class="toggle-track"></span>
+                <span class="toggle-text">Otonom Görev Tepkisi (Dur-Kalk)</span>
+              </label>
+            </div>
+
+            <div class="editor-io-row">
+              <button class="btn btn-primary btn-sm" id="btn-comp-load" title="Trafik ışığı, durak ve engel içeren TEKNOFEST parkuru yükle">🏁 Senaryo</button>
+              <button class="btn btn-outline btn-sm" id="btn-comp-light" title="Trafik ışığını Kırmızı / Yeşil değiştir">🚦 Işık</button>
+              <button class="btn btn-ghost btn-sm" id="btn-comp-clear" title="Görev objelerini ve puanı sıfırla">✕ Temizle</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- Sistem Tanılama (Online SysID — Mod B Algılama Sekmesinde) -->
+        <details class="card panel-section lidar-details hidden" id="panel-sysid" data-panel-group="perception" open>
+          <summary class="section-header lidar-summary">
+            <h3>Sistem Tanılama (SysID)</h3>
+            <span class="unit-badge" id="sysid-behavior-badge">Nötr</span>
+          </summary>
+
+          <div class="lidar-body">
+            <div class="lidar-telemetry-strip">
+              <div class="lidar-stat">
+                <span>Tahmini L</span>
+                <strong id="sysid-l-est">—</strong>
+              </div>
+              <div class="lidar-stat">
+                <span>Understeer</span>
+                <strong id="sysid-kus">0.0°/g</strong>
+              </div>
+              <div class="lidar-stat">
+                <span>Kayma (β)</span>
+                <strong id="sysid-beta">0.0°</strong>
+              </div>
+            </div>
+
+            <div class="editor-io-row">
+              <button class="btn btn-primary btn-sm" id="btn-sysid-apply" title="SysID tarafından önerilen Stanley/PP kalibrasyonunu uygula">✓ Kalibre Et</button>
+              <button class="btn btn-ghost btn-sm" id="btn-sysid-reset" title="SysID örneklerini sıfırla">↺ Sıfırla</button>
+              <span class="mini-unit" id="sysid-samples" style="align-self:center;text-align:right;">0 örn.</span>
+            </div>
+          </div>
+        </details>
+
+        <!-- EKF Lokalizasyon & Arıza Enjeksiyonu Kartı (Mod B'de görünür) -->
+        <details class="card panel-section lidar-details hidden" id="panel-ekf-faults" data-panel-group="perception" open>
+          <summary class="section-header lidar-summary">
+            <h3>EKF &amp; Arıza Enjeksiyonu</h3>
+            <label class="toggle-switch" onclick="event.stopPropagation()" title="EKF tahmin konumu ve belirsizlik çemberini göster">
+              <input type="checkbox" id="chk-ekf-enabled" checked />
+              <span class="toggle-track"></span>
+              <span class="toggle-text">EKF</span>
+            </label>
+          </summary>
+
+          <div class="lidar-body">
+            <div class="lidar-telemetry-strip">
+              <div class="lidar-stat">
+                <span>EKF Hata</span>
+                <strong id="ekf-err-val">0.00 m</strong>
+              </div>
+              <div class="lidar-stat">
+                <span>Belirsizlik</span>
+                <strong id="ekf-sigma-val">0.20 m</strong>
+              </div>
+              <div class="lidar-stat">
+                <span>CAN Kayıp</span>
+                <strong id="fault-drop-val">0 pkt</strong>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-label-line">
+                <label for="slider-gps-noise">GPS Gürültüsü (σ)</label>
+                <div class="input-with-unit">
+                  <input type="number" id="input-gps-noise" class="num-input" min="0" max="1.0" step="0.05" value="0.20" />
+                  <span class="mini-unit">m</span>
+                </div>
+              </div>
+              <input type="range" id="slider-gps-noise" class="slider" min="0" max="1.0" step="0.05" value="0.20" />
+            </div>
+
+            <div class="control-row">
+              <div class="control-label-line">
+                <label for="slider-imu-drift">IMU Jiroskop Drift</label>
+                <div class="input-with-unit">
+                  <input type="number" id="input-imu-drift" class="num-input" min="0" max="3.0" step="0.1" value="0.4" />
+                  <span class="mini-unit">°/s</span>
+                </div>
+              </div>
+              <input type="range" id="slider-imu-drift" class="slider" min="0" max="3.0" step="0.1" value="0.4" />
+            </div>
+
+            <div class="control-row">
+              <span class="mini-section-label">CAN Paket Kaybı Enjeksiyonu</span>
+              <div class="segmented-control full-width" id="can-drop-switcher">
+                <button class="seg-btn active" data-drop="0">%0</button>
+                <button class="seg-btn" data-drop="0.2">%20</button>
+                <button class="seg-btn" data-drop="0.5">%50</button>
+              </div>
+            </div>
+
+            <div class="editor-io-row">
+              <button class="btn btn-warn btn-sm" id="btn-fault-gps" title="GNSS ölçümüne anlık +0.8 m sıçrama enjekte et">📡 GPS +0.8m</button>
+              <button class="btn btn-warn btn-sm" id="btn-fault-lidar" title="LiDAR sensörünü 1.5 saniye kör et">👁 LiDAR Kör</button>
+              <button class="btn btn-warn btn-sm" id="btn-fault-steer" title="Direksiyon aktüatörünü 1.2 saniye dondur">🔒 δ Donma</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- CAN-Bus & DBC Monitor Kartı (Mod B'de görünür) -->
+        <details class="card panel-section lidar-details hidden" id="panel-can-bus" data-panel-group="bus" open>
+          <summary class="section-header lidar-summary">
+            <h3>CAN-Bus &amp; DBC Monitor</h3>
+            <span class="unit-badge" id="can-bus-badge">500 kbps · vcan0</span>
+          </summary>
+
+          <div class="lidar-body">
+            <!-- Canlı CAN Çerçeve Tablosu -->
+            <div class="can-frame-list" id="can-frame-list">
+              <button class="can-row active" data-canid="257">
+                <div class="can-row-top">
+                  <span class="can-id">0x101</span>
+                  <span class="can-name">VEHICLE_FEEDBACK</span>
+                  <span class="can-hz" id="can-hz-257">50 Hz</span>
+                </div>
+                <code class="can-hex" id="can-hex-257">00 00 00 00 00 00 00 00</code>
+              </button>
+
+              <button class="can-row" data-canid="258">
+                <div class="can-row-top">
+                  <span class="can-id">0x102</span>
+                  <span class="can-name">LIDAR_SAFETY</span>
+                  <span class="can-hz" id="can-hz-258">20 Hz</span>
+                </div>
+                <code class="can-hex" id="can-hex-258">FF FF 00 00 FF FF 00 00</code>
+              </button>
+
+              <button class="can-row" data-canid="513">
+                <div class="can-row-top">
+                  <span class="can-id cmd">0x201</span>
+                  <span class="can-name">AUTONOMOUS_CTRL</span>
+                  <span class="can-hz" id="can-hz-513">50 Hz</span>
+                </div>
+                <code class="can-hex" id="can-hex-513">00 00 00 00 00 00 00 00</code>
+              </button>
+            </div>
+
+            <!-- Seçili Çerçevenin Çözümlenmiş DBC Sinyalleri -->
+            <div class="can-decoded-box" id="can-decoded-box">
+              <div class="can-decoded-header">
+                <span id="can-dec-title">0x101 · DBC Sinyalleri</span>
+                <span class="can-cs ok" id="can-dec-cs">XOR OK</span>
+              </div>
+              <pre class="can-decoded-body" id="can-dec-body">—</pre>
+            </div>
+
+            <!-- E-Stop & DBC / Candump İndirme Butonları -->
+            <div class="editor-io-row">
+              <button class="btn btn-warn btn-sm" id="btn-can-estop" title="CAN E-Stop bayrağını tetikle ve aracı acil durdur">🛑 E-Stop</button>
+              <button class="btn btn-outline btn-sm" id="btn-can-dbc" title="Vector / cantools / SavvyCAN uyumlu .dbc şemasını indir">.DBC İndir</button>
+              <button class="btn btn-outline btn-sm" id="btn-can-log" title="Linux SocketCAN canplayer uyumlu .candump logunu indir">.candump</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- ROS 2 Köprüsü (WebSocket — Mod B'de görünür) -->
+        <details class="card panel-section lidar-details hidden" id="panel-ros-bridge" data-panel-group="bus" open>
+          <summary class="section-header lidar-summary">
+            <h3>ROS 2 Köprüsü (WebSocket)</h3>
+            <span class="ros-status-pill disconnected" id="ros-status-pill">Kopuk</span>
+          </summary>
+
+          <div class="lidar-body">
+            <div class="ros-url-row">
+              <input type="text" id="input-ros-url" class="text-input" value="ws://127.0.0.1:8765" spellcheck="false" aria-label="WebSocket Sunucu Adresi" />
+              <button id="btn-ros-connect" class="btn btn-primary btn-sm">Bağlan</button>
+            </div>
+
+            <div class="control-row">
+              <div class="control-label-line">
+                <span class="mini-section-label">Yayın Frekansı</span>
+                <span class="mini-unit" id="ros-ping-label">Ping: —</span>
+              </div>
+              <div class="segmented-control full-width" id="ros-hz-switcher">
+                <button class="seg-btn" data-roshz="10">10 Hz</button>
+                <button class="seg-btn active" data-roshz="20">20 Hz</button>
+                <button class="seg-btn" data-roshz="50">50 Hz</button>
+              </div>
+            </div>
+
+            <div class="lidar-telemetry-strip">
+              <div class="lidar-stat">
+                <span>Komut Hız</span>
+                <strong id="ros-cmd-v">—</strong>
+              </div>
+              <div class="lidar-stat">
+                <span>Komut δ</span>
+                <strong id="ros-cmd-steer">—</strong>
+              </div>
+              <div class="lidar-stat">
+                <span>Watchdog</span>
+                <strong id="ros-watchdog-stat">Hazır</strong>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Parkur Editörü (Waypoint Editor — Mod B'de görünür) -->
+        <details class="card panel-section lidar-details hidden" id="panel-waypoint-editor" data-panel-group="track" open>
+          <summary class="section-header lidar-summary">
+            <h3>Parkur Editörü (Waypoint)</h3>
+            <span class="unit-badge" id="wp-count-badge">8 nokta</span>
+          </summary>
+
+          <div class="lidar-body">
+            <div class="editor-toggle-row">
+              <label class="toggle-switch" title="Özel parkur çizim ve sürükle-bırak düzenleme modunu aç/kapat">
+                <input type="checkbox" id="chk-edit-track" />
+                <span class="toggle-track"></span>
+                <span class="toggle-text">Düzenleme Modu (Edit Track)</span>
+              </label>
+            </div>
+
+            <div class="editor-toggles-inline">
+              <label class="toggle-switch" title="Son noktayı ilk noktaya bağlayarak kapalı yarış pisti oluştur">
+                <input type="checkbox" id="chk-closed-loop" checked />
+                <span class="toggle-track"></span>
+                <span class="toggle-text">Kapalı Döngü</span>
+              </label>
+              <label class="toggle-switch" title="Sağ ve sol şerit kenar çizgilerini göster">
+                <input type="checkbox" id="chk-lane-bounds" checked />
+                <span class="toggle-track"></span>
+                <span class="toggle-text">Şerit Sınırları</span>
+              </label>
+            </div>
+
+            <div class="editor-btn-grid">
+              <button class="btn btn-ghost btn-sm" id="btn-wp-undo" title="Son değişikliği geri al">↶ Geri Al</button>
+              <button class="btn btn-ghost btn-sm" id="btn-wp-clear" title="Tüm waypoint noktalarını sil">✕ Temizle</button>
+              <button class="btn btn-ghost btn-sm" id="btn-wp-default" title="Örnek TEKNOFEST pistini yükle">↻ Örnek Pist</button>
+            </div>
+
+            <div class="editor-io-row">
+              <button class="btn btn-outline btn-sm" id="btn-wp-export-json" title="Waypoint ve engelleri JSON olarak indir">JSON İndir</button>
+              <button class="btn btn-outline btn-sm" id="btn-wp-import-json" title="Kayıtlı parkur JSON dosyasını yükle">JSON Yükle</button>
+              <button class="btn btn-outline btn-sm" id="btn-wp-export-csv" title="Yumuşatılmış yolu ROS 2 / CAN-Bus uyumlu CSV olarak indir">CSV İndir</button>
+              <input type="file" id="input-wp-import-json" accept=".json,application/json" class="hidden" />
+            </div>
+          </div>
+        </details>
+
+        <!-- LiDAR & Engel Algılama Katmanı (Mod B'de görünür, açılır/kapanır) -->
+        <details class="card panel-section lidar-details hidden" id="panel-lidar" data-panel-group="perception" open>
+          <summary class="section-header lidar-summary">
+            <h3>LiDAR &amp; Sensör</h3>
+            <label class="toggle-switch" onclick="event.stopPropagation()" title="2D LiDAR taramasını aç/kapat">
+              <input type="checkbox" id="chk-lidar-enabled" checked />
+              <span class="toggle-track"></span>
+              <span class="toggle-text">Aktif</span>
+            </label>
+          </summary>
+
+          <div class="lidar-body">
+            <!-- Canlı Algılama Telemetri Göstergesi -->
+            <div class="lidar-telemetry-strip">
+              <div class="lidar-stat">
+                <span>En Yakın</span>
+                <strong id="lidar-min-dist">—</strong>
+              </div>
+              <div class="lidar-stat">
+                <span>Açı</span>
+                <strong id="lidar-min-angle">—</strong>
+              </div>
+              <div class="lidar-stat">
+                <span>TTC</span>
+                <strong id="lidar-ttc">∞</strong>
+              </div>
+            </div>
+
+            <!-- Tepki Modu Seçici -->
+            <div class="control-row">
+              <span class="mini-section-label">Güvenlik &amp; Tepki Modu</span>
+              <div class="segmented-control full-width quad" id="reaction-mode-switcher">
+                <button class="seg-btn active" data-reaction="passive">İzle</button>
+                <button class="seg-btn" data-reaction="aeb">AEB</button>
+                <button class="seg-btn" data-reaction="avoidance">Kaçınma</button>
+                <button class="seg-btn" data-reaction="frenet">Frenet</button>
+              </div>
+            </div>
+
+            <div class="control-row" id="row-aeb-dist">
+              <div class="control-label-line">
+                <label for="slider-aeb-dist">Kritik AEB Mesafesi</label>
+                <div class="input-with-unit">
+                  <input type="number" id="input-aeb-dist" class="num-input" min="1.5" max="8.0" step="0.5" value="3.5" />
+                  <span class="mini-unit">m</span>
+                </div>
+              </div>
+              <input type="range" id="slider-aeb-dist" class="slider" min="1.5" max="8.0" step="0.5" value="3.5" />
+            </div>
+
+            <div class="control-row">
+              <div class="control-label-line">
+                <label for="slider-lidar-fov">Görüş Açısı (FOV)</label>
+                <div class="input-with-unit">
+                  <input type="number" id="input-lidar-fov" class="num-input" min="90" max="360" step="10" value="180" />
+                  <span class="mini-unit">°</span>
+                </div>
+              </div>
+              <input type="range" id="slider-lidar-fov" class="slider" min="90" max="360" step="10" value="180" />
+            </div>
+
+            <div class="control-row">
+              <div class="control-label-line">
+                <label for="slider-lidar-range">Maksimum Menzil</label>
+                <div class="input-with-unit">
+                  <input type="number" id="input-lidar-range" class="num-input" min="5" max="25" step="1" value="12" />
+                  <span class="mini-unit">m</span>
+                </div>
+              </div>
+              <input type="range" id="slider-lidar-range" class="slider" min="5" max="25" step="1" value="12" />
+            </div>
+
+            <div class="control-row">
+              <div class="control-label-line">
+                <label for="slider-lidar-rays">Işın Sayısı (Çözünürlük)</label>
+                <div class="input-with-unit">
+                  <input type="number" id="input-lidar-rays" class="num-input" min="30" max="180" step="10" value="90" />
+                  <span class="mini-unit">ışın</span>
+                </div>
+              </div>
+              <input type="range" id="slider-lidar-rays" class="slider" min="30" max="180" step="10" value="90" />
+            </div>
+
+            <div class="control-row">
+              <div class="control-label-line">
+                <label for="slider-lidar-noise">LiDAR Gürültüsü (σ)</label>
+                <div class="input-with-unit">
+                  <input type="number" id="input-lidar-noise" class="num-input" min="0" max="0.3" step="0.01" value="0.04" />
+                  <span class="mini-unit">m</span>
+                </div>
+              </div>
+              <input type="range" id="slider-lidar-noise" class="slider" min="0" max="0.3" step="0.01" value="0.04" />
+            </div>
+          </div>
+        </details>
+
+        <!-- Fizik ve Ortam Parametreleri -->
+        <div class="card panel-section" id="panel-physics" data-panel-group="control">
+          <div class="section-header">
+            <h3>Fizik &amp; Sensör Modeli</h3>
+          </div>
+
+          <!-- Mod B: Kinematik vs Dinamik (Pacejka Lastik) Model Seçici -->
+          <div class="control-row hidden" id="row-physics-mode">
+            <span class="mini-section-label">Araç Fizik Modeli</span>
+            <div class="segmented-control full-width" id="physics-mode-switcher">
+              <button class="seg-btn active" data-physmode="kinematic">Kinematik</button>
+              <button class="seg-btn" data-physmode="dynamic">Dinamik (Pacejka)</button>
+            </div>
+          </div>
+
+          <!-- Mod B Dinamik: Yol Tutunma Katsayısı (μ) -->
+          <div class="control-row hidden" id="row-surface-mu">
+            <span class="mini-section-label">Zemin Tutunması (μ)</span>
+            <div class="segmented-control full-width" id="surface-mu-switcher">
+              <button class="seg-btn active" data-mu="1.0">Kuru (1.0)</button>
+              <button class="seg-btn" data-mu="0.55">Islak (0.55)</button>
+              <button class="seg-btn" data-mu="0.28">Kaygan (0.28)</button>
+            </div>
+          </div>
+
+          <!-- Maksimum Direksiyon Açısı (Sadece Mod B'de görünür) -->
+          <div class="control-row hidden" id="row-max-steer">
+            <div class="control-label-line">
+              <label for="slider-max-steer">Maks. Direksiyon (max_steer)</label>
+              <div class="input-with-unit">
+                <input type="number" id="input-max-steer" class="num-input" min="15" max="45" step="1" value="30" />
+                <span class="mini-unit">±°</span>
+              </div>
+            </div>
+            <input type="range" id="slider-max-steer" class="slider" min="15" max="45" step="1" value="30" />
+          </div>
+
+          <!-- Direksiyon Dönüş Hızı Limiti (Slew Rate) -->
+          <div class="control-row hidden" id="row-slew-rate">
+            <div class="control-label-line">
+              <label for="slider-slew-rate">Direksiyon Hız Limiti (Slew)</label>
+              <div class="input-with-unit">
+                <input type="number" id="input-slew-rate" class="num-input" min="30" max="360" step="10" value="110" />
+                <span class="mini-unit">°/s</span>
+              </div>
+            </div>
+            <input type="range" id="slider-slew-rate" class="slider" min="30" max="360" step="10" value="110" />
+          </div>
+
+          <!-- Direksiyon Ölü Bölge (Deadband) -->
+          <div class="control-row hidden" id="row-deadband">
+            <div class="control-label-line">
+              <label for="slider-deadband">Direksiyon Ölü Bölge</label>
+              <div class="input-with-unit">
+                <input type="number" id="input-deadband" class="num-input" min="0" max="3.0" step="0.1" value="0.4" />
+                <span class="mini-unit">°</span>
+              </div>
+            </div>
+            <input type="range" id="slider-deadband" class="slider" min="0" max="3.0" step="0.1" value="0.4" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-mass" id="label-mass">Araç Kütlesi (m)</label>
+              <div class="input-with-unit">
+                <input type="number" id="input-mass" class="num-input" step="50" min="200" max="4000" />
+                <span class="mini-unit" id="unit-mass">kg</span>
+              </div>
+            </div>
+            <input type="range" id="slider-mass" class="slider" min="200" max="3000" step="50" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-drag" id="label-drag">Sürtünme / Direnç (b)</label>
+              <div class="input-with-unit">
+                <input type="number" id="input-drag" class="num-input" step="1" min="0" max="200" />
+                <span class="mini-unit" id="unit-drag">N·s/m</span>
+              </div>
+            </div>
+            <input type="range" id="slider-drag" class="slider" min="0" max="150" step="1" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-noise">Sensör Gürültüsü (σ)</label>
+              <div class="input-with-unit">
+                <input type="number" id="input-noise" class="num-input" step="0.05" min="0" max="5" />
+                <span class="mini-unit" id="unit-noise">m/s</span>
+              </div>
+            </div>
+            <input type="range" id="slider-noise" class="slider" min="0" max="2.5" step="0.05" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-delay">Aktüatör Gecikmesi</label>
+              <div class="input-with-unit">
+                <input type="number" id="input-delay" class="num-input" step="10" min="0" max="200" />
+                <span class="mini-unit">ms</span>
+              </div>
+            </div>
+            <input type="range" id="slider-delay" class="slider" min="0" max="200" step="10" />
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- MOD C: CAN-Bus Log Parser & Telemetri Görselleştirici Çalışma Alanı -->
+    <main class="workspace hidden" id="can-analyzer-workspace">
+      <section class="stage-column">
+        <!-- Özet Kartları -->
+        <div class="metrics-strip">
+          <div class="metric-card">
+            <span class="metric-label">Toplam Mesaj Sayısı</span>
+            <span class="metric-value" id="modc-total-msgs">0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Kayıt Süresi</span>
+            <span class="metric-value" id="modc-duration">0.0 s</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Benzersiz CAN ID</span>
+            <span class="metric-value" id="modc-unique-ids">0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Tespit Edilen Anomali</span>
+            <span class="metric-value" id="modc-anomaly-count">0</span>
+          </div>
+        </div>
+
+        <!-- Senkronize Telemetri Grafikleri (Fare Crosshair Senkronlu) -->
+        <div class="modc-charts-stack">
+          <div class="card chart-card">
+            <div class="card-header compact">
+              <h3>Hız (m/s)</h3>
+              <span class="unit-badge" id="modc-tag-speed">0x100 · Byte 0-1</span>
+            </div>
+            <div class="modc-chart-wrapper"><canvas id="modc-chart-speed"></canvas></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header compact">
+              <h3>Direksiyon Açısı (°)</h3>
+              <span class="unit-badge" id="modc-tag-steer">0x101 · Byte 0-1</span>
+            </div>
+            <div class="modc-chart-wrapper"><canvas id="modc-chart-steer"></canvas></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header compact">
+              <h3>Fren Basıncı (%)</h3>
+              <span class="unit-badge" id="modc-tag-brake">0x102 · Byte 0</span>
+            </div>
+            <div class="modc-chart-wrapper"><canvas id="modc-chart-brake"></canvas></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header compact">
+              <h3>Cross-Track Error (m)</h3>
+              <span class="unit-badge" id="modc-tag-cte">0x101 · Byte 4-5</span>
+            </div>
+            <div class="modc-chart-wrapper"><canvas id="modc-chart-cte"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Tespit Edilen Anomaliler Listesi -->
+        <div class="card">
+          <div class="card-header compact">
+            <h3>Tespit Edilen Anomaliler (Drop / Spike)</h3>
+            <span class="card-subtitle">Tıklayarak grafikte ilgili ana odaklanın</span>
+          </div>
+          <div class="anomaly-list" id="modc-anomaly-list">
+            <div class="anomaly-empty">Henüz analiz edilmiş log yok. Sağ panelden örnek log yükleyebilir veya dosya bırakabilirsiniz.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mod C Sağ Panel: Dosya Yükleme + DBC Sinyal Eşleştirme -->
+      <aside class="control-column">
+        <div class="card panel-section">
+          <div class="section-header">
+            <h3>Log Kaynağı &amp; Aktarım</h3>
+          </div>
+
+          <!-- Sürükle-Bırak Alanı -->
+          <div class="dropzone" id="modc-dropzone">
+            <strong>.csv / .log / .candump</strong>
+            <span>Dosyayı buraya sürükleyin veya tıklayıp seçin</span>
+            <input type="file" id="modc-file-input" accept=".csv,.log,.candump,.txt" class="hidden" />
+          </div>
+
+          <button class="btn btn-primary" id="btn-modc-sample">⚡ Örnek CAN-Bus Logu Yükle</button>
+          <button class="btn btn-outline" id="btn-modc-from-sim" title="Mod B'de kaydedilen son sürüş verisini doğrudan Mod C'ye aktar">↪ Simülatörden Aktar (Mod B)</button>
+          <button class="btn btn-ghost" id="btn-modc-export-csv">↓ Temiz Veriyi CSV İndir</button>
+          <span class="modc-source-status" id="modc-source-status">Hazır</span>
+        </div>
+
+        <!-- Basit DBC / Sinyal Eşleştirme Paneli -->
+        <div class="card panel-section">
+          <div class="section-header">
+            <h3>DBC Sinyal Eşleştirme</h3>
+          </div>
+
+          <div class="segmented-control full-width" id="modc-dbc-preset">
+            <button class="seg-btn active" data-dbc="classic">Klasik (0x100)</button>
+            <button class="seg-btn" data-dbc="simulator">Simülatör (0x101)</button>
+          </div>
+
+          <div class="dbc-map-table">
+            <div class="dbc-map-head">
+              <span>Sinyal</span><span>CAN ID</span><span>Byte</span><span>Scale</span>
+            </div>
+            <div class="dbc-map-row">
+              <span>Hız</span>
+              <input type="text" id="map-speed-id" class="num-input dbc-inp" value="0x100" />
+              <input type="number" id="map-speed-byte" class="num-input dbc-inp" min="0" max="6" value="0" />
+              <input type="number" id="map-speed-scale" class="num-input dbc-inp" step="0.001" value="0.01" />
+            </div>
+            <div class="dbc-map-row">
+              <span>Direksiyon</span>
+              <input type="text" id="map-steer-id" class="num-input dbc-inp" value="0x101" />
+              <input type="number" id="map-steer-byte" class="num-input dbc-inp" min="0" max="6" value="0" />
+              <input type="number" id="map-steer-scale" class="num-input dbc-inp" step="0.001" value="0.01" />
+            </div>
+            <div class="dbc-map-row">
+              <span>Fren (%)</span>
+              <input type="text" id="map-brake-id" class="num-input dbc-inp" value="0x102" />
+              <input type="number" id="map-brake-byte" class="num-input dbc-inp" min="0" max="7" value="0" />
+              <input type="number" id="map-brake-scale" class="num-input dbc-inp" step="0.1" value="1" />
+            </div>
+            <div class="dbc-map-row">
+              <span>CTE (m)</span>
+              <input type="text" id="map-cte-id" class="num-input dbc-inp" value="0x101" />
+              <input type="number" id="map-cte-byte" class="num-input dbc-inp" min="0" max="6" value="4" />
+              <input type="number" id="map-cte-scale" class="num-input dbc-inp" step="0.001" value="0.001" />
+            </div>
+          </div>
+
+          <button class="btn btn-outline btn-sm" id="btn-modc-reparse">↻ Eşleştirmeyi Uygula (Yeniden Ayrıştır)</button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- MOD D: Otonom Park Etme (Paralel & 90° Dikey) Çalışma Alanı -->
+    <main class="workspace hidden" id="parking-workspace">
+      <section class="stage-column">
+        <!-- Durum Makinesi Aşama Şeridi (State Machine Pipeline) -->
+        <div class="card parking-state-bar" id="parking-state-bar">
+          <span class="pstate-step active" data-pstate="SCANNING">ARAMA</span>
+          <span class="pstate-arrow">→</span>
+          <span class="pstate-step" data-pstate="ALIGNING">HİZALANMA</span>
+          <span class="pstate-arrow">→</span>
+          <span class="pstate-step" data-pstate="ARC1">GERİ GİRİŞ 1</span>
+          <span class="pstate-arrow">→</span>
+          <span class="pstate-step" data-pstate="ARC2">GERİ DÜZLEME</span>
+          <span class="pstate-arrow">→</span>
+          <span class="pstate-step" data-pstate="ADJUST">ORTALAMA</span>
+          <span class="pstate-arrow">→</span>
+          <span class="pstate-step" data-pstate="PARKED">PARK EDİLDİ</span>
+        </div>
+
+        <!-- Canlı Park Simülasyonu Tuvali -->
+        <div class="card canvas-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 id="park-canvas-title">Otonom Paralel Park — İki Daire Yayı (S-Eğrisi)</h2>
+              <span class="card-subtitle" id="park-canvas-sub">Geri Vites Kinematik Bisiklet · 360° LiDAR Park Sensörü · SAT Çarpışma Zarfı</span>
+            </div>
+
+            <div class="sim-controls">
+              <button id="btn-park-start" class="btn btn-primary">▶ Otonom Parkı Başlat</button>
+              <button id="btn-park-reset" class="btn btn-ghost">↺ Sıfırla</button>
+              <button id="btn-park-random" class="btn btn-outline">🎲 Rastgele Senaryo</button>
+            </div>
+          </div>
+
+          <div class="parking-canvas-wrapper">
+            <canvas id="parking-canvas"></canvas>
+            <div class="canvas-overlay-controls" id="park-ctrl-mode-bar">
+              <span class="overlay-label">Kontrol:</span>
+              <button class="pill-btn active" data-parkctrl="auto">Otonom</button>
+              <button class="pill-btn" data-parkctrl="manual">Manuel Test (W/A/S/D)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mod D Sağ Panel: Senaryo Ayarları + Başarı/Hata Değerlendirme Kartı -->
+      <aside class="control-column">
+        <div class="card panel-section">
+          <div class="section-header">
+            <h3>Park Senaryosu</h3>
+          </div>
+
+          <div class="segmented-control full-width" id="park-scenario-switcher">
+            <button class="seg-btn active" data-scenario="parallel">Paralel Park</button>
+            <button class="seg-btn" data-scenario="perpendicular">Dikey (90°)</button>
+          </div>
+
+          <div class="control-row" id="row-park-length">
+            <div class="control-label-line">
+              <label for="slider-park-len">Park Boşluğu (Uzunluk)</label>
+              <div class="input-with-unit">
+                <input type="number" id="input-park-len" class="num-input" min="5.4" max="8.0" step="0.2" value="6.8" />
+                <span class="mini-unit">m</span>
+              </div>
+            </div>
+            <input type="range" id="slider-park-len" class="slider" min="5.4" max="8.0" step="0.2" value="6.8" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-park-wid">Park Genişliği</label>
+              <div class="input-with-unit">
+                <input type="number" id="input-park-wid" class="num-input" min="2.2" max="3.4" step="0.1" value="2.6" />
+                <span class="mini-unit">m</span>
+              </div>
+            </div>
+            <input type="range" id="slider-park-wid" class="slider" min="2.2" max="3.4" step="0.1" value="2.6" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-park-steer">Maks. Direksiyon (max_steer)</label>
+              <div class="input-with-unit">
+                <input type="number" id="input-park-steer" class="num-input" min="24" max="40" step="1" value="32" />
+                <span class="mini-unit">±°</span>
+              </div>
+            </div>
+            <input type="range" id="slider-park-steer" class="slider" min="24" max="40" step="1" value="32" />
+          </div>
+        </div>
+
+        <!-- Başarı / Hata Değerlendirme Kartı -->
+        <div class="card panel-section">
+          <div class="section-header">
+            <h3>Park Değerlendirme Kartı</h3>
+            <span class="ros-status-pill connected" id="park-collision-pill">Temiz Park</span>
+          </div>
+
+          <div class="park-metrics-grid">
+            <div class="lidar-stat">
+              <span>Tamamlanma Süresi</span>
+              <strong id="park-m-time">0.0 s</strong>
+            </div>
+            <div class="lidar-stat">
+              <span>Açı Sapması</span>
+              <strong id="park-m-angle">0.0°</strong>
+            </div>
+            <div class="lidar-stat">
+              <span>Merkezleme Hatası</span>
+              <strong id="park-m-center">0 cm</strong>
+            </div>
+            <div class="lidar-stat">
+              <span>En Yakın Tampon</span>
+              <strong id="park-m-bumper">—</strong>
+            </div>
+          </div>
+
+          <p class="park-manual-hint hidden" id="park-manual-hint">
+            Klavye: <b>W</b> İleri · <b>S</b> Geri · <b>A</b> Sola · <b>D</b> Sağa
+          </p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Alt Zaman Çizelgesi & Geri Oynatma Çubuğu (Bag Replay Scrubber) -->
+  <div class="replay-dock hidden" id="replay-dock">
+    <div class="replay-summary-row">
+      <div class="replay-summary-stats">
+        <span class="replay-pill">REPLAY</span>
+        <span>RMSE: <strong id="rep-sum-rmse">0.000 m</strong></span>
+        <span>Maks Hata: <strong id="rep-sum-maxcte">0.00 m</strong></span>
+        <span>Maks Hız: <strong id="rep-sum-maxv">0.0 m/s</strong></span>
+        <span>Süre: <strong id="rep-sum-dur">00:00.0</strong></span>
+        <span>AEB: <strong id="rep-sum-aeb">0</strong></span>
+      </div>
+      <div class="replay-io-actions">
+        <button id="btn-rep-csv" class="btn btn-outline btn-sm" title="Kaydı CSV olarak indir">CSV İndir</button>
+        <button id="btn-rep-save-bag" class="btn btn-outline btn-sm" title="Parkur + engeller + LiDAR verisini JSON sim-bag olarak indir">JSON Bag Kaydet</button>
+        <button id="btn-rep-load-bag" class="btn btn-outline btn-sm" title="JSON sim-bag yükle">Bag Yükle</button>
+        <button id="btn-rep-exit" class="btn btn-ghost btn-sm" title="Replay modundan çıkıp canlı simülasyona dön">✕ Canlı Mod</button>
+        <input type="file" id="input-bag-file" accept=".json,application/json" class="hidden" />
+      </div>
+    </div>
+
+    <div class="replay-transport-row">
+      <div class="replay-buttons">
+        <button id="btn-rep-prev" class="btn btn-ghost btn-sm" title="Önceki Kare (1 frame geri)">⏮</button>
+        <button id="btn-rep-play" class="btn btn-primary btn-sm" title="Oynat / Duraklat">▶</button>
+        <button id="btn-rep-next" class="btn btn-ghost btn-sm" title="Sonraki Kare (1 frame ileri)">⏭</button>
+      </div>
+
+      <span class="replay-timecode" id="rep-timecode">00:00.0 / 00:00.0</span>
+
+      <!-- Scrubber Rayı + Olay İşaretleyicileri (Event Markers) -->
+      <div class="scrubber-wrap" id="scrubber-wrap">
+        <div class="scrubber-track" id="scrubber-track">
+          <div class="scrubber-fill" id="scrubber-fill"></div>
+          <div class="scrubber-markers" id="scrubber-markers"></div>
+          <div class="scrubber-thumb" id="scrubber-thumb"></div>
+        </div>
+      </div>
+
+      <span class="replay-frame-info" id="rep-frame-info">0 / 0</span>
+
+      <div class="segmented-control replay-speed" id="replay-speed-switcher" title="Oynatma Hızı">
+        <button class="seg-btn" data-speed="0.25">0.25x</button>
+        <button class="seg-btn" data-speed="0.5">0.5x</button>
+        <button class="seg-btn active" data-speed="1">1x</button>
+        <button class="seg-btn" data-speed="2">2x</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Telemetri & PID Analiz Asistanı Modalı -->
+  <div class="modal-backdrop hidden" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card ai-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="ai-modal-title">✦ AI Telemetri &amp; PID Analiz Asistanı</h2>
+          <p class="modal-subtitle" id="ai-modal-subtitle">Anlık kontrol metrikleri, CAN-Bus anomalileri ve kazanç önerileri</p>
+        </div>
+        <button id="btn-close-ai-modal" class="icon-btn" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="ai-modal-body">
+        <div class="ai-chips" id="ai-chips"></div>
+        <div class="ai-findings" id="ai-findings"></div>
+
+        <!-- Önerilen Parametre Güncellemesi (Varsa görünür) -->
+        <div class="ai-patch-box hidden" id="ai-patch-box">
+          <div class="ai-patch-text">
+            <strong>Önerilen Kazanç Güncellemesi</strong>
+            <span id="ai-patch-summary"></span>
+          </div>
+          <button id="btn-ai-apply-patch" class="btn btn-primary btn-sm">✓ Ayarları Uygula</button>
+        </div>
+
+        <!-- Opsiyonel Gemini API Derin Yorum -->
+        <details class="ai-gemini-box">
+          <summary>✨ Gemini API ile Derin Mühendislik Yorumu (Opsiyonel)</summary>
+          <div class="ai-gemini-controls">
+            <input type="password" id="input-gemini-key" class="text-input" placeholder="Gemini API Anahtarı (yalnızca bu oturumda kullanılır)" />
+            <button id="btn-ai-gemini" class="btn btn-outline btn-sm">Gemini'ye Sor</button>
+          </div>
+          <pre class="ai-gemini-output hidden" id="ai-gemini-output"></pre>
+        </details>
+      </div>
+
+      <div class="modal-footer">
+        <span class="copy-feedback" id="ai-feedback"></span>
+        <div class="replay-io-actions">
+          <button id="btn-ai-refresh" class="btn btn-ghost btn-sm">↻ Yeniden Analiz Et</button>
+          <button id="btn-ai-copy-md" class="btn btn-primary btn-sm">Markdown Raporu Kopyala</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Python / C++ Kod Çıktısı Modalı -->
+  <div class="modal-backdrop hidden" id="code-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-title">Gömülü &amp; ROS 2 Kod Çıktısı</h2>
+          <p class="modal-subtitle" id="modal-subtitle">Aktif algoritma ve anlık parametrelerle doğrudan kullanıma hazır kontrol kodu</p>
+        </div>
+        <button id="btn-close-modal" class="icon-btn" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="code-tab active" data-lang="python">ROS 2 Node (Python)</button>
+        <button class="code-tab" data-lang="laserscan">ROS 2 LaserScan</button>
+        <button class="code-tab" data-lang="canbus">CAN-Bus (Python)</button>
+        <button class="code-tab" data-lang="cpp">Arduino / STM32 (C++)</button>
+      </div>
+
+      <div class="code-container">
+        <pre><code id="generated-code"></code></pre>
+      </div>
+
+      <div class="modal-footer">
+        <span class="copy-feedback" id="copy-feedback"></span>
+        <button id="btn-copy-code" class="btn btn-primary">Kodu Kopyala</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modüler Saf JavaScript Dosyaları -->
+  <script src="js/pid.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/lateral_controllers.js"></script>
+  <script src="js/waypoint_editor.js"></script>
+  <script src="js/lidar.js"></script>
+  <script src="js/frenet_planner.js"></script>
+  <script src="js/sysid.js"></script>
+  <script src="js/ekf_faults.js"></script>
+  <script src="js/competition.js"></script>
+  <script src="js/can_bus.js"></script>
+  <script src="js/can_log_analyzer.js"></script>
+  <script src="js/parking.js"></script>
+  <script src="js/ros_bridge.js"></script>
+  <script src="js/replay.js"></script>
+  <script src="js/metrics.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/codegen.js"></script>
+  <script src="js/ai_advisor.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
