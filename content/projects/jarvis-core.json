@@ -5,10 +5,14 @@
   "year": "2024",
   "role": "Prototip Geliştiricisi",
   "summary": "Modüler yerel kişisel asistan prototipi.",
-  "stack": ["Python", "Gemini API", "OpenCV"],
+  "stack": [
+    "Python",
+    "Gemini API",
+    "OpenCV"
+  ],
   "highlightMetric": "Modüler mimari",
   "visualType": "image",
-  "image": "/images/portfolio/hizolcer.jpg",
+  "image": "/images/portfolio/jarvis-core/image.png",
   "imageAlt": "Karanlık bir optik lens ve hassas mekanizma",
   "featured": false,
   "bentoSpan": "md:col-span-3 lg:col-span-4 lg:row-span-1",
@@ -17,9 +21,18 @@
   "architecture": "Yerel Python modülleri, Gemini API entegrasyonu ve OpenCV tabanlı görsel algı bileşenleri ayrıştırıldı.",
   "outcome": "Yeni yeteneklerin bağımsız eklenebildiği, denemeye ve genişletmeye uygun bir asistan çekirdeği oluşturuldu.",
   "metrics": [
-    { "value": "Python", "label": "Yerel uygulama çekirdeği" },
-    { "value": "Gemini", "label": "Dil modeli entegrasyonu" },
-    { "value": "OpenCV", "label": "Görsel algı modülü" }
+    {
+      "value": "Python",
+      "label": "Yerel uygulama çekirdeği"
+    },
+    {
+      "value": "Gemini",
+      "label": "Dil modeli entegrasyonu"
+    },
+    {
+      "value": "OpenCV",
+      "label": "Görsel algı modülü"
+    }
   ],
   "repoLabel": "github.com/beratakrs/jarvis-core",
   "demoSlug": "jarvis-core"
