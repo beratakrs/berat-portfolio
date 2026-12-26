@@ -5,9 +5,15 @@
   "year": "2025",
   "role": "Simülasyon Geliştiricisi",
   "summary": "TEKNOFEST Robotaksi hazırlığı için etkileşimli otonom sürüş ve kontrol simülatörü.",
-  "stack": ["Python", "Control Theory", "LiDAR", "ROS 2"],
+  "stack": [
+    "Python",
+    "Control Theory",
+    "LiDAR",
+    "ROS 2"
+  ],
   "highlightMetric": "Gerçek zamanlı kontrol",
   "visualType": "datastream",
+  "image": "/images/portfolio/pid-lidar/image.png",
   "imageAlt": "PID ve 2D LiDAR otonom sürüş simülatörü",
   "featured": false,
   "bentoSpan": "md:col-span-3 lg:col-span-5 lg:row-span-1",
@@ -16,9 +22,18 @@
   "architecture": "PID kontrol döngüsü, 2D LiDAR algılama katmanı ve ROS 2 mesajlaşması etkileşimli bir simülasyon ortamında birleştirildi.",
   "outcome": "Otonom sürüş davranışlarını güvenli ve tekrarlanabilir biçimde gözlemlemeyi sağlayan bir geliştirme aracı ortaya çıktı.",
   "metrics": [
-    { "value": "PID", "label": "Kontrol algoritması" },
-    { "value": "2D", "label": "LiDAR algılama katmanı" },
-    { "value": "ROS 2", "label": "Robotik haberleşme" }
+    {
+      "value": "PID",
+      "label": "Kontrol algoritması"
+    },
+    {
+      "value": "2D",
+      "label": "LiDAR algılama katmanı"
+    },
+    {
+      "value": "ROS 2",
+      "label": "Robotik haberleşme"
+    }
   ],
   "repoLabel": "beratakrs/pid-lidar-simulator",
   "demoSlug": "pid-lidar"
