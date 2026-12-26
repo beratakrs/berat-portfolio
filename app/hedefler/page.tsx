@@ -1,3 +1,4 @@
+import { getBlogPosts } from 'app/blog/utils'
 import { GoalsPageClient } from 'app/components/goals-page-client'
 import { getGoals } from 'app/lib/content'
 
@@ -9,5 +10,6 @@ export const metadata = {
 
 export default function GoalsPage() {
   const goals = getGoals()
-  return <GoalsPageClient goals={goals} />
+  const articleCount = getBlogPosts().length
+  return <GoalsPageClient goals={goals} articleCount={articleCount} />
 }

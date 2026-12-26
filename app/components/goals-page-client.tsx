@@ -7,6 +7,7 @@ import {
   Clock,
   Target,
 } from 'lucide-react'
+import Link from 'next/link'
 import { useState } from 'react'
 import type { GoalItem, GoalStatus } from 'app/lib/content'
 import { UI_COPY } from 'app/lib/i18n'
@@ -21,7 +22,16 @@ const STATUS_ORDER: StatusFilter[] = [
   'completed',
 ]
 
-export function GoalsPageClient({ goals }: { goals: GoalItem[] }) {
+const ARTICLE_GOAL_ID = '36-makale-yazmak'
+const ARTICLE_GOAL_TARGET = 36
+
+export function GoalsPageClient({
+  goals,
+  articleCount = 0,
+}: {
+  goals: GoalItem[]
+  articleCount?: number
+}) {
   const { locale } = useLanguage()
   const t = UI_COPY[locale].goals
   const [filter, setFilter] = useState<StatusFilter>('all')
@@ -38,8 +48,7 @@ export function GoalsPageClient({ goals }: { goals: GoalItem[] }) {
     if (status === 'completed') {
       return {
         icon: <CheckCircle2 className="h-3.5 w-3.5" />,
-        className:
-          'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
+        className: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
         label: t.statusLabels.completed,
       }
     }
@@ -147,6 +156,18 @@ export function GoalsPageClient({ goals }: { goals: GoalItem[] }) {
               t.categoryLabels[goal.category] || goal.category
             const badge = getStatusBadge(goal.status)
 
+            const isArticleGoal = goal.id === ARTICLE_GOAL_ID
+            const articlePercent = Math.min(
+              100,
+              Math.round((articleCount / ARTICLE_GOAL_TARGET) * 100)
+            )
+            const remainingArticles = Math.max(
+              0,
+              ARTICLE_GOAL_TARGET - articleCount
+            )
+
+            const isInternalUrl = goal.url?.startsWith('/')
+
             return (
               <article
                 key={goal.id}
@@ -175,6 +196,40 @@ export function GoalsPageClient({ goals }: { goals: GoalItem[] }) {
                       {summary}
                     </p>
                   )}
+
+                  {isArticleGoal && (
+                    <div className="mt-5 rounded-xl border border-white/[0.06] bg-[#0B0D12] p-4">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="font-mono text-xs text-[#F4F4F6]">
+                          <span className="text-sm font-semibold text-[#F2B705]">
+                            {articleCount}
+                          </span>{' '}
+                          / {ARTICLE_GOAL_TARGET}{' '}
+                          {locale === 'en' ? 'articles' : 'makale'}
+                        </span>
+                        <span className="font-mono text-xs text-[#9298A6]">
+                          %{articlePercent}
+                        </span>
+                      </div>
+                      <div className="relative mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#E0AD27] via-[#F2C13D] to-[#F8D878] transition-all duration-500"
+                          style={{
+                            width: `${articleCount > 0 ? Math.max(4, articlePercent) : 0}%`,
+                          }}
+                        />
+                      </div>
+                      <p className="mt-2 text-[11px] text-[#888E9C]">
+                        {remainingArticles === 0
+                          ? locale === 'en'
+                            ? 'Target reached!'
+                            : 'Hedefe ulaşıldı!'
+                          : locale === 'en'
+                            ? `${remainingArticles} articles left to reach the goal`
+                            : `Hedefe ${remainingArticles} makale kaldı`}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {(targetMetric || goal.url) && (
@@ -186,19 +241,32 @@ export function GoalsPageClient({ goals }: { goals: GoalItem[] }) {
                     ) : (
                       <span />
                     )}
-                    {goal.url && (
-                      <a
-                        href={goal.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#F2B705] px-3.5 py-1.5 text-xs font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948]"
-                      >
-                        <span>
-                          {goal.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
-                        </span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
-                    )}
+                    {goal.url &&
+                      (isInternalUrl ? (
+                        <Link
+                          href={goal.url}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F2B705] px-3.5 py-1.5 text-xs font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948]"
+                        >
+                          <span>
+                            {locale === 'en' ? 'View Articles' : 'Yazılara Git'}
+                          </span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Link>
+                      ) : (
+                        <a
+                          href={goal.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F2B705] px-3.5 py-1.5 text-xs font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948]"
+                        >
+                          <span>
+                            {goal.url
+                              .replace(/^https?:\/\//, '')
+                              .replace(/\/$/, '')}
+                          </span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </a>
+                      ))}
                   </div>
                 )}
               </article>
