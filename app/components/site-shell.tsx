@@ -25,11 +25,12 @@ export function SiteShell({
   searchIndex?: SearchItem[]
 }) {
   const pathname = usePathname()
-  const isCms = pathname?.startsWith('/keystatic')
+  const isStandalone =
+    pathname?.startsWith('/keystatic') || pathname?.startsWith('/demos/')
   const room = getRoomFromPath(pathname)
 
   useEffect(() => {
-    if (isCms) {
+    if (isStandalone) {
       delete document.documentElement.dataset.room
       return
     }
@@ -39,9 +40,9 @@ export function SiteShell({
     if (!isArticlePage) {
       document.documentElement.dataset.room = room
     }
-  }, [isCms, pathname, room])
+  }, [isStandalone, pathname, room])
 
-  if (isCms) {
+  if (isStandalone) {
     return <>{children}</>
   }
 

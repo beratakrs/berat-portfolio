@@ -13,6 +13,20 @@ export interface InteractiveDemo {
 
 export const INTERACTIVE_DEMOS: InteractiveDemo[] = [
   {
+    slug: 'wind-tunnel',
+    projectId: 'wind-tunnel',
+    title: 'Otomotiv Rüzgar Tüneli — 2D LBM CFD',
+    titleEn: 'Automotive Wind Tunnel — 2D LBM CFD',
+    kicker: 'İnteraktif · Lattice Boltzmann · 60 FPS',
+    kickerEn: 'Interactive · Lattice Boltzmann · 60 FPS',
+    caption:
+      'Sedan, F1, SUV veya Damla silüetlerinden birini seçin; spoiler, splitter veya airfoil parçalarını aracın üstüne sürükleyip hücum açısını değiştirin. Duman, hız, girdap ve basınç modlarında canlı Cd, Cl ve Downforce (kg) değişimini gözlemleyin.',
+    captionEn:
+      'Pick Sedan, F1, SUV, or Teardrop silhouettes; drag modular spoiler, splitter, or airfoil parts onto the vehicle and adjust angle of attack. Observe live Cd, Cl, and Downforce (kg) across smoke, velocity, vorticity, and pressure modes.',
+    embedUrl: '/demos/wind-tunnel',
+    room: 'projects',
+  },
+  {
     slug: 'run-lab',
     projectId: 'run-lab',
     title: 'run-lab — Koşu & Performans Laboratuvarı',

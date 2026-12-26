@@ -34,8 +34,8 @@ export const UI_COPY = {
           label: 'Bilgisayar Mühendisliği · %100 İngilizce',
         },
         {
-          value: '5 Proje',
-          label: 'Web, veri analitiği, simülasyon, eğitim ve yapay zekâ',
+          value: '6 Proje',
+          label: 'Web, CFD, veri analitiği, simülasyon, eğitim ve yapay zekâ',
         },
         {
           value: 'Full-stack',
@@ -242,8 +242,8 @@ export const UI_COPY = {
           label: 'Computer Engineering · 100% English',
         },
         {
-          value: '5 Projects',
-          label: 'Focused on web, data analytics, simulation, education, and AI',
+          value: '6 Projects',
+          label: 'Focused on web, CFD, data analytics, simulation, education, and AI',
         },
         {
           value: 'Full-stack',
@@ -534,6 +534,26 @@ const PROJECT_TRANSLATIONS_EN: Record<string, ProjectTranslation> = {
       { value: '4 Formats', label: 'Apple .zip, .gpx, .fit & .csv parsing' },
       { value: 'ACWR & Z1–5', label: 'Injury risk, HR & biomechanics' },
       { value: 'JARVIS HUD', label: 'Live local HTTP / widget bridge' },
+    ],
+  },
+  'wind-tunnel': {
+    title: 'Automotive Wind Tunnel (2D LBM CFD)',
+    role: 'Simulation & CFD Developer',
+    summary:
+      'Real-time 60 FPS browser Lattice Boltzmann (D2Q9) fluid dynamics wind tunnel with modular spoiler/splitter placement and live Cd, Cl, and Downforce telemetry.',
+    highlightMetric: 'Real-time LBM CFD',
+    imageAlt: '2D Lattice Boltzmann automotive wind tunnel airflow simulation',
+    client: 'Personal Engineering & R&D',
+    problem:
+      'Exploring automotive aerodynamics concepts like drag (Cd), downforce (Cl), and vortex shedding usually requires heavy desktop CFD suites and long meshing setups.',
+    architecture:
+      'Engineered a 240×120 D2Q9 Lattice Boltzmann solver isolated from React re-renders, cubic Bézier vehicle silhouettes (Sedan, F1, SUV, Teardrop), draggable modular aero parts, and an 820-particle live Canvas renderer.',
+    outcome:
+      'Delivered an interactive wind tunnel where visitors tune wind speed, viscosity, wing angle of attack, and freehand obstacles while watching real-time Cd, Cl, Downforce (kg), and Reynolds readouts.',
+    metrics: [
+      { value: '240×120', label: 'Live D2Q9 Lattice Boltzmann grid' },
+      { value: '4 Vehicles', label: 'Sedan, F1, SUV & Teardrop silhouettes' },
+      { value: 'Cd & Cl', label: 'Real-time Downforce (kg/N) & Reynolds' },
     ],
   },
 }

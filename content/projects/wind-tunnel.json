@@ -1,0 +1,41 @@
+{
+  "title": "Otomotiv Rüzgar Tüneli (2D LBM CFD)",
+  "order": 3,
+  "category": "Otonom Sistemler",
+  "year": "2026",
+  "role": "Simülasyon & CFD Geliştiricisi",
+  "summary": "Tarayıcıda 60 FPS çalışan Lattice Boltzmann (D2Q9) akışkanlar dinamiği çözücüsü ile araç aerodinamiği, spoiler/splitter yerleşimi ve canlı Cd/Cl/Downforce analizi.",
+  "stack": [
+    "TypeScript",
+    "Lattice Boltzmann (LBM)",
+    "HTML5 Canvas",
+    "Next.js",
+    "React",
+    "CFD"
+  ],
+  "highlightMetric": "Gerçek zamanlı LBM CFD",
+  "visualType": "topography",
+  "imageAlt": "2D Lattice Boltzmann otomotiv rüzgar tüneli akış simülasyonu",
+  "featured": false,
+  "bentoSpan": "md:col-span-3 lg:col-span-4 lg:row-span-1",
+  "client": "Kişisel Mühendislik & Ar-Ge",
+  "problem": "Otomotiv aerodinamiğinde sürükleme (Cd), downforce (Cl) ve girdap kopması gibi kavramlar klasik CFD yazılımlarında uzun kurulum ve yüksek donanım gerektiriyordu.",
+  "architecture": "React yeniden çiziminden tamamen izole 240×120 ızgaralı D2Q9 Lattice Boltzmann çözücüsü, kübik Bézier araç silüetleri (Sedan, F1, SUV, Damla), sürüklenebilir modüler aero parçalar (spoiler, splitter, airfoil) ve 820 parçacıklı canlı Canvas akış katmanı geliştirildi.",
+  "outcome": "Kullanıcının rüzgar hızı, viskozite, kanat açısı ve serbest engelleri anında değiştirip duman, hız, girdap ve basınç alanlarıyla gerçek zamanlı Cd/Cl/Downforce (kg) etkisini gözlemleyebildiği etkileşimli rüzgar tüneli ortaya çıktı.",
+  "metrics": [
+    {
+      "value": "240×120",
+      "label": "Canlı D2Q9 Lattice Boltzmann ızgarası"
+    },
+    {
+      "value": "4 Araç",
+      "label": "Sedan, F1, SUV ve Damla silüetleri"
+    },
+    {
+      "value": "Cd & Cl",
+      "label": "Anlık Downforce (kg/N) ve Reynolds hesabı"
+    }
+  ],
+  "repoLabel": "wind-tunnel · LBM CFD",
+  "demoSlug": "wind-tunnel"
+}
