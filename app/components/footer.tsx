@@ -16,6 +16,17 @@ export default function Footer() {
               <ArrowUpRight className="w-3.5 h-3.5" />
             </a>
           </li>
+          <li>
+            <a
+              className="flex items-center gap-1 transition-colors hover:text-[#F4F4F6]"
+              rel="noopener noreferrer"
+              target="_blank"
+              href="https://www.linkedin.com/in/berat-akarsu-02b9bb223"
+            >
+              <span>linkedin</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+          </li>
         </ul>
         <p className="text-xs text-[#9298A6]">
           © {new Date().getFullYear()} Berat Akarsu

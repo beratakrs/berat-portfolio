@@ -108,7 +108,7 @@ export function ContactSection() {
               GitHub ↗
             </a>
             <a
-              href="https://linkedin.com/in/berat-akarsu"
+              href="https://www.linkedin.com/in/berat-akarsu-02b9bb223"
               target="_blank"
               rel="noreferrer"
               className="transition-colors hover:text-[#F2C13D]"
