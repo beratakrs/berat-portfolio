@@ -47,6 +47,12 @@ export function InteractivePageClient({ demo }: { demo: InteractiveDemo }) {
         </a>
       </div>
 
+      <div className="mb-3 rounded-lg border border-[#e0ad27]/25 bg-[#e0ad27]/10 px-3.5 py-2 text-center font-mono text-[11px] text-[#f2c13d] sm:hidden">
+        {locale === 'en'
+          ? 'Tip: Landscape or desktop screen recommended for full controls.'
+          : 'İpucu: Rahat kontrol için yatay ekran veya bilgisayar önerilir.'}
+      </div>
+
       <div className="relative h-[78vh] min-h-[560px] w-full overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0e0e11] shadow-[0_28px_80px_-28px_rgba(0,0,0,0.9)]">
         {!loaded && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-[#9C9A94]">

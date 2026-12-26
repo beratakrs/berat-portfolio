@@ -82,6 +82,13 @@ export function InteractiveModal({
           </div>
         </header>
 
+        {/* Subtle mobile-only hint for dense desktop labs */}
+        <div className="shrink-0 border-b border-white/[0.06] bg-[#171510] px-4 py-2 text-center font-mono text-[11px] text-[#e0ad27] sm:hidden">
+          {locale === 'en'
+            ? 'Tip: Landscape or desktop screen recommended for full controls.'
+            : 'İpucu: Rahat kontrol için yatay ekran veya bilgisayar önerilir.'}
+        </div>
+
         {/* Live interactive stage */}
         <div className="relative flex-1 bg-[#0e0e11]">
           {!loaded && (
