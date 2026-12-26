@@ -195,6 +195,7 @@ export default config({
           label: 'Kategori',
           options: [
             { label: 'Web Platformu', value: 'Web Platformu' },
+            { label: 'Veri & Analitik', value: 'Veri & Analitik' },
             { label: 'Otonom Sistemler', value: 'Otonom Sistemler' },
             { label: 'Eğitim', value: 'Eğitim' },
             { label: 'Yapay Zeka', value: 'Yapay Zeka' },

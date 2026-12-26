@@ -1,6 +1,7 @@
 export type ProjectCategory =
   | 'Tümü'
   | 'Web Platformu'
+  | 'Veri & Analitik'
   | 'Otonom Sistemler'
   | 'Eğitim'
   | 'Yapay Zeka'
@@ -43,7 +44,7 @@ export const HERO_MEDIA = {
 
 export const HERO_METRICS = [
   { value: 'Ege Üni.', label: 'Bilgisayar Mühendisliği · %100 İngilizce' },
-  { value: '4 Proje', label: 'Web, simülasyon, eğitim ve yapay zekâ odaklı çalışma' },
+  { value: '5 Proje', label: 'Web, veri analitiği, simülasyon, eğitim ve yapay zekâ' },
   { value: 'Full-stack', label: 'Ürün fikrinden üretim ve SEO optimizasyonuna' },
   { value: 'ROS 2', label: 'Otonom sürüş ve kontrol sistemleriyle pratik deneyim' },
 ]
@@ -51,6 +52,7 @@ export const HERO_METRICS = [
 export const CATEGORIES: ProjectCategory[] = [
   'Tümü',
   'Web Platformu',
+  'Veri & Analitik',
   'Otonom Sistemler',
   'Eğitim',
   'Yapay Zeka',

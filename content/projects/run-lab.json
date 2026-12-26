@@ -1,0 +1,42 @@
+{
+  "title": "run-lab (Kişisel Koşu & Performans Laboratuvarı)",
+  "order": 2,
+  "category": "Veri & Analitik",
+  "year": "2026",
+  "role": "Geliştirici & Veri Mühendisi",
+  "summary": "Apple Sağlık (.zip), Strava ve Garmin (.gpx, .fit, .csv) koşu verilerini yerel olarak ayrıştırıp GPS haritası, nabız bölgeleri, biyomekanik metrikler ve ACWR sakatlık riski analizi sunan Windows masaüstü uygulaması.",
+  "stack": [
+    "Python",
+    "Pandas",
+    "NumPy",
+    "pywebview",
+    "Plotly.js",
+    "garmin-fit-sdk",
+    "gpxpy"
+  ],
+  "highlightMetric": "Yerel telemetri lab",
+  "visualType": "datastream",
+  "imageAlt": "run-lab koşu telemetri ve performans analiz arayüzü",
+  "featured": false,
+  "bentoSpan": "md:col-span-3 lg:col-span-4 lg:row-span-1",
+  "client": "Kişisel Performans & Ar-Ge",
+  "problem": "Apple Watch, Strava ve Garmin'den gelen ham koşu verileri farklı formatlarda dağınık duruyor; kardiyak kayma (Aerobic Decoupling), ACWR antrenman yükü ve koşu biyomekaniği gibi ileri analizler için ücretli abonelikler gerekiyordu.",
+  "architecture": "Python çekirdeğinde XML ElementTree streaming, garmin-fit-sdk ve gpxpy ile çoklu format ayrıştırıcı; Pandas & NumPy ile fizyolojik hesaplama motoru; Edge WebView2 (pywebview) + Plotly.js ile etkileşimli masaüstü arayüzü ve JARVIS AR HUD için canlı yerel HTTP sunucusu kuruldu.",
+  "outcome": "GPS parkur haritası, kilometre splitleri, Zone 1–5 nabız bölgeleri, kadans/güç/zemin temas süresi biyomekaniği, iki koşu karşılaştırma (A vs B), ACWR sakatlık riski takibi ve 24 km yol haritasını tek yerel laboratuvarda birleştiren sistem geliştirildi.",
+  "metrics": [
+    {
+      "value": "4 Format",
+      "label": "Apple .zip, .gpx, .fit ve .csv ayrıştırma"
+    },
+    {
+      "value": "ACWR & Z1–5",
+      "label": "Sakatlık riski, nabız ve biyomekanik analiz"
+    },
+    {
+      "value": "JARVIS HUD",
+      "label": "Canlı yerel HTTP / widget entegrasyonu"
+    }
+  ],
+  "repoLabel": "run-lab · Yerel Masaüstü",
+  "demoSlug": "run-lab"
+}

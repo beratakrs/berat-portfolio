@@ -34,8 +34,8 @@ export const UI_COPY = {
           label: 'Bilgisayar Mühendisliği · %100 İngilizce',
         },
         {
-          value: '4 Proje',
-          label: 'Web, simülasyon, eğitim ve yapay zekâ odaklı çalışma',
+          value: '5 Proje',
+          label: 'Web, veri analitiği, simülasyon, eğitim ve yapay zekâ',
         },
         {
           value: 'Full-stack',
@@ -63,6 +63,7 @@ export const UI_COPY = {
       categoryLabels: {
         Tümü: 'Tümü',
         'Web Platformu': 'Web Platformu',
+        'Veri & Analitik': 'Veri & Analitik',
         'Otonom Sistemler': 'Otonom Sistemler',
         Eğitim: 'Eğitim',
         'Yapay Zeka': 'Yapay Zeka',
@@ -241,8 +242,8 @@ export const UI_COPY = {
           label: 'Computer Engineering · 100% English',
         },
         {
-          value: '4 Projects',
-          label: 'Focused on web, simulation, education, and AI',
+          value: '5 Projects',
+          label: 'Focused on web, data analytics, simulation, education, and AI',
         },
         {
           value: 'Full-stack',
@@ -270,6 +271,7 @@ export const UI_COPY = {
       categoryLabels: {
         Tümü: 'All',
         'Web Platformu': 'Web Platform',
+        'Veri & Analitik': 'Data & Analytics',
         'Otonom Sistemler': 'Autonomous Systems',
         Eğitim: 'Education',
         'Yapay Zeka': 'AI',
@@ -512,6 +514,26 @@ const PROJECT_TRANSLATIONS_EN: Record<string, ProjectTranslation> = {
       { value: 'Python', label: 'Local application core' },
       { value: 'Gemini', label: 'Language model integration' },
       { value: 'OpenCV', label: 'Computer vision module' },
+    ],
+  },
+  'run-lab': {
+    title: 'run-lab (Personal Running & Performance Lab)',
+    role: 'Developer & Data Engineer',
+    summary:
+      'Local Windows desktop app that parses Apple Health (.zip), Strava, and Garmin (.gpx, .fit, .csv) running data for GPS maps, HR zones, biomechanics, and ACWR injury-risk analytics.',
+    highlightMetric: 'Local telemetry lab',
+    imageAlt: 'run-lab running telemetry and performance analytics interface',
+    client: 'Personal Performance & R&D',
+    problem:
+      'Raw running telemetry from Apple Watch, Strava, and Garmin lived across fragmented formats, and deeper metrics like Aerobic Decoupling, ACWR load, and biomechanics were locked behind paid subscriptions.',
+    architecture:
+      'Built a multi-format parser in Python using streaming XML ElementTree, garmin-fit-sdk, and gpxpy; physiological analytics with Pandas & NumPy; an interactive pywebview (Edge WebView2) + Plotly.js UI; and a local HTTP server for live JARVIS AR HUD widgets.',
+    outcome:
+      'Unified GPS route mapping, km splits, HR Zones 1–5, cadence/power/ground-contact biomechanics, A vs B run comparison, ACWR injury-risk tracking, and a 24 km roadmap into a single local lab.',
+    metrics: [
+      { value: '4 Formats', label: 'Apple .zip, .gpx, .fit & .csv parsing' },
+      { value: 'ACWR & Z1–5', label: 'Injury risk, HR & biomechanics' },
+      { value: 'JARVIS HUD', label: 'Live local HTTP / widget bridge' },
     ],
   },
 }
