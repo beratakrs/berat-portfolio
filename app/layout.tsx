@@ -1,10 +1,22 @@
 import './global.css'
 import type { Metadata } from 'next'
-import { Anton, Fraunces, Lora } from 'next/font/google'
+import { Anton, Fraunces, Inter, JetBrains_Mono, Lora } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { SiteShell } from './components/site-shell'
 import { baseUrl } from './sitemap'
+
+const inter = Inter({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-inter',
+  display: 'swap',
+})
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+})
 
 const anton = Anton({
   weight: '400',
@@ -66,7 +78,8 @@ export default function RootLayout({
   return (
     <html
       lang="tr"
-      className={`${anton.variable} ${fraunces.variable} ${lora.variable} dark text-[#F4F4F6] bg-[#08090B]`}
+      data-room="home"
+      className={`${inter.variable} ${jetbrainsMono.variable} ${anton.variable} ${fraunces.variable} ${lora.variable} dark text-[#F4F4F6]`}
     >
       <body className="antialiased min-h-screen font-sans selection:bg-[#F2B705] selection:text-[#08090B]">
         <SiteShell>{children}</SiteShell>

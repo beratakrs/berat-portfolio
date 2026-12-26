@@ -2,10 +2,17 @@
 
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import type { ArticleCategory } from 'app/blog/utils'
 import { formatLocalizedDate, UI_COPY } from 'app/lib/i18n'
 import { useLanguage } from './language-provider'
+
+const ARTICLE_ROOM_MAP: Record<ArticleCategory, string> = {
+  Düşünceler: 'article-dusunceler',
+  Teknoloji: 'article-teknoloji',
+  Mühendislik: 'article-muhendislik',
+  İnceleme: 'article-inceleme',
+}
 
 export interface ArticleNeighbor {
   slug: string
@@ -40,6 +47,16 @@ export function ArticleLayout({
   const { locale } = useLanguage()
   const t = UI_COPY[locale].blog
   const categoryLabel = t.categoryLabels[category] || category
+
+  useEffect(() => {
+    const room = ARTICLE_ROOM_MAP[category] || 'article-dusunceler'
+    document.documentElement.dataset.room = room
+    return () => {
+      if (document.documentElement.dataset.room === room) {
+        document.documentElement.dataset.room = 'blog'
+      }
+    }
+  }, [category])
 
   return (
     <article className="mx-auto max-w-[1140px] px-5 pb-24 pt-8 sm:px-8 sm:pt-10 lg:px-10">
