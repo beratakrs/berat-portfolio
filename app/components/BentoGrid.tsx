@@ -1,7 +1,7 @@
 'use client'
 
-import { ArrowUpRight, Play } from 'lucide-react'
-import { useState, type MouseEvent } from 'react'
+import { ArrowRight, ArrowUpRight, Play } from 'lucide-react'
+import { useState } from 'react'
 import {
   CATEGORIES,
   PROJECTS,
@@ -34,67 +34,71 @@ export function BentoGrid({
       ? projects
       : projects.filter((project) => project.category === activeCategory)
 
-  const pointer = (event: MouseEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect()
-    event.currentTarget.style.setProperty(
-      '--mouse-x',
-      `${event.clientX - rect.left}px`
-    )
-    event.currentTarget.style.setProperty(
-      '--mouse-y',
-      `${event.clientY - rect.top}px`
-    )
-  }
-
   return (
     <section id="projeler" className="py-12 sm:py-16 lg:py-20">
-      <div className="mx-auto max-w-[1160px] px-5 sm:px-8 lg:px-10">
-        <div className="flex flex-col gap-5 border-b border-white/[0.08] pb-7 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="font-mono text-xs font-medium text-[#F2B705]">
-              {t.kicker} <span className="mx-1.5 text-[#565C6B]">·</span> 2024 –
-              2026
-            </p>
-            <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F6] sm:text-4xl">
-              {t.title}
-            </h1>
-          </div>
-          <div
-            role="tablist"
-            aria-label={t.categoriesLabel}
-            className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#111318] p-1.5"
-          >
-            {CATEGORIES.map((category) => {
-              const active = activeCategory === category
-              const count =
-                category === 'Tümü'
-                  ? projects.length
-                  : projects.filter((p) => p.category === category).length
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setActiveCategory(category)}
-                  className={`inline-flex min-h-[36px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${active ? 'bg-[#F2B705] font-semibold text-[#08090B]' : 'text-[#A1A6B2] hover:bg-white/[0.05] hover:text-[#F4F4F6]'}`}
-                >
-                  <span>{t.categoryLabels[category]}</span>
-                  <span className="font-mono text-[11px] opacity-70">
-                    {count}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
+      <div className="mx-auto max-w-[1140px] px-5 sm:px-8 lg:px-10">
+        {/* Editorial header */}
+        <header className="max-w-2xl">
+          <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-[#e0ad27]">
+            {t.kicker} <span className="mx-1.5 text-white/25">·</span> 2024 – 2026
+          </p>
+          <h1 className="mt-3.5 font-editorial text-4xl font-bold tracking-[-0.025em] text-[#F4F2EE] sm:text-5xl">
+            {t.title}
+          </h1>
+        </header>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+        {/* Minimal hairline underline category filter (no boxed pills) */}
+        <nav
+          role="tablist"
+          aria-label={t.categoriesLabel}
+          className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-2 border-b border-white/[0.1]"
+        >
+          {CATEGORIES.map((category) => {
+            const active = activeCategory === category
+            const count =
+              category === 'Tümü'
+                ? projects.length
+                : projects.filter((p) => p.category === category).length
+            return (
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveCategory(category)}
+                className={`relative pb-3.5 text-sm font-medium transition-colors ${
+                  active
+                    ? 'text-[#F4F2EE]'
+                    : 'text-[#8E94A0] hover:text-[#D8DCE4]'
+                }`}
+              >
+                <span>{t.categoryLabels[category]}</span>
+                <span
+                  className={`ml-1.5 font-mono text-[11px] ${
+                    active ? 'text-[#e0ad27]' : 'text-[#626875]'
+                  }`}
+                >
+                  {count}
+                </span>
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -bottom-[1px] h-[2px] bg-[#e0ad27]"
+                  />
+                )}
+              </button>
+            )
+          })}
+        </nav>
+
+        {/* Compact, borderless editorial 3-column grid */}
+        <div className="mt-10 grid grid-cols-1 gap-x-7 gap-y-11 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((rawProject) => {
             const project = localizeProject(rawProject, locale)
             const interactiveDemo = getInteractiveDemoByProjectId(project.id)
+
             return (
-              <div
+              <article
                 key={project.id}
                 role="button"
                 tabIndex={0}
@@ -105,115 +109,94 @@ export function BentoGrid({
                     onSelectProject(rawProject)
                   }
                 }}
-                onMouseMove={pointer}
                 aria-label={`${project.title} ${t.openProjectSuffix}`}
-                className={`bento-spotlight group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-[#111318] text-left transition-all hover:-translate-y-1 hover:border-white/[0.22] ${
-                  project.featured
-                    ? 'border-[#F2B705]/25'
-                    : 'border-white/[0.08]'
-                }`}
+                className="group flex cursor-pointer flex-col text-left focus-visible:outline-none"
               >
-                <div className="relative h-44 w-full shrink-0 overflow-hidden border-b border-white/[0.06] bg-[#0C0E13] sm:h-48">
+                {/* Clean 16:10 visual thumbnail */}
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-black/35 ring-1 ring-inset ring-white/[0.09]">
                   {project.visualType === 'image' && project.image ? (
-                    <>
-                      <img
-                        src={project.image}
-                        alt={project.imageAlt ?? project.title}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-[#111318]/20 to-transparent" />
-                    </>
+                    <img
+                      src={project.image}
+                      alt={project.imageAlt ?? project.title}
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+                    />
                   ) : project.visualType === 'datastream' ? (
-                    <DataStreamVisual />
-                  ) : (
-                    <TopographyVisual />
-                  )}
-
-                  {project.featured && (
-                    <span className="absolute left-4 top-4 rounded-full border border-[#F2B705]/40 bg-[#08090B]/80 px-2.5 py-1 font-mono text-[11px] font-medium text-[#F8D878] backdrop-blur-sm">
-                      {locale === 'en' ? 'Featured' : 'Öne Çıkan'}
-                    </span>
-                  )}
-                  {!project.featured && interactiveDemo && (
-                    <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-[#F2B705]/40 bg-[#08090B]/80 px-2.5 py-1 font-mono text-[11px] font-medium text-[#F8D878] backdrop-blur-sm">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#F2B705]" />
-                      {locale === 'en' ? 'Interactive' : 'İnteraktif'}
-                    </span>
-                  )}
-                </div>
-
-                <div className="relative z-10 flex flex-1 flex-col p-6">
-                  <div className="flex items-center justify-between gap-4">
-                    <p className="text-xs text-[#A1A6B2]">
-                      {t.categoryLabels[project.category]}
-                      <span className="mx-2 text-[#565C6B]">·</span>
-                      <span className="font-mono">{project.year}</span>
-                    </p>
-                    {project.url ? (
-                      <a
-                        href={project.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(event) => event.stopPropagation()}
-                        aria-label={`${project.title} — ${UI_COPY[locale].modal.visitSite}`}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#F2B705]/40 bg-[#F2B705]/10 text-[#F2B705] transition-colors hover:bg-[#F2B705] hover:text-[#08090B]"
-                      >
-                        <ArrowUpRight className="h-4 w-4" />
-                      </a>
-                    ) : (
-                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.1] text-[#F2B705]">
-                        <ArrowUpRight className="h-4 w-4" />
-                      </span>
-                    )}
-                  </div>
-
-                  <h2 className="mt-4 font-display text-xl font-semibold tracking-tight text-[#F4F4F6]">
-                    {project.title}
-                  </h2>
-
-                  <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-[#A1A6B2]">
-                    {project.summary}
-                  </p>
-
-                  <div className="mt-auto pt-5">
-                    <div className="flex flex-wrap items-end justify-between gap-3 border-t border-white/[0.08] pt-4">
-                      <div className="min-w-0">
-                        <p className="truncate text-xs text-[#888E9C]">
-                          {project.stack.join(' / ')}
-                        </p>
-                        <p className="mt-1.5 font-mono text-xs font-medium text-[#F2B705]">
-                          {project.highlightMetric}
-                        </p>
-                      </div>
-                      {interactiveDemo && onOpenDemo && (
-                        <button
-                          type="button"
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            onOpenDemo(interactiveDemo)
-                          }}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F2B705] px-3.5 py-2 text-xs font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948]"
-                        >
-                          <Play className="h-3.5 w-3.5 fill-current" />
-                          <span>{locale === 'en' ? 'Try Live' : 'Canlı Dene'}</span>
-                        </button>
-                      )}
-                      {project.url && (
-                        <a
-                          href={project.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(event) => event.stopPropagation()}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F2B705] px-3.5 py-2 text-xs font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948]"
-                        >
-                          <span>{project.repoLabel || project.title}</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </a>
-                      )}
+                    <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                      <DataStreamVisual />
                     </div>
-                  </div>
+                  ) : (
+                    <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                      <TopographyVisual />
+                    </div>
+                  )}
                 </div>
-              </div>
+
+                {/* Meta line */}
+                <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#8E94A0]">
+                  <span>{t.categoryLabels[project.category]}</span>
+                  <span className="text-white/25">·</span>
+                  <span className="font-mono text-[11.5px]">{project.year}</span>
+                  {interactiveDemo && (
+                    <>
+                      <span className="text-white/25">·</span>
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#e0ad27]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#e0ad27]" />
+                        {locale === 'en' ? 'Interactive' : 'İnteraktif'}
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                {/* Editorial title */}
+                <h2 className="mt-2 font-editorial text-[1.15rem] font-bold leading-snug tracking-[-0.01em] text-[#F4F2EE] transition-colors group-hover:text-[#F2C13D]">
+                  {project.title}
+                </h2>
+
+                {/* Concise 2-line summary */}
+                <p className="mt-2 line-clamp-2 text-[13.5px] leading-[1.6] text-[#9DA3AE]">
+                  {project.summary}
+                </p>
+
+                {/* Minimal inline actions */}
+                <div className="mt-3.5 flex flex-wrap items-center gap-4 text-xs font-medium">
+                  {interactiveDemo && onOpenDemo ? (
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        onOpenDemo(interactiveDemo)
+                      }}
+                      className="inline-flex items-center gap-1.5 text-[#e0ad27] transition-colors hover:text-[#f8d878]"
+                    >
+                      <Play className="h-3 w-3 fill-current" />
+                      <span>{locale === 'en' ? 'Try Live' : 'Canlı Dene'}</span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                  ) : project.url ? (
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(event) => event.stopPropagation()}
+                      className="inline-flex items-center gap-1 text-[#e0ad27] transition-colors hover:text-[#f8d878]"
+                    >
+                      <span>{project.repoLabel || project.title}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[#B8BCC6] transition-colors group-hover:text-[#F2C13D]">
+                      <span>{locale === 'en' ? 'View details' : 'İncele'}</span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  )}
+
+                  {(interactiveDemo || project.url) && (
+                    <span className="text-[#6F7582] transition-colors group-hover:text-[#B8BCC6]">
+                      {locale === 'en' ? 'Details' : 'Detaylar'}
+                    </span>
+                  )}
+                </div>
+              </article>
             )
           })}
         </div>
