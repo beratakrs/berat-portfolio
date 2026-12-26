@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { getBlogPosts } from 'app/blog/utils'
+import { INTERACTIVE_DEMOS } from 'app/lib/interactive'
 
 export const baseUrl = (
   process.env.NEXT_PUBLIC_SITE_URL || 'https://beratakarsu.vercel.app'
@@ -34,5 +35,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route.priority,
   }))
 
-  return [...routes, ...blogs]
+  const interactiveRoutes: MetadataRoute.Sitemap = INTERACTIVE_DEMOS.map(
+    (demo) => ({
+      url: `${baseUrl}/interaktif/${demo.slug}`,
+      lastModified: today,
+      changeFrequency: 'monthly',
+      priority: 0.85,
+    })
+  )
+
+  return [...routes, ...interactiveRoutes, ...blogs]
 }

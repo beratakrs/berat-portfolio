@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Play } from 'lucide-react'
 import { useState, type MouseEvent } from 'react'
 import {
   CATEGORIES,
@@ -9,15 +9,21 @@ import {
   type ProjectItem,
 } from 'app/data/projects'
 import { localizeProject, UI_COPY } from 'app/lib/i18n'
+import {
+  getInteractiveDemoByProjectId,
+  type InteractiveDemo,
+} from 'app/lib/interactive'
 import { useLanguage } from './language-provider'
 import { DataStreamVisual, TopographyVisual } from './BentoVisuals'
 
 export function BentoGrid({
   projects = PROJECTS,
   onSelectProject,
+  onOpenDemo,
 }: {
   projects?: ProjectItem[]
   onSelectProject: (project: ProjectItem) => void
+  onOpenDemo?: (demo: InteractiveDemo) => void
 }) {
   const { locale } = useLanguage()
   const t = UI_COPY[locale].projects
@@ -86,6 +92,7 @@ export function BentoGrid({
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
           {filtered.map((rawProject) => {
             const project = localizeProject(rawProject, locale)
+            const interactiveDemo = getInteractiveDemoByProjectId(project.id)
             return (
               <div
                 key={project.id}
@@ -125,6 +132,12 @@ export function BentoGrid({
                   {project.featured && (
                     <span className="absolute left-4 top-4 rounded-full border border-[#F2B705]/40 bg-[#08090B]/80 px-2.5 py-1 font-mono text-[11px] font-medium text-[#F8D878] backdrop-blur-sm">
                       {locale === 'en' ? 'Featured' : 'Öne Çıkan'}
+                    </span>
+                  )}
+                  {!project.featured && interactiveDemo && (
+                    <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-[#F2B705]/40 bg-[#08090B]/80 px-2.5 py-1 font-mono text-[11px] font-medium text-[#F8D878] backdrop-blur-sm">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#F2B705]" />
+                      {locale === 'en' ? 'Interactive' : 'İnteraktif'}
                     </span>
                   )}
                 </div>
@@ -172,6 +185,19 @@ export function BentoGrid({
                           {project.highlightMetric}
                         </p>
                       </div>
+                      {interactiveDemo && onOpenDemo && (
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onOpenDemo(interactiveDemo)
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F2B705] px-3.5 py-2 text-xs font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948]"
+                        >
+                          <Play className="h-3.5 w-3.5 fill-current" />
+                          <span>{locale === 'en' ? 'Try Live' : 'Canlı Dene'}</span>
+                        </button>
+                      )}
                       {project.url && (
                         <a
                           href={project.url}

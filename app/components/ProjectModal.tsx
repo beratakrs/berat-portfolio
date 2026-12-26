@@ -1,9 +1,13 @@
 'use client'
 
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { PROJECTS, type ProjectItem } from 'app/data/projects'
 import { localizeProject, UI_COPY } from 'app/lib/i18n'
+import {
+  getInteractiveDemoByProjectId,
+  type InteractiveDemo,
+} from 'app/lib/interactive'
 import { useLanguage } from './language-provider'
 
 export function ProjectModal({
@@ -11,11 +15,13 @@ export function ProjectModal({
   project: rawProject,
   onClose,
   onSelectProject,
+  onOpenDemo,
 }: {
   projects?: ProjectItem[]
   project: ProjectItem | null
   onClose: () => void
   onSelectProject: (project: ProjectItem) => void
+  onOpenDemo?: (demo: InteractiveDemo) => void
 }) {
   const { locale } = useLanguage()
   const t = UI_COPY[locale].modal
@@ -95,17 +101,33 @@ export function ProjectModal({
                   <span className="font-mono text-xs">{project.repoLabel}</span>
                 </p>
               </div>
-              {project.url && (
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-10 items-center gap-1.5 self-start rounded-lg bg-[#F2B705] px-4 py-2 text-xs font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948] sm:self-auto"
-                >
-                  {t.visitSite}
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              )}
+              <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+                {(() => {
+                  const demo = getInteractiveDemoByProjectId(project.id)
+                  if (!demo || !onOpenDemo) return null
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => onOpenDemo(demo)}
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#F2B705] px-4 py-2 text-xs font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948]"
+                    >
+                      <Play className="h-3.5 w-3.5 fill-current" />
+                      <span>{locale === 'en' ? 'Try Live' : 'Canlı Dene'}</span>
+                    </button>
+                  )
+                })()}
+                {project.url && (
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#F2B705] px-4 py-2 text-xs font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948]"
+                  >
+                    {t.visitSite}
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                )}
+              </div>
             </div>
             <dl className="mt-7 grid grid-cols-1 divide-y divide-white/[0.08] border-y border-white/[0.08] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               {project.metrics.map((metric) => (
