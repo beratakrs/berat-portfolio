@@ -1,10 +1,24 @@
 import fs from 'fs'
 import path from 'path'
 
+export type ArticleCategory =
+  | 'Düşünceler'
+  | 'Teknoloji'
+  | 'Mühendislik'
+  | 'İnceleme'
+
+export const ARTICLE_CATEGORIES: ArticleCategory[] = [
+  'Düşünceler',
+  'Teknoloji',
+  'Mühendislik',
+  'İnceleme',
+]
+
 type Metadata = {
   title: string
   publishedAt: string
   summary: string
+  category?: ArticleCategory
   image?: string
 }
 
@@ -15,9 +29,9 @@ function parseFrontmatter(fileContent: string) {
   const frontMatterBlock = match ? match[1] : ''
   const content = normalized.replace(frontmatterRegex, '').trim()
   const lines = frontMatterBlock.split('\n')
-  const metadata: Partial<Metadata> = {}
+  const metadata: Record<string, string> = {}
 
-  let currentKey: keyof Metadata | null = null
+  let currentKey: string | null = null
 
   for (const rawLine of lines) {
     if (!rawLine.trim()) continue
@@ -34,7 +48,7 @@ function parseFrontmatter(fileContent: string) {
     const colonIndex = rawLine.indexOf(':')
     if (colonIndex === -1) continue
 
-    const key = rawLine.slice(0, colonIndex).trim() as keyof Metadata
+    const key = rawLine.slice(0, colonIndex).trim()
     let value = rawLine.slice(colonIndex + 1).trim()
 
     if (value === '>' || value === '|-' || value === '|' || value === '>-') {
@@ -48,7 +62,7 @@ function parseFrontmatter(fileContent: string) {
     currentKey = key
   }
 
-  return { metadata: metadata as Metadata, content }
+  return { metadata: metadata as unknown as Metadata, content }
 }
 
 function getMDXFiles(dir: string) {
@@ -63,16 +77,34 @@ function readMDXFile(filePath: string) {
   return parseFrontmatter(rawContent)
 }
 
+function countWords(text: string) {
+  const plain = text
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[#>*_`~-]/g, ' ')
+    .trim()
+  if (!plain) return 0
+  return plain.split(/\s+/).filter(Boolean).length
+}
+
 function getMDXData(dir: string) {
   const mdxFiles = getMDXFiles(dir)
   return mdxFiles.map((file) => {
     const { metadata, content } = readMDXFile(path.join(dir, file))
     const slug = path.basename(file, path.extname(file))
+    const wordCount = countWords(content)
+    const readingMinutes = Math.max(1, Math.round(wordCount / 200))
 
     return {
-      metadata,
+      metadata: {
+        ...metadata,
+        category: metadata.category || ('Düşünceler' as ArticleCategory),
+      },
       slug,
       content,
+      wordCount,
+      readingMinutes,
     }
   })
 }

@@ -114,12 +114,22 @@ export default config({
   },
   collections: {
     posts: collection({
-      label: 'Blog Yazıları',
+      label: 'Yazılar',
       slugField: 'title',
       path: 'app/blog/posts/*',
       format: { contentField: 'content' },
       schema: {
         title: fields.slug({ name: { label: 'Başlık' } }),
+        category: fields.select({
+          label: 'Kategori',
+          options: [
+            { label: 'Düşünceler', value: 'Düşünceler' },
+            { label: 'Teknoloji', value: 'Teknoloji' },
+            { label: 'Mühendislik', value: 'Mühendislik' },
+            { label: 'İnceleme', value: 'İnceleme' },
+          ],
+          defaultValue: 'Düşünceler',
+        }),
         publishedAt: fields.date({
           label: 'Yayın Tarihi',
           validation: { isRequired: true },

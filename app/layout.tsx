@@ -1,6 +1,6 @@
 import './global.css'
 import type { Metadata } from 'next'
-import { Anton } from 'next/font/google'
+import { Anton, Fraunces, Lora } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { SiteShell } from './components/site-shell'
@@ -10,6 +10,21 @@ const anton = Anton({
   weight: '400',
   subsets: ['latin', 'latin-ext'],
   variable: '--font-anton',
+  display: 'swap',
+})
+
+const fraunces = Fraunces({
+  weight: ['600', '700', '800'],
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-fraunces',
+  display: 'swap',
+})
+
+const lora = Lora({
+  weight: ['400', '500', '600'],
+  style: ['normal', 'italic'],
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-lora',
   display: 'swap',
 })
 
@@ -51,7 +66,7 @@ export default function RootLayout({
   return (
     <html
       lang="tr"
-      className={`${anton.variable} dark text-[#F4F4F6] bg-[#08090B]`}
+      className={`${anton.variable} ${fraunces.variable} ${lora.variable} dark text-[#F4F4F6] bg-[#08090B]`}
     >
       <body className="antialiased min-h-screen font-sans selection:bg-[#F2B705] selection:text-[#08090B]">
         <SiteShell>{children}</SiteShell>

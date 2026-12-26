@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
+import { getBlogPosts } from 'app/blog/utils'
+import { ArticleLayout } from 'app/components/article-layout'
 import { CustomMDX } from 'app/components/mdx'
-import { formatDate, getBlogPosts } from 'app/blog/utils'
 import { baseUrl } from 'app/sitemap'
 
 export async function generateStaticParams() {
@@ -64,14 +65,21 @@ export default async function Blog({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const post = getBlogPosts().find((post) => post.slug === slug)
+  const sortedPosts = getBlogPosts().sort((a, b) =>
+    new Date(a.metadata.publishedAt) > new Date(b.metadata.publishedAt) ? -1 : 1
+  )
+  const index = sortedPosts.findIndex((post) => post.slug === slug)
 
-  if (!post) {
+  if (index === -1) {
     notFound()
   }
 
+  const post = sortedPosts[index]
+  const prevPost = sortedPosts[index + 1] ?? null
+  const nextPost = sortedPosts[index - 1] ?? null
+
   return (
-    <section className="mx-auto max-w-3xl px-5 py-20 sm:px-8">
+    <>
       <script
         type="application/ld+json"
         suppressHydrationWarning
@@ -94,26 +102,19 @@ export default async function Blog({
           }),
         }}
       />
-      <h1 className="title font-display text-4xl font-semibold tracking-tight text-[#F4F4F6]">
-        {post.metadata.title}
-      </h1>
-      <div className="mt-3 mb-8 flex items-center justify-between text-sm">
-        <p className="font-mono text-sm text-[#F2B705]">
-          {formatDate(post.metadata.publishedAt)}
-        </p>
-      </div>
-      {post.metadata.image && (
-        <div className="mb-10 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111318]">
-          <img
-            src={post.metadata.image}
-            alt={post.metadata.title}
-            className="max-h-[420px] w-full object-cover"
-          />
-        </div>
-      )}
-      <article className="prose">
+      <ArticleLayout
+        title={post.metadata.title}
+        summary={post.metadata.summary}
+        publishedAt={post.metadata.publishedAt}
+        category={post.metadata.category}
+        image={post.metadata.image}
+        wordCount={post.wordCount}
+        readingMinutes={post.readingMinutes}
+        prev={prevPost ? { slug: prevPost.slug, title: prevPost.metadata.title } : null}
+        next={nextPost ? { slug: nextPost.slug, title: nextPost.metadata.title } : null}
+      >
         <CustomMDX source={post.content} />
-      </article>
-    </section>
+      </ArticleLayout>
+    </>
   )
 }

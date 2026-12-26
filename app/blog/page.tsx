@@ -2,8 +2,9 @@ import { getBlogPosts } from 'app/blog/utils'
 import { BlogPageClient } from 'app/components/blog-list-client'
 
 export const metadata = {
-  title: 'Blog',
-  description: 'Web geliştirme, mimari ve öğrendiklerim üzerine notlar.',
+  title: 'Yazılar',
+  description:
+    'Kendi fikirlerim, teknoloji ve mühendislik üzerine notlarım ve dizi/film incelemelerim.',
 }
 
 export default function Page() {
@@ -17,6 +18,10 @@ export default function Page() {
       slug: post.slug,
       title: post.metadata.title,
       publishedAt: post.metadata.publishedAt,
+      summary: post.metadata.summary,
+      category: post.metadata.category,
+      image: post.metadata.image,
+      readingMinutes: post.readingMinutes,
     }))
 
   return <BlogPageClient posts={allBlogs} />

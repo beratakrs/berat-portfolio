@@ -114,7 +114,7 @@ export function ContactSection() {
               LinkedIn ↗
             </a>
             <a href="/blog" className="hover:text-white">
-              Blog ↗
+              {UI_COPY[locale].nav.blog} ↗
             </a>
           </div>
         </div>
