@@ -1,4 +1,5 @@
 import { ExperienceSection } from 'app/components/PrinciplesAndExperience'
+import { getAboutContent, getExperience } from 'app/lib/content'
 
 export const metadata = {
   title: 'Deneyim',
@@ -6,5 +7,8 @@ export const metadata = {
 }
 
 export default function ExperiencePage() {
-  return <ExperienceSection />
+  const items = getExperience()
+  const about = getAboutContent()
+
+  return <ExperienceSection items={items} cvFile={about.cvFile} />
 }

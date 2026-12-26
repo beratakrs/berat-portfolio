@@ -26,5 +26,29 @@
       "description": "Gemini API, OpenCV ve algoritma görselleştirme araçlarıyla öğrenmeyi ve üretkenliği hızlandıran projeler.",
       "descriptionEn": "Projects accelerating learning and productivity with Gemini API, OpenCV, and algorithm visualization tools."
     }
+  ],
+  "nowUpdatedAt": "Aralık 2026",
+  "nowItems": [
+    {
+      "label": "Geliştiriyorum",
+      "labelEn": "Building",
+      "value": "ototeshis.com.tr — aktif 100 kullanıcı hedefi",
+      "valueEn": "ototeshis.com.tr — working toward 100 active users",
+      "href": "https://ototeshis.com.tr"
+    },
+    {
+      "label": "Çalışıyorum",
+      "labelEn": "Working on",
+      "value": "TEKNOFEST Robotaksi — ROS 2, PID & 2D LiDAR",
+      "valueEn": "TEKNOFEST Robotaxi — ROS 2, PID & 2D LiDAR",
+      "href": "/projeler"
+    },
+    {
+      "label": "2027 Odağı",
+      "labelEn": "2027 Focus",
+      "value": "36 makale yazmak ve 36 kitap okumak",
+      "valueEn": "Writing 36 articles and reading 36 books",
+      "href": "/hedefler"
+    }
   ]
 }

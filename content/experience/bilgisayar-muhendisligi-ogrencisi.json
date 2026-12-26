@@ -1,0 +1,11 @@
+{
+  "role": "Bilgisayar Mühendisliği Öğrencisi",
+  "roleEn": "Computer Engineering Student",
+  "order": 1,
+  "period": "Devam Ediyor",
+  "periodEn": "Present",
+  "company": "Ege Üniversitesi · İzmir",
+  "companyEn": "Ege University · İzmir",
+  "summary": "Web platformları, veri yapıları ve otonom araç yazılımları üzerine çalışıyor; kendi ürünlerimi geliştiriyorum.",
+  "summaryEn": "Working on web platforms, data structures, and autonomous vehicle software while shipping my own products."
+}

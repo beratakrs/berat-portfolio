@@ -109,6 +109,30 @@ export default config({
               props.fields.title.value || 'Odak Alanı',
           }
         ),
+        cvFile: fields.file({
+          label: 'CV Dosyası (PDF - Opsiyonel)',
+          directory: 'public/files',
+          publicPath: '/files/',
+        }),
+        nowUpdatedAt: fields.text({
+          label: 'Şu An (Now) — Son Güncelleme (örn. Aralık 2026)',
+        }),
+        nowItems: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Başlık (TR, örn. Geliştiriyorum)' }),
+            labelEn: fields.text({ label: 'Başlık (EN - Opsiyonel)' }),
+            value: fields.text({ label: 'Durum (TR)' }),
+            valueEn: fields.text({ label: 'Durum (EN - Opsiyonel)' }),
+            href: fields.text({
+              label: 'Bağlantı (Opsiyonel, örn. /projeler veya https://...)',
+            }),
+          }),
+          {
+            label: 'Şu An (Now) — Güncel Odak Listesi',
+            itemLabel: (props) =>
+              `${props.fields.label.value || 'Durum'}: ${props.fields.value.value || ''}`,
+          }
+        ),
       },
     }),
   },
@@ -312,6 +336,32 @@ export default config({
         }),
         note: fields.text({
           label: 'Kısa Not / Yorum (Opsiyonel)',
+          multiline: true,
+        }),
+      },
+    }),
+    experience: collection({
+      label: 'Deneyim',
+      slugField: 'role',
+      path: 'content/experience/*',
+      format: { data: 'json' },
+      schema: {
+        role: fields.slug({ name: { label: 'Rol / Pozisyon (TR)' } }),
+        roleEn: fields.text({ label: 'Rol / Pozisyon (EN - Opsiyonel)' }),
+        order: fields.integer({
+          label: 'Sıralama (1 en üstte)',
+          defaultValue: 1,
+        }),
+        period: fields.text({ label: 'Dönem (TR, örn. 2025 – Devam)' }),
+        periodEn: fields.text({ label: 'Dönem (EN - Opsiyonel)' }),
+        company: fields.text({ label: 'Kurum / Bağlam (TR)' }),
+        companyEn: fields.text({ label: 'Kurum / Bağlam (EN - Opsiyonel)' }),
+        summary: fields.text({
+          label: 'Açıklama (TR)',
+          multiline: true,
+        }),
+        summaryEn: fields.text({
+          label: 'Açıklama (EN - Opsiyonel)',
           multiline: true,
         }),
       },

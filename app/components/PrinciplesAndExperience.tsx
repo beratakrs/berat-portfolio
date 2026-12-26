@@ -1,5 +1,7 @@
 'use client'
 
+import { Download } from 'lucide-react'
+import type { ExperienceItem } from 'app/lib/content'
 import { UI_COPY } from 'app/lib/i18n'
 import { useLanguage } from './language-provider'
 
@@ -48,9 +50,32 @@ export function PrinciplesSection() {
   )
 }
 
-export function ExperienceSection() {
+export function ExperienceSection({
+  items,
+  cvFile,
+}: {
+  items?: ExperienceItem[]
+  cvFile?: string
+} = {}) {
   const { locale } = useLanguage()
   const experience = UI_COPY[locale].experience
+
+  const displayItems =
+    items && items.length > 0
+      ? items.map((item) => ({
+          key: item.id,
+          period:
+            locale === 'en' ? item.periodEn || item.period : item.period,
+          role: locale === 'en' ? item.roleEn || item.role : item.role,
+          company:
+            locale === 'en' ? item.companyEn || item.company : item.company,
+          summary:
+            locale === 'en' ? item.summaryEn || item.summary : item.summary,
+        }))
+      : experience.items.map((item) => ({
+          key: item.period + item.role,
+          ...item,
+        }))
 
   return (
     <section id="deneyim" className="py-16 sm:py-20 lg:py-24">
@@ -63,11 +88,27 @@ export function ExperienceSection() {
             <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-[#F4F4F6] sm:text-4xl lg:text-5xl">
               {experience.title}
             </h1>
+            {cvFile && (
+              <div className="mt-7">
+                <a
+                  href={cvFile}
+                  download
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 rounded-xl border border-[#e0ad27]/40 bg-[#e0ad27]/10 px-4 py-2.5 text-sm font-medium text-[#f8d878] transition-colors hover:border-[#f2c13d] hover:bg-[#e0ad27]/20"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>
+                    {locale === 'en' ? 'Download CV (PDF)' : 'CV İndir (PDF)'}
+                  </span>
+                </a>
+              </div>
+            )}
           </div>
           <div className="lg:col-span-8">
-            {experience.items.map((item) => (
+            {displayItems.map((item) => (
               <article
-                key={item.period + item.role}
+                key={item.key}
                 className="grid gap-3 border-t border-white/[0.08] py-7 sm:grid-cols-[150px_1fr]"
               >
                 <p className="font-mono text-xs text-[#F2B705]">

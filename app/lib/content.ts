@@ -165,6 +165,14 @@ export interface AboutFocusArea {
   descriptionEn?: string
 }
 
+export interface NowItem {
+  label: string
+  labelEn?: string
+  value: string
+  valueEn?: string
+  href?: string
+}
+
 export interface AboutContent {
   kicker: string
   kickerEn?: string
@@ -175,6 +183,9 @@ export interface AboutContent {
   body: string
   bodyEn?: string
   focusAreas: AboutFocusArea[]
+  cvFile?: string
+  nowUpdatedAt?: string
+  nowItems: NowItem[]
 }
 
 const DEFAULT_ABOUT: AboutContent = {
@@ -215,6 +226,30 @@ const DEFAULT_ABOUT: AboutContent = {
         'Projects accelerating learning and productivity with Gemini API, OpenCV, and algorithm visualization tools.',
     },
   ],
+  nowUpdatedAt: 'Aralık 2026',
+  nowItems: [
+    {
+      label: 'Geliştiriyorum',
+      labelEn: 'Building',
+      value: 'ototeshis.com.tr — aktif 100 kullanıcı hedefi',
+      valueEn: 'ototeshis.com.tr — working toward 100 active users',
+      href: 'https://ototeshis.com.tr',
+    },
+    {
+      label: 'Çalışıyorum',
+      labelEn: 'Working on',
+      value: 'TEKNOFEST Robotaksi — ROS 2, PID & 2D LiDAR',
+      valueEn: 'TEKNOFEST Robotaxi — ROS 2, PID & 2D LiDAR',
+      href: '/projeler',
+    },
+    {
+      label: '2027 Odağı',
+      labelEn: '2027 Focus',
+      value: '36 makale yazmak ve 36 kitap okumak',
+      valueEn: 'Writing 36 articles and reading 36 books',
+      href: '/hedefler',
+    },
+  ],
 }
 
 export function getAboutContent(): AboutContent {
@@ -235,9 +270,58 @@ export function getAboutContent(): AboutContent {
         Array.isArray(raw.focusAreas) && raw.focusAreas.length > 0
           ? raw.focusAreas
           : DEFAULT_ABOUT.focusAreas,
+      cvFile: raw.cvFile || undefined,
+      nowUpdatedAt: raw.nowUpdatedAt || DEFAULT_ABOUT.nowUpdatedAt,
+      nowItems:
+        Array.isArray(raw.nowItems) && raw.nowItems.length > 0
+          ? raw.nowItems
+          : DEFAULT_ABOUT.nowItems,
     }
   } catch {
     return DEFAULT_ABOUT
+  }
+}
+
+export interface ExperienceItem {
+  id: string
+  order: number
+  period: string
+  periodEn?: string
+  role: string
+  roleEn?: string
+  company: string
+  companyEn?: string
+  summary: string
+  summaryEn?: string
+}
+
+export function getExperience(): ExperienceItem[] {
+  try {
+    const dir = path.join(process.cwd(), 'content', 'experience')
+    if (!fs.existsSync(dir)) return []
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json'))
+    if (files.length === 0) return []
+
+    const items: ExperienceItem[] = files.map((file) => {
+      const slug = path.basename(file, '.json')
+      const raw = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf-8'))
+      return {
+        id: slug,
+        order: typeof raw.order === 'number' ? raw.order : 99,
+        period: raw.period || '',
+        periodEn: raw.periodEn || undefined,
+        role: raw.role || slug,
+        roleEn: raw.roleEn || undefined,
+        company: raw.company || '',
+        companyEn: raw.companyEn || undefined,
+        summary: raw.summary || '',
+        summaryEn: raw.summaryEn || undefined,
+      }
+    })
+
+    return items.sort((a, b) => a.order - b.order)
+  } catch {
+    return []
   }
 }
 

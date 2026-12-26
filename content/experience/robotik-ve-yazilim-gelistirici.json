@@ -1,0 +1,11 @@
+{
+  "role": "Robotik & Yazılım Geliştirici",
+  "roleEn": "Robotics & Software Developer",
+  "order": 3,
+  "period": "2024 – Devam",
+  "periodEn": "2024 – Present",
+  "company": "TEKNOFEST Robotaksi hazırlığı",
+  "companyEn": "TEKNOFEST Robotaxi preparation",
+  "summary": "PID kontrol, 2D LiDAR algılama ve ROS 2 bileşenlerini simülasyon ve otonom sürüş senaryolarında uyguluyorum.",
+  "summaryEn": "Implementing PID control, 2D LiDAR perception, and ROS 2 components in simulation and autonomous driving scenarios."
+}
