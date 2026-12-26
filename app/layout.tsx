@@ -50,13 +50,30 @@ export const metadata: Metadata = {
   description:
     'Ege Üniversitesi Bilgisayar Mühendisliği (%100 İngilizce) öğrencisi. Full-stack web platformları ve otonom araç yazılımları geliştiriyorum.',
   openGraph: {
-    title: 'Berat Akarsu',
+    title: 'Berat Akarsu — Yazılım Geliştirici',
     description:
       'Ege Üniversitesi Bilgisayar Mühendisliği (%100 İngilizce) öğrencisi. Full-stack web platformları ve otonom araç yazılımları geliştiriyorum.',
     url: baseUrl,
     siteName: 'Berat Akarsu',
     locale: 'tr_TR',
     type: 'website',
+    images: [
+      {
+        url: `${baseUrl}/og?room=home&kicker=YAZILIM%20GEL%C4%B0%C5%9ET%C4%B0R%C4%B0C%C4%B0&title=Berat%20Akarsu&subtitle=Full-stack%20web%20platformlar%C4%B1%20ve%20otonom%20ara%C3%A7%20yaz%C4%B1l%C4%B1mlar%C4%B1`,
+        width: 1200,
+        height: 630,
+        alt: 'Berat Akarsu',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Berat Akarsu — Yazılım Geliştirici',
+    description:
+      'Full-stack web platformları ve otonom araç yazılımları geliştiriyorum.',
+    images: [
+      `${baseUrl}/og?room=home&kicker=YAZILIM%20GEL%C4%B0%C5%9ET%C4%B0R%C4%B0C%C4%B0&title=Berat%20Akarsu&subtitle=Full-stack%20web%20platformlar%C4%B1%20ve%20otonom%20ara%C3%A7%20yaz%C4%B1l%C4%B1mlar%C4%B1`,
+    ],
   },
   robots: {
     index: true,

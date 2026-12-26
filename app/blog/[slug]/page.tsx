@@ -27,13 +27,24 @@ export async function generateMetadata({
     title,
     publishedAt: publishedTime,
     summary: description,
+    category,
     image,
   } = post.metadata
+
+  const categoryRoomMap: Record<string, string> = {
+    Düşünceler: 'article-dusunceler',
+    Teknoloji: 'article-teknoloji',
+    Mühendislik: 'article-muhendislik',
+    İnceleme: 'article-inceleme',
+  }
+  const ogRoom = categoryRoomMap[category] || 'article-dusunceler'
+  const fallbackOg = `${baseUrl}/og?room=${encodeURIComponent(ogRoom)}&kicker=${encodeURIComponent(`YAZILAR · ${category}`)}&title=${encodeURIComponent(title)}&subtitle=${encodeURIComponent(description)}`
+
   const ogImage = image
     ? image.startsWith('http')
       ? image
       : `${baseUrl}${image}`
-    : `${baseUrl}/og?title=${encodeURIComponent(title)}`
+    : fallbackOg
 
   return {
     title,
