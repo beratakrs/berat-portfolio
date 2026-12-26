@@ -101,78 +101,78 @@ export function ProjectModal({
         </header>
 
         {/* Editorial scrollable body */}
-        <div className="editorial-scroll flex-1 overflow-y-auto px-6 py-6 sm:px-8 sm:py-8">
-          {/* Clean inset visual — zero broken image fallback */}
-          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-black/40 ring-1 ring-inset ring-white/[0.08]">
-            {project.visualType === 'image' && project.image ? (
-              <img
-                src={project.image}
-                alt={project.imageAlt ?? project.title}
-                className="h-full w-full object-cover"
-              />
-            ) : project.visualType === 'datastream' ? (
-              <DataStreamVisual />
-            ) : (
-              <TopographyVisual />
-            )}
-          </div>
+        <div className="editorial-scroll flex-1 overflow-y-auto px-6 py-6 sm:px-8 sm:py-7">
+          {/* Compact side-by-side editorial header so all details fit without scrolling */}
+          <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-[230px_1fr] sm:gap-6">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-black/40 ring-1 ring-inset ring-white/[0.08]">
+              {project.visualType === 'image' && project.image ? (
+                <img
+                  src={project.image}
+                  alt={project.imageAlt ?? project.title}
+                  className="h-full w-full object-cover"
+                />
+              ) : project.visualType === 'datastream' ? (
+                <DataStreamVisual />
+              ) : (
+                <TopographyVisual />
+              )}
+            </div>
 
-          {/* Title + lead summary */}
-          <div className="mt-7">
-            <h2
-              id="project-modal-title"
-              className="font-editorial text-2xl font-bold leading-tight tracking-[-0.02em] text-[#F4F2EE] sm:text-3xl"
-            >
-              {project.title}
-            </h2>
-            <p className="mt-3 font-reading text-[15.5px] leading-[1.75] text-[#DCD9D2] sm:text-[16.5px]">
-              {project.summary}
-            </p>
+            <div className="min-w-0">
+              <h2
+                id="project-modal-title"
+                className="font-editorial text-2xl font-bold leading-tight tracking-[-0.02em] text-[#F4F2EE] sm:text-[1.75rem]"
+              >
+                {project.title}
+              </h2>
+              <p className="mt-2.5 font-reading text-[14.5px] leading-[1.68] text-[#DCD9D2] sm:text-[15px]">
+                {project.summary}
+              </p>
 
-            {/* Clean action row */}
-            {(demo || project.url) && (
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                {demo && onOpenDemo && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenDemo(demo)}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#e0ad27] px-4 py-2 text-xs font-semibold text-[#0d0c0a] transition-colors hover:bg-[#f2c13d]"
-                  >
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                    <span>{locale === 'en' ? 'Try Live' : 'Canlı Dene'}</span>
-                  </button>
-                )}
-                {demo && (
-                  <a
-                    href={`/interaktif/${demo.slug}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] px-3.5 py-2 text-xs font-medium text-[#D2D6DF] transition-colors hover:border-[#e0ad27]/60 hover:text-[#F2C13D]"
-                  >
-                    <span>
-                      {locale === 'en' ? 'Open in new tab' : 'Yeni sekmede aç'}
-                    </span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                )}
-                {project.url && (
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#e0ad27] px-4 py-2 text-xs font-semibold text-[#0d0c0a] transition-colors hover:bg-[#f2c13d]"
-                  >
-                    <span>{t.visitSite}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                )}
-              </div>
-            )}
+              {(demo || project.url) && (
+                <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                  {demo && onOpenDemo && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenDemo(demo)}
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#e0ad27] px-3.5 py-2 text-xs font-semibold text-[#0d0c0a] transition-colors hover:bg-[#f2c13d]"
+                    >
+                      <Play className="h-3.5 w-3.5 fill-current" />
+                      <span>{locale === 'en' ? 'Try Live' : 'Canlı Dene'}</span>
+                    </button>
+                  )}
+                  {demo && (
+                    <a
+                      href={`/interaktif/${demo.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] px-3 py-2 text-xs font-medium text-[#D2D6DF] transition-colors hover:border-[#e0ad27]/60 hover:text-[#F2C13D]"
+                    >
+                      <span>
+                        {locale === 'en' ? 'Open in new tab' : 'Yeni sekmede aç'}
+                      </span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                  {project.url && (
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#e0ad27] px-3.5 py-2 text-xs font-semibold text-[#0d0c0a] transition-colors hover:bg-[#f2c13d]"
+                    >
+                      <span>{t.visitSite}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Quiet key highlights strip */}
           {project.metrics.length > 0 && (
-            <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-4 border-y border-white/[0.08] py-5">
+            <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 border-y border-white/[0.08] py-4">
               {project.metrics.map((metric) => (
                 <div key={metric.label} className="min-w-[140px]">
                   <dd className="font-mono text-sm font-medium text-[#e0ad27]">
@@ -186,17 +186,17 @@ export function ProjectModal({
             </dl>
           )}
 
-          {/* Editorial left-label / right-prose notes (no rigid 3-column SaaS grid) */}
-          <div className="mt-7 space-y-5">
+          {/* Editorial left-label / right-prose notes */}
+          <div className="mt-5 space-y-4">
             {notes.map((item) => (
               <div
                 key={item.label}
-                className="grid gap-1.5 border-b border-white/[0.06] pb-5 last:border-b-0 last:pb-0 sm:grid-cols-[135px_1fr] sm:gap-6"
+                className="grid gap-1.5 border-b border-white/[0.06] pb-4 last:border-b-0 last:pb-0 sm:grid-cols-[135px_1fr] sm:gap-6"
               >
                 <h3 className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8E94A0] sm:pt-1">
                   {item.label}
                 </h3>
-                <p className="text-[14.5px] leading-[1.75] text-[#C8CCD6]">
+                <p className="text-[14px] leading-[1.7] text-[#C8CCD6]">
                   {item.text}
                 </p>
               </div>
@@ -204,7 +204,7 @@ export function ProjectModal({
           </div>
 
           {/* Minimal tech stack line */}
-          <div className="mt-7 border-t border-white/[0.08] pt-5 font-mono text-[11.5px] text-[#7E8492]">
+          <div className="mt-5 border-t border-white/[0.08] pt-4 font-mono text-[11.5px] text-[#7E8492]">
             <span className="text-[#A1A6B2]">{t.techStack}</span>{' '}
             {project.stack.join(' · ')}
           </div>
