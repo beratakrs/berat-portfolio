@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowDownRight, Mail } from 'lucide-react'
+import { ArrowDownRight } from 'lucide-react'
 import Link from 'next/link'
 import { HERO_MEDIA } from 'app/data/projects'
 import type { HeroContent } from 'app/lib/content'
@@ -58,13 +58,6 @@ export function Hero({ hero }: { hero?: HeroContent }) {
                 {t.exploreProjects}
                 <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
               </Link>
-              <a
-                href="#iletisim"
-                className="inline-flex min-h-[46px] items-center gap-2.5 rounded-xl border border-white/[0.12] px-6 py-3 text-sm font-medium text-[#E5E7EE] transition-colors hover:border-white/[0.26] hover:bg-white/[0.04]"
-              >
-                <Mail className="h-4 w-4 text-[#A1A6B2]" />
-                {t.scheduleCall}
-              </a>
             </div>
           </div>
           <div className="animate-settle-delay-2 lg:col-span-6">
