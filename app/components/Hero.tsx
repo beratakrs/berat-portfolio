@@ -79,21 +79,6 @@ export function Hero({ hero }: { hero?: HeroContent }) {
             </div>
           </div>
         </div>
-        <dl className="animate-settle-delay-3 mt-14 grid grid-cols-2 divide-y divide-white/[0.08] border-y border-white/[0.08] lg:mt-16 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-          {t.metrics.map((metric, index) => (
-            <div
-              key={metric.value}
-              className={`py-6 ${index % 2 === 1 ? 'pl-5 sm:pl-6 lg:pl-7' : 'pr-4 sm:pr-6 lg:pr-7'} lg:px-7 ${index === 0 ? 'lg:pl-0' : ''} ${index === t.metrics.length - 1 ? 'lg:pr-0' : ''}`}
-            >
-              <dd className="font-mono text-xl font-medium tracking-tight text-[#F4F4F6] sm:text-2xl">
-                {metric.value}
-              </dd>
-              <dt className="mt-2 text-xs leading-relaxed text-[#9298A6] sm:text-[13px]">
-                {metric.label}
-              </dt>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   )

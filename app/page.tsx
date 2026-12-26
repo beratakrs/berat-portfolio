@@ -1,6 +1,7 @@
 import { AboutSection } from 'app/components/AboutSection'
 import { ContactSection } from 'app/components/ContactSection'
 import { Hero } from 'app/components/Hero'
+import { HomeLiveLabs } from 'app/components/HomeLiveLabs'
 import { getAboutContent, getHeroContent } from 'app/lib/content'
 
 export default function Page() {
@@ -10,6 +11,7 @@ export default function Page() {
   return (
     <main>
       <Hero hero={hero} />
+      <HomeLiveLabs />
       <AboutSection about={about} />
       <ContactSection />
     </main>

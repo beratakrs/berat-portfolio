@@ -15,7 +15,7 @@ import {
   getInteractiveDemoByProjectId,
   type InteractiveDemo,
 } from 'app/lib/interactive'
-import { DataStreamVisual, TopographyVisual } from './BentoVisuals'
+import { ProjectVisual } from './BentoVisuals'
 import { useLanguage } from './language-provider'
 
 export function ProjectModal({
@@ -105,17 +105,12 @@ export function ProjectModal({
           {/* Compact side-by-side editorial header so all details fit without scrolling */}
           <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-[230px_1fr] sm:gap-6">
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-black/40 ring-1 ring-inset ring-white/[0.08]">
-              {project.visualType === 'image' && project.image ? (
-                <img
-                  src={project.image}
-                  alt={project.imageAlt ?? project.title}
-                  className="h-full w-full object-cover"
-                />
-              ) : project.visualType === 'datastream' ? (
-                <DataStreamVisual />
-              ) : (
-                <TopographyVisual />
-              )}
+              <ProjectVisual
+                projectId={project.id}
+                visualType={project.visualType}
+                image={project.image}
+                imageAlt={project.imageAlt ?? project.title}
+              />
             </div>
 
             <div className="min-w-0">

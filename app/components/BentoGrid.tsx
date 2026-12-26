@@ -14,7 +14,7 @@ import {
   type InteractiveDemo,
 } from 'app/lib/interactive'
 import { useLanguage } from './language-provider'
-import { DataStreamVisual, TopographyVisual } from './BentoVisuals'
+import { ProjectVisual } from './BentoVisuals'
 
 export function BentoGrid({
   projects = PROJECTS,
@@ -114,21 +114,14 @@ export function BentoGrid({
               >
                 {/* Clean 16:10 visual thumbnail */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-black/35 ring-1 ring-inset ring-white/[0.09]">
-                  {project.visualType === 'image' && project.image ? (
-                    <img
-                      src={project.image}
-                      alt={project.imageAlt ?? project.title}
-                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+                  <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                    <ProjectVisual
+                      projectId={project.id}
+                      visualType={project.visualType}
+                      image={project.image}
+                      imageAlt={project.imageAlt ?? project.title}
                     />
-                  ) : project.visualType === 'datastream' ? (
-                    <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]">
-                      <DataStreamVisual />
-                    </div>
-                  ) : (
-                    <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]">
-                      <TopographyVisual />
-                    </div>
-                  )}
+                  </div>
                 </div>
 
                 {/* Meta line */}

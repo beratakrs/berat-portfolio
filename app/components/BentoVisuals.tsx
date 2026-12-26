@@ -1,11 +1,34 @@
 export function DataStreamVisual() {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#0c1014]">
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] bg-[size:42px_42px]" />
-      <svg viewBox="0 0 600 240" className="absolute inset-0 h-full w-full" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 175 C105 145 130 172 215 125 S360 68 450 96 S545 44 600 60" fill="none" stroke="#F2B705" strokeWidth="2" />
-        <path d="M0 205 C100 168 148 204 230 150 S360 106 455 122 S550 78 600 94" fill="none" stroke="#6c707b" strokeOpacity=".5" />
-        <circle cx="360" cy="92" r="6" fill="#F2B705" /><circle cx="360" cy="92" r="18" fill="none" stroke="#F2B705" strokeOpacity=".45" />
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] bg-[size:42px_42px]" />
+      <svg
+        viewBox="0 0 600 240"
+        className="absolute inset-0 h-full w-full"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M0 175 C105 145 130 172 215 125 S360 68 450 96 S545 44 600 60"
+          fill="none"
+          stroke="#F2B705"
+          strokeWidth="2"
+        />
+        <path
+          d="M0 205 C100 168 148 204 230 150 S360 106 455 122 S550 78 600 94"
+          fill="none"
+          stroke="#6c707b"
+          strokeOpacity=".5"
+        />
+        <circle cx="360" cy="92" r="6" fill="#F2B705" />
+        <circle
+          cx="360"
+          cy="92"
+          r="18"
+          fill="none"
+          stroke="#F2B705"
+          strokeOpacity=".45"
+        />
       </svg>
     </div>
   )
@@ -14,12 +37,346 @@ export function DataStreamVisual() {
 export function TopographyVisual() {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#0d1116]">
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] bg-[size:48px_48px]" />
-      <svg viewBox="0 0 600 240" className="absolute inset-0 h-full w-full" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 170 C130 85 185 220 310 120 S455 55 600 100" fill="none" stroke="#59616d" strokeWidth="1.5" />
-        <path d="M0 190 C130 105 185 240 310 140 S455 75 600 120" fill="none" stroke="#F2B705" strokeWidth="2" />
-        <path d="M0 210 C130 125 185 260 310 160 S455 95 600 140" fill="none" stroke="#59616d" strokeWidth="1.5" />
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] bg-[size:48px_48px]" />
+      <svg
+        viewBox="0 0 600 240"
+        className="absolute inset-0 h-full w-full"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M0 170 C130 85 185 220 310 120 S455 55 600 100"
+          fill="none"
+          stroke="#59616d"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M0 190 C130 105 185 240 310 140 S455 75 600 120"
+          fill="none"
+          stroke="#F2B705"
+          strokeWidth="2"
+        />
+        <path
+          d="M0 210 C130 125 185 260 310 160 S455 95 600 140"
+          fill="none"
+          stroke="#59616d"
+          strokeWidth="1.5"
+        />
       </svg>
     </div>
   )
+}
+
+function Engine3DVisual() {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#0e1624]">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(233,196,106,0.14),transparent_60%)]" />
+      <svg
+        viewBox="0 0 400 250"
+        className="h-full w-full"
+        aria-hidden="true"
+      >
+        {/* Subtle blueprint grid */}
+        <defs>
+          <pattern id="engGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M24 0H0V24" fill="none" stroke="rgba(255,255,255,0.045)" strokeWidth="1" />
+          </pattern>
+        </defs>
+        <rect width="400" height="250" fill="url(#engGrid)" />
+        {/* 4 cylinders / pistons cutaway */}
+        {[82, 142, 202, 262].map((cx, idx) => {
+          const yOff = [54, 92, 92, 54][idx]
+          const firing = idx === 0
+          return (
+            <g key={cx}>
+              <rect
+                x={cx - 19}
+                y="38"
+                width="38"
+                height="118"
+                rx="4"
+                fill="rgba(255,255,255,0.025)"
+                stroke="rgba(148,163,184,0.28)"
+                strokeWidth="1.2"
+              />
+              {firing && (
+                <ellipse
+                  cx={cx}
+                  cy="49"
+                  rx="14"
+                  ry="8"
+                  fill="rgba(231,111,81,0.55)"
+                />
+              )}
+              {/* Piston head */}
+              <rect
+                x={cx - 16}
+                y={yOff}
+                width="32"
+                height="24"
+                rx="3"
+                fill={firing ? '#e9c46a' : '#2c3d57'}
+                stroke={firing ? '#f8d878' : '#64748b'}
+                strokeWidth="1.2"
+              />
+              {/* Connecting rod */}
+              <line
+                x1={cx}
+                y1={yOff + 24}
+                x2={cx + (idx % 2 === 0 ? 6 : -6)}
+                y2="188"
+                stroke="#94a3b8"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+              />
+              <circle cx={cx} cy={yOff + 14} r="3" fill="#0e1624" />
+            </g>
+          )
+        })}
+        {/* Crankshaft axis */}
+        <line x1="48" y1="188" x2="310" y2="188" stroke="#e9c46a" strokeWidth="3.5" strokeLinecap="round" />
+        {[82, 142, 202, 262].map((cx) => (
+          <circle key={`c-${cx}`} cx={cx} cy="188" r="7" fill="#1b263b" stroke="#e9c46a" strokeWidth="2" />
+        ))}
+        {/* Mini Dyno curve on right */}
+        <path
+          d="M312 195 C328 165 344 125 362 96 C372 82 380 86 388 104"
+          fill="none"
+          stroke="#e76f51"
+          strokeWidth="2"
+        />
+        <path
+          d="M312 182 C332 150 350 132 368 134 C378 136 383 144 388 152"
+          fill="none"
+          stroke="#e9c46a"
+          strokeWidth="1.75"
+          strokeDasharray="3 3"
+        />
+        <text x="24" y="228" fill="#94a3b8" fontSize="10" fontFamily="monospace">
+          I3 · I4 · I6 · V6 · V8 · 7200 RPM
+        </text>
+      </svg>
+    </div>
+  )
+}
+
+function WindTunnelVisual() {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#071319]">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_60%_50%,rgba(56,189,248,0.14),transparent_65%)]" />
+      <svg viewBox="0 0 400 250" className="h-full w-full" aria-hidden="true">
+        {/* Streamlines */}
+        <path d="M0 78 C95 78 135 76 178 60 C225 44 275 56 325 76 C355 86 380 84 400 84" fill="none" stroke="#38bdf8" strokeOpacity="0.45" strokeWidth="1.4" />
+        <path d="M0 104 C85 104 120 102 158 84 C205 64 265 68 318 96 C350 112 375 104 400 108" fill="none" stroke="#38bdf8" strokeOpacity="0.8" strokeWidth="1.8" />
+        <path d="M0 132 C72 132 104 128 136 108 C178 82 252 80 310 116 C340 134 372 126 400 132" fill="none" stroke="#e0ad27" strokeWidth="2.1" />
+        <path d="M0 162 C68 162 96 158 118 152 C142 146 268 164 316 146 C348 134 372 152 400 148" fill="none" stroke="#38bdf8" strokeOpacity="0.55" strokeWidth="1.4" />
+        {/* Wake vortex */}
+        <path d="M312 128 C332 114 352 134 338 148 C326 158 314 144 324 134" fill="none" stroke="#f59e0b" strokeOpacity="0.65" strokeWidth="1.5" />
+        {/* Fastback silhouette */}
+        <path
+          d="M116 158 L124 142 C136 134 156 128 176 114 C198 100 236 98 268 112 L298 128 L306 138 L304 158 Z"
+          fill="#111d24"
+          stroke="#e2e8f0"
+          strokeOpacity="0.7"
+          strokeWidth="1.6"
+        />
+        {/* Wheels */}
+        <circle cx="154" cy="158" r="14" fill="#071319" stroke="#94a3b8" strokeWidth="2" />
+        <circle cx="272" cy="158" r="14" fill="#071319" stroke="#94a3b8" strokeWidth="2" />
+        {/* Ground line */}
+        <line x1="20" y1="174" x2="380" y2="174" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
+        <text x="24" y="222" fill="#7dd3fc" fontSize="10" fontFamily="monospace">
+          LBM D2Q9 · Cd 0.28 · 160 KM/H
+        </text>
+      </svg>
+    </div>
+  )
+}
+
+function OpticsLabVisual() {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#090a0f]">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_68%_54%,rgba(168,85,247,0.14),transparent_58%)]" />
+      <svg viewBox="0 0 400 250" className="h-full w-full" aria-hidden="true">
+        {/* Incoming white laser ray */}
+        <line x1="20" y1="142" x2="172" y2="118" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
+        <line x1="20" y1="142" x2="172" y2="118" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="9" strokeLinecap="round" />
+        {/* Internal refracted beam */}
+        <line x1="172" y1="118" x2="232" y2="128" stroke="#f8fafc" strokeOpacity="0.65" strokeWidth="3.5" />
+        {/* Cauchy rainbow dispersion rays */}
+        <line x1="232" y1="124" x2="395" y2="96" stroke="#ef4444" strokeWidth="2.4" />
+        <line x1="232" y1="126" x2="395" y2="112" stroke="#f97316" strokeWidth="2.4" />
+        <line x1="232" y1="128" x2="395" y2="128" stroke="#eab308" strokeWidth="2.4" />
+        <line x1="232" y1="130" x2="395" y2="145" stroke="#22c55e" strokeWidth="2.4" />
+        <line x1="232" y1="132" x2="395" y2="162" stroke="#38bdf8" strokeWidth="2.4" />
+        <line x1="232" y1="134" x2="395" y2="180" stroke="#a855f7" strokeWidth="2.4" />
+        {/* Equilateral glass prism */}
+        <polygon
+          points="200,54 134,174 266,174"
+          fill="rgba(226,232,240,0.07)"
+          stroke="rgba(248,250,252,0.55)"
+          strokeWidth="1.6"
+        />
+        <text x="24" y="224" fill="#9ca3af" fontSize="10" fontFamily="monospace">
+          SNELL · CAUCHY · IOR 1.52
+        </text>
+      </svg>
+    </div>
+  )
+}
+
+function FaizEnflasyonVisual() {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#151310]">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_28%,rgba(64,145,108,0.16),transparent_60%)]" />
+      <svg viewBox="0 0 400 250" className="h-full w-full" aria-hidden="true">
+        {/* Baseline */}
+        <line x1="32" y1="186" x2="368" y2="186" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+        <line x1="32" y1="132" x2="368" y2="132" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" strokeWidth="1" />
+        {/* Nominal compound growth */}
+        <path
+          d="M36 168 C110 158 188 134 256 96 C302 70 338 48 364 34"
+          fill="none"
+          stroke="#52b788"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+        {/* Real purchasing power curve */}
+        <path
+          d="M36 168 C115 164 195 154 275 140 C315 133 342 126 364 120"
+          fill="none"
+          stroke="#e0ad27"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        {/* Inflation erosion curve */}
+        <path
+          d="M36 168 C115 174 205 182 295 190 C325 193 348 196 364 198"
+          fill="none"
+          stroke="#e07a5f"
+          strokeWidth="2"
+          strokeDasharray="5 4"
+        />
+        <circle cx="364" cy="34" r="4" fill="#52b788" />
+        <circle cx="364" cy="120" r="4" fill="#e0ad27" />
+        <circle cx="364" cy="198" r="4" fill="#e07a5f" />
+        <text x="32" y="226" fill="#a8a29e" fontSize="10" fontFamily="monospace">
+          NOMİNAL · REEL ALIM GÜCÜ · ENFLASYON
+        </text>
+      </svg>
+    </div>
+  )
+}
+
+function RunLabVisual() {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#0b1015]">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_35%_45%,rgba(252,76,2,0.14),transparent_58%)]" />
+      <svg viewBox="0 0 400 250" className="h-full w-full" aria-hidden="true">
+        {/* Synthetic GPS park loop */}
+        <path
+          d="M84 148 C62 110 88 64 146 62 C202 60 222 88 264 78 C306 68 336 98 320 136 C304 172 246 178 192 166 C142 154 106 184 84 148 Z"
+          fill="none"
+          stroke="#fc4c02"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <path
+          d="M84 148 C62 110 88 64 146 62 C202 60 222 88 264 78"
+          fill="none"
+          stroke="#1db954"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <circle cx="84" cy="148" r="5" fill="#1db954" />
+        <circle cx="264" cy="78" r="4.5" fill="#f59e0b" />
+        {/* HR Zone 1-5 bar */}
+        <rect x="28" y="198" width="44" height="6" rx="3" fill="#64748b" />
+        <rect x="76" y="198" width="96" height="6" rx="3" fill="#38bdf8" />
+        <rect x="176" y="198" width="112" height="6" rx="3" fill="#1db954" />
+        <rect x="292" y="198" width="54" height="6" rx="3" fill="#f59e0b" />
+        <rect x="350" y="198" width="22" height="6" rx="3" fill="#ff3b5c" />
+        <text x="28" y="226" fill="#94a3b8" fontSize="10" fontFamily="monospace">
+          GPS · ZONE 1–5 · ACWR · 24 KM PLAN
+        </text>
+      </svg>
+    </div>
+  )
+}
+
+function PidLidarVisual() {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#081216]">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_55%,rgba(224,173,39,0.14),transparent_55%)]" />
+      <svg viewBox="0 0 400 250" className="h-full w-full" aria-hidden="true">
+        {/* Curved lane borders */}
+        <path d="M0 165 C120 165 180 88 300 88 L400 88" fill="none" stroke="rgba(148,163,184,0.3)" strokeWidth="1.5" />
+        <path d="M0 215 C140 215 200 138 300 138 L400 138" fill="none" stroke="rgba(148,163,184,0.3)" strokeWidth="1.5" />
+        {/* Target centerline */}
+        <path d="M0 190 C130 190 190 113 300 113 L400 113" fill="none" stroke="#e0ad27" strokeDasharray="6 5" strokeWidth="1.8" />
+        {/* 2D LiDAR raycast fan */}
+        {[-52, -34, -18, -4, 10, 24, 38].map((deg) => {
+          const rad = (deg * Math.PI) / 180
+          const x2 = 132 + Math.cos(rad) * 110
+          const y2 = 160 + Math.sin(rad) * 110
+          return (
+            <g key={deg}>
+              <line x1="132" y1="160" x2={x2} y2={y2} stroke="#38bdf8" strokeOpacity="0.45" strokeWidth="1.2" />
+              <circle cx={x2} cy={y2} r="2.2" fill="#38bdf8" />
+            </g>
+          )
+        })}
+        {/* Autonomous vehicle marker */}
+        <rect x="116" y="150" width="32" height="18" rx="4" transform="rotate(-18 132 159)" fill="#e0ad27" />
+        <text x="24" y="232" fill="#94a3b8" fontSize="10" fontFamily="monospace">
+          2D LIDAR · PID · PURE PURSUIT · ROS 2
+        </text>
+      </svg>
+    </div>
+  )
+}
+
+export function ProjectVisual({
+  projectId,
+  visualType,
+  image,
+  imageAlt,
+  className = '',
+}: {
+  projectId: string
+  visualType?: 'image' | 'datastream' | 'topography'
+  image?: string
+  imageAlt?: string
+  className?: string
+}) {
+  if (visualType === 'image' && image) {
+    return (
+      <img
+        src={image}
+        alt={imageAlt || projectId}
+        className={`h-full w-full object-cover ${className}`}
+      />
+    )
+  }
+
+  switch (projectId) {
+    case '3d-engine':
+      return <Engine3DVisual />
+    case 'wind-tunnel':
+      return <WindTunnelVisual />
+    case 'optics-lab':
+      return <OpticsLabVisual />
+    case 'faiz-enflasyon':
+      return <FaizEnflasyonVisual />
+    case 'run-lab':
+      return <RunLabVisual />
+    case 'pid-lidar':
+      return <PidLidarVisual />
+    default:
+      return visualType === 'datastream' ? (
+        <DataStreamVisual />
+      ) : (
+        <TopographyVisual />
+      )
+  }
 }

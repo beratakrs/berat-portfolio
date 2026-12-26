@@ -79,29 +79,31 @@ export function ContactSection() {
     >
       <div className="mx-auto grid max-w-[1280px] gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-10">
         <div className="lg:col-span-5">
-          <p className="text-xs font-medium text-[#A1A6B2]">{t.kicker}</p>
-          <h2 className="mt-3 max-w-md font-display text-3xl font-semibold tracking-tight text-[#F4F4F6] sm:text-4xl">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#e0ad27]">
+            {t.kicker}
+          </p>
+          <h2 className="mt-3 max-w-md font-editorial text-3xl font-bold tracking-[-0.02em] text-[#F4F2EE] sm:text-4xl">
             {t.title}
           </h2>
-          <p className="mt-5 max-w-md leading-relaxed text-[#A1A6B2]">
+          <p className="mt-4 max-w-md font-reading text-[15.5px] leading-[1.75] text-[#B8B5AE]">
             {t.description}
           </p>
           <button
             type="button"
             onClick={copyEmail}
-            className="mt-8 inline-flex items-center gap-3 rounded-xl border border-white/[0.12] px-5 py-3 font-mono text-sm text-[#F4F4F6] hover:border-white/[0.25]"
+            className="mt-7 inline-flex items-center gap-3 rounded-xl border border-white/[0.1] bg-white/[0.02] px-4 py-2.5 font-mono text-xs text-[#F4F2EE] transition-colors hover:border-[#e0ad27]/50"
           >
             {email}
             <Copy
-              className={`h-4 w-4 ${copied ? 'text-[#F2B705]' : 'text-[#9298A6]'}`}
+              className={`h-3.5 w-3.5 ${copied ? 'text-[#F2B705]' : 'text-[#8E94A0]'}`}
             />
           </button>
-          <div className="mt-10 flex flex-wrap gap-6 text-sm text-[#A1A6B2]">
+          <div className="mt-8 flex flex-wrap gap-6 text-sm text-[#A1A6B2]">
             <a
               href="https://github.com/beratakrs"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-white"
+              className="transition-colors hover:text-[#F2C13D]"
             >
               GitHub ↗
             </a>
@@ -109,17 +111,17 @@ export function ContactSection() {
               href="https://linkedin.com/in/berat-akarsu"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-white"
+              className="transition-colors hover:text-[#F2C13D]"
             >
               LinkedIn ↗
             </a>
-            <a href="/blog" className="hover:text-white">
+            <a href="/blog" className="transition-colors hover:text-[#F2C13D]">
               {UI_COPY[locale].nav.blog} ↗
             </a>
           </div>
         </div>
         <form
-          className="rounded-2xl border border-white/[0.1] bg-[#111318] p-6 sm:p-8 lg:col-span-7"
+          className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6 sm:p-8 lg:col-span-7"
           onSubmit={handleSubmit}
         >
           <input

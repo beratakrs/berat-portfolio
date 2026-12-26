@@ -135,24 +135,24 @@ export const UI_COPY = {
       ],
     },
     contact: {
-      kicker: 'İş Birliği & Danışmanlık',
-      title: 'Bir sonraki ürününüz üzerine konuşalım.',
+      kicker: 'İletişim',
+      title: 'Bir fikrin mi var? Konuşalım.',
       description:
-        'Web platformları, otomasyon ya da otonom sistemler üzerine bir fikriniz varsa detayları paylaşabilirsiniz.',
+        'Projelerim hakkında bir sorun, geri bildirimin ya da paylaşmak istediğin bir fikrin varsa aşağıdan doğrudan bana yazabilirsin.',
       nameLabel: 'Ad Soyad',
-      namePlaceholder: 'Adınız Soyadınız',
-      emailLabel: 'E-posta Adresiniz (Geri dönüş için)',
+      namePlaceholder: 'Adın Soyadın',
+      emailLabel: 'E-posta Adresin',
       emailPlaceholder: 'ornek@mail.com',
-      messageLabel: 'Proje veya Görüşme Özeti',
+      messageLabel: 'Mesajın',
       messagePlaceholder:
-        'Kapsam, hedefler veya fikrinizden kısaca bahsedebilirsiniz.',
-      responseNote: 'Genellikle 24 saat içinde yanıtlıyorum.',
-      submitCta: 'Mesaj Gönder',
+        'Aklındakini kısaca yazabilirsin...',
+      responseNote: 'Mesajın doğrudan e-postama düşer.',
+      submitCta: 'Gönder',
       sendingCta: 'Gönderiliyor...',
       successMessage:
-        'Mesajınız başarıyla iletildi! En kısa sürede dönüş yapacağım.',
+        'Mesajın ulaştı, teşekkürler! En kısa sürede dönüş yapacağım.',
       errorMessage:
-        'Mesaj gönderilirken bir sorun oluştu. Lütfen tekrar deneyin veya doğrudan e-posta gönderin.',
+        'Mesaj gönderilirken bir sorun oluştu. Tekrar deneyebilir veya doğrudan e-posta atabilirsin.',
     },
     blog: {
       kicker: 'Yazılar',
@@ -343,19 +343,18 @@ export const UI_COPY = {
       ],
     },
     contact: {
-      kicker: 'Collaboration & Consulting',
-      title: "Let's talk about your next product.",
+      kicker: 'Contact',
+      title: 'Have an idea? Let’s talk.',
       description:
-        'Have an idea around web platforms, automation, or autonomous systems? Feel free to share the details.',
+        'Whether you have a question about one of my projects, feedback, or just want to say hello, drop a message below.',
       nameLabel: 'Full Name',
       namePlaceholder: 'Your Name',
-      emailLabel: 'Your Email (For reply)',
+      emailLabel: 'Your Email',
       emailPlaceholder: 'you@example.com',
-      messageLabel: 'Project or Call Summary',
-      messagePlaceholder:
-        'Briefly describe the scope, goals, or your idea.',
-      responseNote: 'I usually reply within 24 hours.',
-      submitCta: 'Send Message',
+      messageLabel: 'Message',
+      messagePlaceholder: 'Write what’s on your mind...',
+      responseNote: 'Delivered straight to my inbox.',
+      submitCta: 'Send',
       sendingCta: 'Sending...',
       successMessage:
         'Your message has been sent! I will get back to you shortly.',
