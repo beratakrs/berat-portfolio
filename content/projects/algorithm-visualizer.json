@@ -5,10 +5,14 @@
   "year": "2025",
   "role": "Açık Kaynak Geliştirici",
   "summary": "Veri yapılarını ve algoritmaları somutlaştıran açık kaynak araç.",
-  "stack": ["C", "Python", "Education"],
+  "stack": [
+    "C",
+    "Python",
+    "Education"
+  ],
   "highlightMetric": "Açık kaynak",
   "visualType": "image",
-  "image": "/images/portfolio/nokta.jpg",
+  "image": "/images/portfolio/algorithm-visualizer/image.png",
   "imageAlt": "Karanlık yüzeyde teknik çizim araçları",
   "featured": false,
   "bentoSpan": "md:col-span-3 lg:col-span-4 lg:row-span-1",
@@ -17,9 +21,18 @@
   "architecture": "C ve Python örnekleri, adım adım görsel durum değişimleri ve eğitim odaklı açıklamalarla bir araya getirildi.",
   "outcome": "Karmaşık algoritma fikirlerini deneyerek öğrenmeye uygun, erişilebilir bir araç seti tasarlandı.",
   "metrics": [
-    { "value": "C", "label": "Temel algoritma örnekleri" },
-    { "value": "Python", "label": "Etkileşimli öğrenme akışı" },
-    { "value": "OSS", "label": "Topluluk katkısına açık" }
+    {
+      "value": "C",
+      "label": "Temel algoritma örnekleri"
+    },
+    {
+      "value": "Python",
+      "label": "Etkileşimli öğrenme akışı"
+    },
+    {
+      "value": "OSS",
+      "label": "Topluluk katkısına açık"
+    }
   ],
   "repoLabel": "github.com/beratakrs",
   "demoSlug": "algorithm-visualizer"
