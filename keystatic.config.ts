@@ -282,5 +282,34 @@ export default config({
         }),
       },
     }),
+    books: collection({
+      label: 'Okuduğum Kitaplar',
+      slugField: 'title',
+      path: 'content/books/*',
+      format: { data: 'json' },
+      schema: {
+        title: fields.slug({ name: { label: 'Kitap Adı' } }),
+        author: fields.text({
+          label: 'Yazar',
+          validation: { isRequired: true },
+        }),
+        finishedAt: fields.date({
+          label: 'Bitirme Tarihi',
+        }),
+        rating: fields.integer({
+          label: 'Puan (1–5, Opsiyonel)',
+          validation: { min: 1, max: 5 },
+        }),
+        cover: fields.image({
+          label: 'Kitap Kapağı',
+          directory: 'public/images/books',
+          publicPath: '/images/books/',
+        }),
+        note: fields.text({
+          label: 'Kısa Not / Yorum (Opsiyonel)',
+          multiline: true,
+        }),
+      },
+    }),
   },
 })

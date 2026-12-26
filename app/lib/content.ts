@@ -238,3 +238,45 @@ export function getAboutContent(): AboutContent {
     return DEFAULT_ABOUT
   }
 }
+
+export interface BookItem {
+  id: string
+  title: string
+  author: string
+  finishedAt?: string
+  rating?: number
+  cover?: string
+  note?: string
+}
+
+export function getBooks(): BookItem[] {
+  try {
+    const dir = path.join(process.cwd(), 'content', 'books')
+    if (!fs.existsSync(dir)) return []
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json'))
+    if (files.length === 0) return []
+
+    const items: BookItem[] = files.map((file) => {
+      const slug = path.basename(file, '.json')
+      const raw = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf-8'))
+      return {
+        id: slug,
+        title: raw.title || slug,
+        author: raw.author || '',
+        finishedAt: raw.finishedAt || undefined,
+        rating: typeof raw.rating === 'number' ? raw.rating : undefined,
+        cover: raw.cover || undefined,
+        note: raw.note || undefined,
+      }
+    })
+
+    return items.sort((a, b) => {
+      if (!a.finishedAt && !b.finishedAt) return 0
+      if (!a.finishedAt) return 1
+      if (!b.finishedAt) return -1
+      return new Date(b.finishedAt).getTime() - new Date(a.finishedAt).getTime()
+    })
+  } catch {
+    return []
+  }
+}
