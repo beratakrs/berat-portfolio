@@ -1,6 +1,13 @@
 'use client'
 
-import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Play,
+  X,
+} from 'lucide-react'
 import { useEffect } from 'react'
 import { PROJECTS, type ProjectItem } from 'app/data/projects'
 import { localizeProject, UI_COPY } from 'app/lib/i18n'
@@ -8,6 +15,7 @@ import {
   getInteractiveDemoByProjectId,
   type InteractiveDemo,
 } from 'app/lib/interactive'
+import { DataStreamVisual, TopographyVisual } from './BentoVisuals'
 import { useLanguage } from './language-provider'
 
 export function ProjectModal({
@@ -48,10 +56,17 @@ export function ProjectModal({
   const nextRaw = projects[(index + 1) % projects.length]
   const previous = localizeProject(previousRaw, locale)
   const next = localizeProject(nextRaw, locale)
+  const demo = getInteractiveDemoByProjectId(project.id)
+
+  const notes = [
+    { label: t.problem, text: project.problem },
+    { label: t.architecture, text: project.architecture },
+    { label: t.outcome, text: project.outcome },
+  ].filter((entry) => Boolean(entry.text))
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#08090B]/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-md sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-modal-title"
@@ -59,136 +74,167 @@ export function ProjectModal({
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-[#111318] shadow-2xl">
-        <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] px-6 py-4">
-          <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#A1A6B2]">
-            <span>{categoryLabels[project.category]}</span>
-            <span>·</span>
-            <span className="font-mono">{project.year}</span>
-            <span>·</span>
-            <span>{project.role}</span>
+      <div className="flex max-h-[90vh] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0f1013] shadow-[0_36px_110px_-24px_rgba(0,0,0,0.95)]">
+        {/* Minimal top bar */}
+        <header className="flex shrink-0 items-center justify-between gap-4 border-b border-white/[0.07] px-6 py-4 sm:px-8">
+          <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#8E94A0]">
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#e0ad27]">
+              {categoryLabels[project.category]}
+            </span>
+            <span className="text-white/20">·</span>
+            <span className="font-mono text-[11.5px]">{project.year}</span>
+            {project.role && (
+              <>
+                <span className="text-white/20">·</span>
+                <span>{project.role}</span>
+              </>
+            )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={t.closeLabel}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.1] text-[#E5E7EE] hover:border-white/[0.25]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.1] text-[#A1A6B2] transition-colors hover:border-white/[0.25] hover:bg-white/[0.06] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
-        </div>
-        <div className="overflow-y-auto">
-          <div className="relative h-56 w-full overflow-hidden border-b border-white/[0.08] bg-[#0B0D11] sm:h-72">
-            <img
-              src={project.image ?? '/images/portfolio/hero.jpg'}
-              alt={project.imageAlt ?? project.title}
-              className="h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-transparent to-transparent" />
+        </header>
+
+        {/* Editorial scrollable body */}
+        <div className="editorial-scroll flex-1 overflow-y-auto px-6 py-6 sm:px-8 sm:py-8">
+          {/* Clean inset visual — zero broken image fallback */}
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-black/40 ring-1 ring-inset ring-white/[0.08]">
+            {project.visualType === 'image' && project.image ? (
+              <img
+                src={project.image}
+                alt={project.imageAlt ?? project.title}
+                className="h-full w-full object-cover"
+              />
+            ) : project.visualType === 'datastream' ? (
+              <DataStreamVisual />
+            ) : (
+              <TopographyVisual />
+            )}
           </div>
-          <div className="p-6 sm:p-8">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h2
-                  id="project-modal-title"
-                  className="font-display text-2xl font-semibold tracking-tight text-[#F4F4F6] sm:text-3xl"
-                >
-                  {project.title}
-                </h2>
-                <p className="mt-1.5 text-sm text-[#A1A6B2]">
-                  {project.role}
-                  <span className="mx-1.5">·</span>
-                  <span className="font-mono text-xs">{project.repoLabel}</span>
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-                {(() => {
-                  const demo = getInteractiveDemoByProjectId(project.id)
-                  if (!demo || !onOpenDemo) return null
-                  return (
-                    <button
-                      type="button"
-                      onClick={() => onOpenDemo(demo)}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#F2B705] px-4 py-2 text-xs font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948]"
-                    >
-                      <Play className="h-3.5 w-3.5 fill-current" />
-                      <span>{locale === 'en' ? 'Try Live' : 'Canlı Dene'}</span>
-                    </button>
-                  )
-                })()}
+
+          {/* Title + lead summary */}
+          <div className="mt-7">
+            <h2
+              id="project-modal-title"
+              className="font-editorial text-2xl font-bold leading-tight tracking-[-0.02em] text-[#F4F2EE] sm:text-3xl"
+            >
+              {project.title}
+            </h2>
+            <p className="mt-3 font-reading text-[15.5px] leading-[1.75] text-[#DCD9D2] sm:text-[16.5px]">
+              {project.summary}
+            </p>
+
+            {/* Clean action row */}
+            {(demo || project.url) && (
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                {demo && onOpenDemo && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenDemo(demo)}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#e0ad27] px-4 py-2 text-xs font-semibold text-[#0d0c0a] transition-colors hover:bg-[#f2c13d]"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    <span>{locale === 'en' ? 'Try Live' : 'Canlı Dene'}</span>
+                  </button>
+                )}
+                {demo && (
+                  <a
+                    href={`/interaktif/${demo.slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] px-3.5 py-2 text-xs font-medium text-[#D2D6DF] transition-colors hover:border-[#e0ad27]/60 hover:text-[#F2C13D]"
+                  >
+                    <span>
+                      {locale === 'en' ? 'Open in new tab' : 'Yeni sekmede aç'}
+                    </span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
                 {project.url && (
                   <a
                     href={project.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#F2B705] px-4 py-2 text-xs font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948]"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#e0ad27] px-4 py-2 text-xs font-semibold text-[#0d0c0a] transition-colors hover:bg-[#f2c13d]"
                   >
-                    {t.visitSite}
+                    <span>{t.visitSite}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                 )}
               </div>
-            </div>
-            <dl className="mt-7 grid grid-cols-1 divide-y divide-white/[0.08] border-y border-white/[0.08] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            )}
+          </div>
+
+          {/* Quiet key highlights strip */}
+          {project.metrics.length > 0 && (
+            <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-4 border-y border-white/[0.08] py-5">
               {project.metrics.map((metric) => (
-                <div key={metric.label} className="py-4 sm:px-5 first:sm:pl-0">
-                  <dd className="font-mono text-xl text-[#F2B705]">
+                <div key={metric.label} className="min-w-[140px]">
+                  <dd className="font-mono text-sm font-medium text-[#e0ad27]">
                     {metric.value}
                   </dd>
-                  <dt className="mt-1 text-xs text-[#9298A6]">
+                  <dt className="mt-0.5 text-xs text-[#8E94A0]">
                     {metric.label}
                   </dt>
                 </div>
               ))}
             </dl>
-            <div className="mt-8 grid gap-7 md:grid-cols-3">
-              {(
-                [
-                  [t.problem, project.problem],
-                  [t.architecture, project.architecture],
-                  [t.outcome, project.outcome],
-                ] as const
-              ).map(([label, text]) => (
-                <div key={label}>
-                  <h3 className="font-display text-sm font-semibold text-[#F4F4F6]">
-                    {label}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#A1A6B2]">
-                    {text}
-                  </p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-8 border-t border-white/[0.08] pt-5 text-xs text-[#888E9C]">
-              <span className="font-medium text-[#D2D6DF]">{t.techStack}</span>{' '}
-              {project.stack.join(' · ')}
-            </div>
+          )}
+
+          {/* Editorial left-label / right-prose notes (no rigid 3-column SaaS grid) */}
+          <div className="mt-7 space-y-5">
+            {notes.map((item) => (
+              <div
+                key={item.label}
+                className="grid gap-1.5 border-b border-white/[0.06] pb-5 last:border-b-0 last:pb-0 sm:grid-cols-[135px_1fr] sm:gap-6"
+              >
+                <h3 className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8E94A0] sm:pt-1">
+                  {item.label}
+                </h3>
+                <p className="text-[14.5px] leading-[1.75] text-[#C8CCD6]">
+                  {item.text}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Minimal tech stack line */}
+          <div className="mt-7 border-t border-white/[0.08] pt-5 font-mono text-[11.5px] text-[#7E8492]">
+            <span className="text-[#A1A6B2]">{t.techStack}</span>{' '}
+            {project.stack.join(' · ')}
           </div>
         </div>
-        <div className="flex items-center justify-between gap-4 border-t border-white/[0.08] bg-[#0D0F14] px-6 py-3.5">
+
+        {/* Slim prev / next footer */}
+        <footer className="flex shrink-0 items-center justify-between gap-4 border-t border-white/[0.07] bg-[#0c0d10] px-6 py-3.5 sm:px-8">
           <button
             type="button"
             onClick={() => onSelectProject(previousRaw)}
-            className="inline-flex items-center gap-2 text-xs text-[#A1A6B2] hover:text-[#F4F4F6]"
+            className="inline-flex max-w-[40%] items-center gap-1.5 text-xs text-[#8E94A0] transition-colors hover:text-[#F4F2EE]"
           >
-            <ChevronLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">{previous.title}</span>
+            <ChevronLeft className="h-4 w-4 shrink-0" />
+            <span className="hidden truncate sm:inline">{previous.title}</span>
             <span className="sm:hidden">{t.previous}</span>
           </button>
-          <span className="font-mono text-xs text-[#787E8C]">
+          <span className="font-mono text-[11px] text-[#666C7A]">
             {String(index + 1).padStart(2, '0')} /{' '}
             {String(projects.length).padStart(2, '0')}
           </span>
           <button
             type="button"
             onClick={() => onSelectProject(nextRaw)}
-            className="inline-flex items-center gap-2 text-xs text-[#A1A6B2] hover:text-[#F4F4F6]"
+            className="inline-flex max-w-[40%] items-center gap-1.5 text-xs text-[#8E94A0] transition-colors hover:text-[#F4F2EE]"
           >
-            <span className="hidden sm:inline">{next.title}</span>
+            <span className="hidden truncate sm:inline">{next.title}</span>
             <span className="sm:hidden">{t.next}</span>
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4 shrink-0" />
           </button>
-        </div>
+        </footer>
       </div>
     </div>
   )
