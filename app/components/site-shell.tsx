@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
+import type { SearchItem } from 'app/lib/search-index'
 import { Navbar } from './nav'
 import Footer from './footer'
 import { MotionProvider } from './motion-provider'
@@ -16,7 +17,13 @@ function getRoomFromPath(pathname: string | null): string {
   return 'home'
 }
 
-export function SiteShell({ children }: { children: React.ReactNode }) {
+export function SiteShell({
+  children,
+  searchIndex = [],
+}: {
+  children: React.ReactNode
+  searchIndex?: SearchItem[]
+}) {
   const pathname = usePathname()
   const isCms = pathname?.startsWith('/keystatic')
   const room = getRoomFromPath(pathname)
@@ -44,7 +51,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="room-ambient" aria-hidden="true" />
         <div className="room-grain" aria-hidden="true" />
         <div className="relative z-10 flex min-h-screen min-w-0 flex-col">
-          <Navbar />
+          <Navbar searchIndex={searchIndex} />
           <div className="flex-1">{children}</div>
           <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-10">
             <Footer />

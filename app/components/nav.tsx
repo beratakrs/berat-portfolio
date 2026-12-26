@@ -5,8 +5,10 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { UI_COPY } from 'app/lib/i18n'
+import type { SearchItem } from 'app/lib/search-index'
 import { useLanguage } from './language-provider'
 import { LanguageSwitch } from './LanguageSwitch'
+import { SearchModal } from './SearchModal'
 
 type NavKey = 'hakkimda' | 'projeler' | 'deneyim' | 'hedefler' | 'blog'
 
@@ -18,7 +20,7 @@ function getNavKeyFromPath(pathname: string | null): NavKey {
   return 'hakkimda'
 }
 
-export function Navbar() {
+export function Navbar({ searchIndex = [] }: { searchIndex?: SearchItem[] }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const pathname = usePathname()
@@ -157,7 +159,8 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <SearchModal items={searchIndex} />
           <a
             href="/#iletisim"
             className="hidden min-h-11 items-center justify-center rounded-lg border border-white/[0.12] px-4 py-2 text-sm font-medium text-[#F4F4F6] transition-colors hover:border-[#F2B705]/60 hover:text-[#F2B705] sm:inline-flex"

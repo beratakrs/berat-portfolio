@@ -163,6 +163,10 @@ export const UI_COPY = {
       wordsUnit: 'kelime',
       minReadUnit: 'dk okuma',
       backToBlog: 'Tüm yazılara dön',
+      continueReading: 'Okumaya Devam Et',
+      nextArticle: 'Sonraki Yazı',
+      prevArticle: 'Önceki Yazı',
+      readingProgressLabel: 'Okuma ilerlemesi',
       empty: 'Bu kategoride henüz yayınlanmış yazı yok.',
       categoryLabels: {
         Düşünceler: 'Düşünceler',
@@ -192,6 +196,18 @@ export const UI_COPY = {
       },
       visitLink: 'Bağlantıyı Aç',
       empty: 'Bu filtrede henüz hedef bulunmuyor.',
+    },
+    search: {
+      buttonLabel: 'Sitede ara',
+      placeholder: 'Yazı, proje, hedef veya kitap ara...',
+      empty: 'Aramanla eşleşen bir içerik bulunamadı.',
+      hint: 'Gezinmek için ↑↓ · Açmak için Enter · Kapatmak için Esc',
+      groups: {
+        article: 'Yazılar',
+        project: 'Projeler',
+        goal: '2027 Hedeflerim',
+        book: 'Okuduğum Kitaplar',
+      },
     },
   },
   en: {
@@ -354,6 +370,10 @@ export const UI_COPY = {
       wordsUnit: 'words',
       minReadUnit: 'min read',
       backToBlog: 'Back to all articles',
+      continueReading: 'Continue Reading',
+      nextArticle: 'Next Article',
+      prevArticle: 'Previous Article',
+      readingProgressLabel: 'Reading progress',
       empty: 'No published articles in this category yet.',
       categoryLabels: {
         Düşünceler: 'Thoughts',
@@ -383,6 +403,18 @@ export const UI_COPY = {
       },
       visitLink: 'Open Link',
       empty: 'No goals in this filter yet.',
+    },
+    search: {
+      buttonLabel: 'Search site',
+      placeholder: 'Search articles, projects, goals, or books...',
+      empty: 'No matching content found.',
+      hint: 'Use ↑↓ to navigate · Enter to open · Esc to close',
+      groups: {
+        article: 'Writing',
+        project: 'Projects',
+        goal: '2027 Goals',
+        book: 'Books Read',
+      },
     },
   },
 } as const

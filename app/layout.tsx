@@ -4,6 +4,7 @@ import { Anton, Fraunces, Inter, JetBrains_Mono, Lora } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { SiteShell } from './components/site-shell'
+import { getSearchIndex } from './lib/search-index'
 import { baseUrl } from './sitemap'
 
 const inter = Inter({
@@ -75,6 +76,8 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
+  const searchIndex = getSearchIndex()
+
   return (
     <html
       lang="tr"
@@ -82,7 +85,7 @@ export default function RootLayout({
       className={`${inter.variable} ${jetbrainsMono.variable} ${anton.variable} ${fraunces.variable} ${lora.variable} dark text-[#F4F4F6]`}
     >
       <body className="antialiased min-h-screen font-sans selection:bg-[#F2B705] selection:text-[#08090B]">
-        <SiteShell>{children}</SiteShell>
+        <SiteShell searchIndex={searchIndex}>{children}</SiteShell>
         <Analytics />
         <SpeedInsights />
       </body>

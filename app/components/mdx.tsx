@@ -86,6 +86,21 @@ function createHeading(level) {
   return Heading
 }
 
+function Note({
+  title,
+  children,
+}: {
+  title?: string
+  children: React.ReactNode
+}) {
+  return (
+    <aside className="article-note" aria-label={title || 'Not'}>
+      {title && <p className="article-note__title">{title}</p>}
+      <div className="article-note__body">{children}</div>
+    </aside>
+  )
+}
+
 let components = {
   h1: createHeading(1),
   h2: createHeading(2),
@@ -97,6 +112,8 @@ let components = {
   a: CustomLink,
   code: Code,
   Table,
+  Note,
+  Callout: Note,
 }
 
 export function CustomMDX(props) {

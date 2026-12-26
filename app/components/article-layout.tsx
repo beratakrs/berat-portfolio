@@ -1,8 +1,8 @@
 'use client'
 
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { ArticleCategory } from 'app/blog/utils'
 import { formatLocalizedDate, UI_COPY } from 'app/lib/i18n'
 import { useLanguage } from './language-provider'
@@ -17,6 +17,10 @@ const ARTICLE_ROOM_MAP: Record<ArticleCategory, string> = {
 export interface ArticleNeighbor {
   slug: string
   title: string
+  summary?: string
+  category?: ArticleCategory
+  image?: string
+  readingMinutes?: number
 }
 
 export interface ArticleLayoutProps {
@@ -47,6 +51,7 @@ export function ArticleLayout({
   const { locale } = useLanguage()
   const t = UI_COPY[locale].blog
   const categoryLabel = t.categoryLabels[category] || category
+  const [readProgress, setReadProgress] = useState(0)
 
   useEffect(() => {
     const room = ARTICLE_ROOM_MAP[category] || 'article-dusunceler'
@@ -58,8 +63,51 @@ export function ArticleLayout({
     }
   }, [category])
 
+  useEffect(() => {
+    let rafId = 0
+    const updateProgress = () => {
+      const doc = document.documentElement
+      const scrollable = doc.scrollHeight - window.innerHeight
+      if (scrollable <= 0) {
+        setReadProgress(0)
+        return
+      }
+      const next = Math.min(1, Math.max(0, window.scrollY / scrollable))
+      setReadProgress(next)
+    }
+    const onScroll = () => {
+      if (rafId) cancelAnimationFrame(rafId)
+      rafId = requestAnimationFrame(updateProgress)
+    }
+    updateProgress()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+
+  const recommended = next || prev
+
   return (
-    <article className="mx-auto max-w-[1140px] px-5 pb-24 pt-8 sm:px-8 sm:pt-10 lg:px-10">
+    <>
+      <div
+        className="reading-progress"
+        role="progressbar"
+        aria-label={t.readingProgressLabel}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(readProgress * 100)}
+      >
+        <span
+          className="reading-progress__bar"
+          style={{ transform: `scaleX(${readProgress})` }}
+        />
+      </div>
+
+      <article className="mx-auto max-w-[1140px] px-5 pb-24 pt-8 sm:px-8 sm:pt-10 lg:px-10">
       {/* Top breadcrumb + prev/next strip */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-4 text-xs text-[#9298A6]">
         <div className="flex items-center gap-2">
@@ -159,7 +207,60 @@ export function ArticleLayout({
 
         <div className="article-prose mt-10">{children}</div>
 
-        <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-8">
+        {/* Continue Reading / Next Article */}
+        {recommended && (
+          <section
+            aria-label={t.continueReading}
+            className="mt-16 border-t border-white/[0.08] pt-10"
+          >
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#e0ad27]">
+              {next ? t.nextArticle : t.prevArticle}
+            </p>
+            <Link
+              href={`/blog/${recommended.slug}`}
+              className="group mt-4 flex flex-col gap-5 sm:flex-row sm:items-center"
+            >
+              {recommended.image && (
+                <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl border border-white/[0.08] bg-black/30 sm:w-48">
+                  <img
+                    src={recommended.image}
+                    alt={recommended.title}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <h2 className="font-editorial text-2xl font-bold leading-snug text-[#F4F2EE] transition-colors group-hover:text-[#F2C13D]">
+                  {recommended.title}
+                </h2>
+                {recommended.summary && (
+                  <p className="mt-2 line-clamp-2 font-reading text-sm leading-relaxed text-[#B8B5AE]">
+                    {recommended.summary}
+                  </p>
+                )}
+                <div className="mt-3 inline-flex items-center gap-2 font-mono text-xs text-[#9C9A94]">
+                  {recommended.category && (
+                    <span>
+                      {t.categoryLabels[recommended.category] ||
+                        recommended.category}
+                    </span>
+                  )}
+                  {recommended.readingMinutes && (
+                    <>
+                      <span className="text-[#565C6B]">·</span>
+                      <span>
+                        {recommended.readingMinutes} {t.minReadUnit}
+                      </span>
+                    </>
+                  )}
+                  <ArrowRight className="ml-1 h-3.5 w-3.5 text-[#e0ad27] transition-transform group-hover:translate-x-1" />
+                </div>
+              </div>
+            </Link>
+          </section>
+        )}
+
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-8">
           <Link
             href="/blog"
             className="inline-flex items-center gap-2 text-sm font-medium text-[#A1A6B2] transition-colors hover:text-[#F2B705]"
@@ -170,5 +271,6 @@ export function ArticleLayout({
         </div>
       </div>
     </article>
+    </>
   )
 }

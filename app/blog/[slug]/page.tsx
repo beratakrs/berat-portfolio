@@ -110,8 +110,30 @@ export default async function Blog({
         image={post.metadata.image}
         wordCount={post.wordCount}
         readingMinutes={post.readingMinutes}
-        prev={prevPost ? { slug: prevPost.slug, title: prevPost.metadata.title } : null}
-        next={nextPost ? { slug: nextPost.slug, title: nextPost.metadata.title } : null}
+        prev={
+          prevPost
+            ? {
+                slug: prevPost.slug,
+                title: prevPost.metadata.title,
+                summary: prevPost.metadata.summary,
+                category: prevPost.metadata.category,
+                image: prevPost.metadata.image,
+                readingMinutes: prevPost.readingMinutes,
+              }
+            : null
+        }
+        next={
+          nextPost
+            ? {
+                slug: nextPost.slug,
+                title: nextPost.metadata.title,
+                summary: nextPost.metadata.summary,
+                category: nextPost.metadata.category,
+                image: nextPost.metadata.image,
+                readingMinutes: nextPost.readingMinutes,
+              }
+            : null
+        }
       >
         <CustomMDX source={post.content} />
       </ArticleLayout>
