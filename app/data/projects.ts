@@ -44,7 +44,7 @@ export const HERO_MEDIA = {
 
 export const HERO_METRICS = [
   { value: 'Ege Üni.', label: 'Bilgisayar Mühendisliği · %100 İngilizce' },
-  { value: '8 Proje', label: 'Web, CFD, optik, finans, veri analitiği ve yapay zekâ' },
+  { value: '9 Proje', label: 'Web, 3D WebGL, CFD, optik, finans, veri analitiği ve yapay zekâ' },
   { value: 'Full-stack', label: 'Ürün fikrinden üretim ve SEO optimizasyonuna' },
   { value: 'ROS 2', label: 'Otonom sürüş ve kontrol sistemleriyle pratik deneyim' },
 ]

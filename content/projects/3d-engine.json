@@ -1,0 +1,41 @@
+{
+  "title": "3D İçten Yanmalı Motor & Dyno Simülatörü",
+  "order": 2,
+  "category": "Otonom Sistemler",
+  "year": "2026",
+  "role": "3D Grafik & Fizik Geliştiricisi",
+  "summary": "I3, I4, I6, V6 ve V8 motor mimarilerini Three.js ile 3D kesit olarak canlandıran; turbo, benzin/dizel, 6 ileri şanzıman, termal yük, prosedürel motor sesi ve canlı dyno telemetrisi sunan etkileşimli simülatör.",
+  "stack": [
+    "Three.js",
+    "React Three Fiber",
+    "TypeScript",
+    "Next.js",
+    "Web Audio API",
+    "Kinematik"
+  ],
+  "highlightMetric": "Gerçek zamanlı 3D WebGL",
+  "visualType": "topography",
+  "imageAlt": "3D içten yanmalı motor krank, piston, turbo ve dyno simülasyonu",
+  "featured": false,
+  "bentoSpan": "md:col-span-3 lg:col-span-4 lg:row-span-1",
+  "client": "Otomotiv Mühendisliği & 3D Görselleştirme",
+  "problem": "Krank-biyel kinematiği, ateşleme sırası, eksantrik/valf zamanlaması, turbo besleme ve termal yük gibi motor fiziği kavramları 2D diyagramlarla tam kavranamıyordu.",
+  "architecture": "React Three Fiber & Drei üzerine prosedürel 3D motor montajı (krank mili, pistonlar, subaplar, kesit blok, emme/egzoz ve turbo), gerçek zamanlı kinematik & termal/şanzıman çözücüsü, tıklanabilir parça kataloğu ve Web Audio tabanlı sentetik motor sesi inşa edildi.",
+  "outcome": "Kullanıcılar I3'ten V8'e 5 farklı motor bloğu, atmosferik/turbo, benzin/dizel, 6 vites ve ağır çekim (0.05x) modları arasında anında geçiş yapıp canlı tork/güç dyno grafiğini izleyebiliyor.",
+  "metrics": [
+    {
+      "value": "5 Mimari",
+      "label": "I3, I4, I6, V6 ve V8 ateşleme kinematiği"
+    },
+    {
+      "value": "Turbo & Dyno",
+      "label": "Canlı tork/beygir eğrisi ve 6 ileri vites"
+    },
+    {
+      "value": "Web Audio",
+      "label": "Devire ve silindir sayısına bağlı motor sesi"
+    }
+  ],
+  "repoLabel": "3Dengine · WebGL",
+  "demoSlug": "3d-engine"
+}

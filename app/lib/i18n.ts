@@ -34,8 +34,8 @@ export const UI_COPY = {
           label: 'Bilgisayar Mühendisliği · %100 İngilizce',
         },
         {
-          value: '8 Proje',
-          label: 'Web, CFD, optik, finans, veri analitiği ve yapay zekâ',
+          value: '9 Proje',
+          label: 'Web, 3D WebGL, CFD, optik, finans, veri analitiği ve yapay zekâ',
         },
         {
           value: 'Full-stack',
@@ -242,8 +242,8 @@ export const UI_COPY = {
           label: 'Computer Engineering · 100% English',
         },
         {
-          value: '8 Projects',
-          label: 'Focused on web, CFD, optics, finance, data analytics, and AI',
+          value: '9 Projects',
+          label: 'Focused on web, 3D WebGL, CFD, optics, finance, analytics, and AI',
         },
         {
           value: 'Full-stack',
@@ -594,6 +594,26 @@ const PROJECT_TRANSLATIONS_EN: Record<string, ProjectTranslation> = {
       { value: '4 Scenarios', label: 'Cash, Break-even, Real Gain & Calm' },
       { value: 'Real Basket', label: 'Coffee, cinema & gold equivalents' },
       { value: '0 Deps', label: 'Pure TypeScript & custom UI engine' },
+    ],
+  },
+  '3d-engine': {
+    title: '3D Internal Combustion Engine & Dyno Simulator',
+    role: '3D Graphics & Physics Developer',
+    summary:
+      'Interactive Three.js 3D cutaway simulator for I3, I4, I6, V6, and V8 engines featuring turbocharging, gasoline/diesel cycles, 6-speed drivetrain, thermal load, procedural audio, and live dyno telemetry.',
+    highlightMetric: 'Real-time 3D WebGL',
+    imageAlt: '3D internal combustion engine crankshaft, pistons, turbo and dyno simulation',
+    client: 'Automotive Engineering & 3D Visualization',
+    problem:
+      'Crank-slider kinematics, firing orders, valvetrain timing, turbocharging, and thermal loads are hard to grasp intuitively from static 2D diagrams.',
+    architecture:
+      'Built a procedural 3D engine assembly in React Three Fiber & Drei (crankshaft, pistons, valvetrain, cutaway block, intake/exhaust, turbo), paired with real-time kinematics, thermal/drivetrain physics, inspectable parts, and Web Audio sound synthesis.',
+    outcome:
+      'Lets users switch seamlessly across 5 engine architectures, NA/turbo, gasoline/diesel, 6 gears, and 0.05x slow motion while inspecting live torque/horsepower dyno curves.',
+    metrics: [
+      { value: '5 Layouts', label: 'I3, I4, I6, V6 & V8 firing kinematics' },
+      { value: 'Turbo & Dyno', label: 'Live torque/HP curve & 6-speed gearbox' },
+      { value: 'Web Audio', label: 'RPM & cylinder-aware procedural sound' },
     ],
   },
 }

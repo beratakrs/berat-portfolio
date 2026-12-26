@@ -13,6 +13,20 @@ export interface InteractiveDemo {
 
 export const INTERACTIVE_DEMOS: InteractiveDemo[] = [
   {
+    slug: '3d-engine',
+    projectId: '3d-engine',
+    title: '3D İçten Yanmalı Motor & Dyno Simülatörü',
+    titleEn: '3D Internal Combustion Engine & Dyno Simulator',
+    kicker: 'İnteraktif · Three.js WebGL · 5 Motor Mimarisi',
+    kickerEn: 'Interactive · Three.js WebGL · 5 Engine Layouts',
+    caption:
+      'I3, I4, I6, V6 ve V8 motor düzenleri arasında geçiş yapın; atmosferik/turbo, benzin/dizel, kesit görünüm ve ağır çekim (0.05x) modlarını deneyin. Parçalara tıklayarak teknik detaylarını inceleyebilir, gaz/vites kontrolleriyle canlı dyno ve motor sesini test edebilirsiniz.',
+    captionEn:
+      'Switch between I3, I4, I6, V6, and V8 layouts; toggle NA/turbo, gasoline/diesel, cutaway view, and 0.05x slow motion. Click 3D parts to inspect them and drive throttle/gears to hear procedural engine audio and watch live dyno curves.',
+    embedUrl: '/demos/3d-engine',
+    room: 'projects',
+  },
+  {
     slug: 'faiz-enflasyon',
     projectId: 'faiz-enflasyon',
     title: 'Bileşik Faiz vs. Enflasyon Simülatörü',
