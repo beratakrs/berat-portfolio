@@ -20,9 +20,19 @@ function getNavKeyFromPath(pathname: string | null): NavKey {
 
 export function Navbar() {
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const pathname = usePathname()
   const { locale } = useLanguage()
   const t = UI_COPY[locale].nav
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   const [activeKey, setActiveKey] = useState<NavKey>(() =>
     getNavKeyFromPath(pathname)
@@ -102,7 +112,10 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 bg-[#08090B]/90 backdrop-blur-md">
+    <header
+      data-scrolled={scrolled ? 'true' : 'false'}
+      className="site-header sticky top-0 z-40"
+    >
       <div className="mx-auto flex h-[76px] max-w-[1280px] items-center justify-between gap-4 px-5 sm:gap-6 sm:px-8 lg:px-10">
         <Link
           href="/"
