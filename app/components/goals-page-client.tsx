@@ -12,7 +12,6 @@ type StatusFilter = 'all' | GoalStatus
 const STATUS_ORDER: StatusFilter[] = [
   'all',
   'in_progress',
-  'planned',
   'completed',
 ]
 
