@@ -592,23 +592,23 @@ export default function CompoundVsInflationSim() {
       `}</style>
 
       {/* Editoryal Üst Başlık */}
-      <header className="mb-8 border-b border-[#D8DDD6] pb-6">
-        <div className="mb-3 flex flex-wrap items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#C99A2E]">
+      <header className="mb-4 border-b border-[#D8DDD6] pb-4 sm:mb-8 sm:pb-6">
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C99A2E] sm:mb-3 sm:gap-2.5 sm:text-xs">
           <span className="inline-block h-2 w-2 rounded-full bg-[#C99A2E]" />
           <span>İnteraktif Ekonomi Deneyi</span>
-          <span className="text-[#D8DDD6]">•</span>
-          <span className="text-[#4A554D]">Explorable Explanation</span>
+          <span className="hidden text-[#D8DDD6] sm:inline">•</span>
+          <span className="hidden text-[#4A554D] sm:inline">Explorable Explanation</span>
         </div>
 
         <h1
-          className="text-3xl font-semibold tracking-tight text-[#1C241E] sm:text-4xl lg:text-[2.65rem] lg:leading-[1.12]"
+          className="text-2xl font-semibold tracking-tight text-[#1C241E] sm:text-4xl lg:text-[2.65rem] lg:leading-[1.12]"
           style={{ fontFamily: "var(--font-serif), Georgia, serif" }}
         >
           Bileşik Faiz <span className="italic font-normal text-[#C99A2E]">vs.</span> Enflasyon:{" "}
           <span className="block sm:inline">Paran Gerçekte Ne Kadar Eriyor?</span>
         </h1>
 
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#4A554D] sm:text-base">
+        <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#4A554D] sm:mt-3 sm:text-base">
           Banka hesabındaki rakamlar büyürken cüzdanındaki gerçek alım gücü aynı hızda büyümüyor.
           Aşağıdaki sürgüleri oynat veya zamanı başlat; kâğıt paraların yığılışını ve enflasyonun
           sessizce erittiği kısmı yan yana izle.
@@ -616,8 +616,8 @@ export default function CompoundVsInflationSim() {
       </header>
 
       {/* Hazır Senaryolar Şeridi */}
-      <div className="mb-6">
-        <div className="mb-2.5 flex items-center justify-between">
+      <div className="mb-4 sm:mb-6">
+        <div className="mb-2 flex items-center justify-between sm:mb-2.5">
           <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#4A554D]">
             Tek Tıkla Hazır Senaryolar
           </span>
@@ -625,7 +625,7 @@ export default function CompoundVsInflationSim() {
             Gerçekçi senaryoları anında kıyasla
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4">
           {SCENARIOS.map((scenario) => {
             const isActive = activeScenarioId === scenario.id;
             return (
@@ -633,14 +633,14 @@ export default function CompoundVsInflationSim() {
                 key={scenario.id}
                 type="button"
                 onClick={() => handleApplyScenario(scenario)}
-                className={`group flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all duration-200 ${
+                className={`group flex flex-col items-start rounded-xl border px-2.5 py-2 text-left transition-all duration-200 sm:px-3.5 sm:py-2.5 ${
                   isActive
                     ? "border-[#1C241E] bg-[#FCFBF8] shadow-sm ring-1 ring-[#1C241E]/10"
                     : "border-[#D8DDD6] bg-[#FCFBF8]/70 hover:border-[#2D6A4F]/50 hover:bg-[#FCFBF8]"
                 }`}
               >
-                <div className="flex w-full items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#1C241E]">
+                <div className="flex w-full items-center justify-between gap-1.5 sm:gap-2">
+                  <span className="text-xs font-semibold text-[#1C241E] sm:text-sm">
                     {scenario.label}
                   </span>
                   <span
@@ -648,7 +648,7 @@ export default function CompoundVsInflationSim() {
                     style={{ backgroundColor: scenario.tagColor }}
                   />
                 </div>
-                <span className="mt-0.5 text-xs text-[#4A554D]">
+                <span className="mt-0.5 text-[11px] text-[#4A554D] sm:text-xs">
                   {scenario.subtitle}
                 </span>
               </button>
@@ -658,10 +658,10 @@ export default function CompoundVsInflationSim() {
       </div>
 
       {/* Ana İki Sütunlu Grid: Sol Kontroller + Sağ Banknot Yığınları Sahnesi */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12">
         {/* SOL PANEL: Minimalist Kontrol Paneli */}
-        <div className="flex flex-col justify-between gap-5 rounded-2xl border border-[#D8DDD6] bg-[#FCFBF8] p-5 shadow-[0_6px_24px_rgba(28,36,30,0.04)] sm:p-6 lg:col-span-5">
-          <div className="space-y-6">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#D8DDD6] bg-[#FCFBF8] p-4 shadow-[0_6px_24px_rgba(28,36,30,0.04)] sm:gap-5 sm:p-6 lg:col-span-5">
+          <div className="space-y-4 sm:space-y-6">
             <div className="flex items-center justify-between border-b border-[#E8ECE6] pb-3.5">
               <h2 className="text-sm font-semibold uppercase tracking-[0.1em] text-[#4A554D]">
                 Parametreler

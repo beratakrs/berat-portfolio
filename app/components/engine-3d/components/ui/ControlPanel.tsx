@@ -266,7 +266,7 @@ export function ControlPanel({
   const [cycleExpanded, setCycleExpanded] = useState(false);
   const [isPedalPressed, setIsPedalPressed] = useState(false);
 
-  const [mobileDrawer, setMobileDrawer] = useState<"none" | "controls" | "telemetry">("none");
+  const [mobileDrawer, setMobileDrawer] = useState<"none" | "controls" | "telemetry" | "view">("none");
 
   const config: EngineConfiguration = ENGINE_CONFIGS[layoutId];
   const fuelProfile = FUEL_PROFILES[fuelType];
@@ -934,9 +934,64 @@ export function ControlPanel({
   );
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between p-2.5 sm:p-4">
-      {/* TOP BAR */}
-      <div className="flex flex-wrap items-start justify-between gap-2">
+    <div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between p-2 sm:p-4">
+      {/* MOBILE COMPACT TOP BAR (< lg) */}
+      <div className="flex items-center justify-between gap-2 lg:hidden">
+        <div className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-xl border border-[#415A77] bg-[#24344D]/85 px-2.5 py-1.5 shadow-xl backdrop-blur-md">
+          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-[#E9C46A]/40 bg-[#1B263B]/90 text-[#E9C46A]">
+            <Cog
+              className="h-3.5 w-3.5"
+              style={{ animation: rpm > 0 ? "spin 4s linear infinite" : "none" }}
+            />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#E0E1DD]">
+              <span>{config.shortLabel}</span>
+              <span className="text-[#415A77]">•</span>
+              <span className="font-mono text-[#E9C46A]">{rpm} RPM</span>
+              <span className="text-[#415A77]">•</span>
+              <span className="font-mono text-[#38BDF8]">
+                {gear === "N" ? "N" : `${gear}.V`}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onToggleSound}
+            title={soundEnabled ? "Motor Sesini Kapat" : "Motor Sesini Aç"}
+            className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border shadow-xl backdrop-blur-md transition-all ${
+              soundEnabled
+                ? "border-[#E9C46A] bg-[#E9C46A]/22 text-[#E9C46A]"
+                : "border-[#415A77] bg-[#24344D]/85 text-[#E0E1DD]/75"
+            }`}
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-4 w-4 text-[#E9C46A]" />
+            ) : (
+              <VolumeX className="h-4 w-4" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleThermalView}
+            title="Kızılötesi Termal Görünüm"
+            className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border shadow-xl backdrop-blur-md transition-all ${
+              thermalView
+                ? "border-[#E76F51] bg-[#E76F51]/28 text-[#E0E1DD]"
+                : "border-[#415A77] bg-[#24344D]/85 text-[#E0E1DD]/75"
+            }`}
+          >
+            <Thermometer className="h-4 w-4 text-[#E76F51]" />
+          </button>
+        </div>
+      </div>
+
+      {/* DESKTOP TOP BAR (>= lg, untouched) */}
+      <div className="hidden flex-wrap items-start justify-between gap-2 lg:flex">
         <div className="flex flex-wrap items-center gap-2">
           <div className="pointer-events-auto rounded-2xl border border-[#415A77] bg-[#24344D]/82 px-3.5 py-2 shadow-2xl backdrop-blur-md">
             <div className="flex items-center gap-2.5">
@@ -987,28 +1042,12 @@ export function ControlPanel({
             ) : (
               <VolumeX className="h-4 w-4 text-[#E0E1DD]/60" />
             )}
-            <span className="hidden sm:inline">
-              {soundEnabled ? "Motor Sesi Açık" : "Motor Sesi"}
-            </span>
-          </button>
-
-          {/* Quick Top-Bar Thermal Camera Toggle Shortcut on Mobile/Tablet */}
-          <button
-            type="button"
-            onClick={onToggleThermalView}
-            title="Kızılötesi Termal Görünüm"
-            className={`pointer-events-auto flex cursor-pointer items-center gap-1 rounded-2xl border px-2.5 py-2.5 text-xs font-bold shadow-2xl backdrop-blur-md transition-all lg:hidden ${
-              thermalView
-                ? "border-[#E76F51] bg-[#E76F51]/28 text-[#E0E1DD]"
-                : "border-[#415A77] bg-[#24344D]/82 text-[#E0E1DD]/75"
-            }`}
-          >
-            <Thermometer className="h-4 w-4 text-[#E76F51]" />
+            <span>{soundEnabled ? "Motor Sesi Açık" : "Motor Sesi"}</span>
           </button>
         </div>
 
         {/* Desktop Engine Layout Switcher */}
-        <div className="pointer-events-auto hidden items-center gap-1 rounded-2xl border border-[#415A77] bg-[#24344D]/82 p-1.5 shadow-2xl backdrop-blur-md lg:flex">
+        <div className="pointer-events-auto flex items-center gap-1 rounded-2xl border border-[#415A77] bg-[#24344D]/82 p-1.5 shadow-2xl backdrop-blur-md">
           {ENGINE_LAYOUT_ORDER.map((id) => {
             const item = ENGINE_CONFIGS[id];
             const active = id === layoutId;
@@ -1034,39 +1073,6 @@ export function ControlPanel({
               </button>
             );
           })}
-        </div>
-
-        {/* Mobile Floating Drawer Trigger Pills */}
-        <div className="pointer-events-auto flex items-center gap-1.5 lg:hidden">
-          <button
-            type="button"
-            onClick={() =>
-              setMobileDrawer((cur) => (cur === "controls" ? "none" : "controls"))
-            }
-            className={`flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold shadow-xl backdrop-blur-md transition-all ${
-              mobileDrawer === "controls"
-                ? "border-[#E9C46A] bg-[#E9C46A] text-[#1B263B]"
-                : "border-[#415A77] bg-[#24344D]/85 text-[#E0E1DD]"
-            }`}
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            <span>Kontroller</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              setMobileDrawer((cur) => (cur === "telemetry" ? "none" : "telemetry"))
-            }
-            className={`flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold shadow-xl backdrop-blur-md transition-all ${
-              mobileDrawer === "telemetry"
-                ? "border-[#E76F51] bg-[#E76F51] text-[#1B263B]"
-                : "border-[#415A77] bg-[#24344D]/85 text-[#E0E1DD]"
-            }`}
-          >
-            <BarChart3 className="h-3.5 w-3.5" />
-            <span>Dyno</span>
-          </button>
         </div>
       </div>
 
@@ -1103,46 +1109,112 @@ export function ControlPanel({
         </div>
       )}
 
-      {/* MOBILE DRAWER OVERLAY */}
+      {/* MOBILE BOTTOM SHEET BACKDROP & DRAWER (< lg) */}
       {mobileDrawer !== "none" && (
-        <div className="pointer-events-auto my-2 max-h-[58vh] w-full overflow-y-auto rounded-2xl border border-[#415A77] bg-[#24344D]/92 shadow-2xl backdrop-blur-md lg:hidden">
-          <div className="sticky top-0 z-20 flex items-center justify-between border-b border-[#415A77]/70 bg-[#24344D]/95 px-3.5 py-2">
-            <span className="text-xs font-bold tracking-wider text-[#E9C46A] uppercase">
-              {mobileDrawer === "controls"
-                ? "Motor & Sürüş Kontrolleri"
-                : "Canlı Dyno & 4-Zamanlı Telemetri"}
-            </span>
-            <button
-              type="button"
-              onClick={() => setMobileDrawer("none")}
-              className="cursor-pointer rounded-lg border border-[#415A77] bg-[#1B263B]/80 p-1 text-[#E0E1DD]"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-          {mobileDrawer === "controls" ? (
-            renderControlsBody()
-          ) : (
-            <div className="space-y-2.5 p-2.5">
-              <DynoTelemetryCard
-                config={config}
-                fuelType={fuelType}
-                aspiration={aspiration}
-                fuelSystem={fuelSystem}
-                rpm={rpm}
-                gear={gear}
-                speedKmh={speedKmh}
-                turbo={turbo}
-                isExpanded={dynoExpanded}
-                onToggleExpand={() => setDynoExpanded((v) => !v)}
-              />
-              {renderCycleCard()}
+        <>
+          <div
+            onClick={() => setMobileDrawer("none")}
+            className="pointer-events-auto fixed inset-0 z-20 bg-black/45 backdrop-blur-[1px] lg:hidden"
+          />
+          <div className="pointer-events-auto fixed inset-x-2 bottom-16 z-30 max-h-[64dvh] overflow-y-auto rounded-2xl border border-[#415A77] bg-[#24344D]/96 shadow-2xl backdrop-blur-md lg:hidden">
+            <div className="sticky top-0 z-20 flex flex-col border-b border-[#415A77]/70 bg-[#24344D]/98 px-3.5 pb-2 pt-2">
+              <div className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-[#415A77]" />
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold tracking-wider text-[#E9C46A] uppercase">
+                  {mobileDrawer === "controls"
+                    ? "Motor & Sürüş Kontrolleri"
+                    : mobileDrawer === "telemetry"
+                      ? "Canlı Dyno & 4-Zaman"
+                      : "Kamera Açıları & Parça İnceleme"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawer("none")}
+                  className="cursor-pointer rounded-lg border border-[#415A77] bg-[#1B263B]/80 p-1 text-[#E0E1DD]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
-          )}
-        </div>
+
+            {mobileDrawer === "controls" ? (
+              renderControlsBody()
+            ) : mobileDrawer === "telemetry" ? (
+              <div className="space-y-2.5 p-2.5">
+                <DynoTelemetryCard
+                  config={config}
+                  fuelType={fuelType}
+                  aspiration={aspiration}
+                  fuelSystem={fuelSystem}
+                  rpm={rpm}
+                  gear={gear}
+                  speedKmh={speedKmh}
+                  turbo={turbo}
+                  isExpanded={dynoExpanded}
+                  onToggleExpand={() => setDynoExpanded((v) => !v)}
+                />
+                {renderCycleCard()}
+              </div>
+            ) : (
+              <div className="space-y-3 p-3.5">
+                <div>
+                  <span className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-semibold tracking-wider text-[#E0E1DD]/85 uppercase">
+                    <Camera className="h-3.5 w-3.5 text-[#E9C46A]" />
+                    Kamera Açıları
+                  </span>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {cameraButtons.map((cam) => (
+                      <button
+                        key={`mob-cam-${cam.id}`}
+                        type="button"
+                        onClick={() => {
+                          onSelectCameraPreset(cam.id);
+                          setMobileDrawer("none");
+                        }}
+                        className={`cursor-pointer rounded-xl border px-2.5 py-2 text-left text-xs font-semibold transition-all ${
+                          cameraPreset === cam.id
+                            ? "border-[#E9C46A] bg-[#E9C46A] text-[#1B263B]"
+                            : "border-[#415A77]/70 bg-[#1B263B]/60 text-[#E0E1DD]/85"
+                        }`}
+                      >
+                        {cam.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <span className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-semibold tracking-wider text-[#E0E1DD]/85 uppercase">
+                    <Info className="h-3.5 w-3.5 text-[#E9C46A]" />
+                    Parça İnceleme
+                  </span>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {quickPartButtons.map((btn) => (
+                      <button
+                        key={`mob-part-${btn.id}`}
+                        type="button"
+                        onClick={() => {
+                          onQuickSelectPart(btn.id);
+                          setMobileDrawer("none");
+                        }}
+                        className={`cursor-pointer rounded-xl border px-2 py-2 text-center text-[11px] font-semibold transition-all ${
+                          activePartId === btn.id
+                            ? "border-[#E9C46A] bg-[#E9C46A]/25 text-[#E9C46A]"
+                            : "border-[#415A77]/70 bg-[#1B263B]/60 text-[#E0E1DD]/85"
+                        }`}
+                      >
+                        {btn.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </>
       )}
 
-      {/* DESKTOP SIDE PANELS */}
+      {/* DESKTOP SIDE PANELS (>= lg, untouched) */}
       <div className="my-auto hidden justify-between gap-3 py-2 lg:flex lg:items-end">
         {/* Left Collapsible Control Panel */}
         <div className="pointer-events-auto w-full max-w-[340px] overflow-hidden rounded-2xl border border-[#415A77] bg-[#24344D]/82 shadow-2xl backdrop-blur-md">
@@ -1196,8 +1268,100 @@ export function ControlPanel({
         </div>
       </div>
 
-      {/* BOTTOM BAR: Smooth-Lerp Camera Presets + Interactive Part Info Card */}
-      <div className="flex flex-wrap items-end justify-between gap-2">
+      {/* MOBILE BOTTOM STACK: Active Part Card (only when selected) + Slim Action Dock (< lg) */}
+      <div className="flex flex-col gap-2 lg:hidden">
+        {activePartInfo && mobileDrawer === "none" && (
+          <div className="pointer-events-auto w-full rounded-xl border border-[#E9C46A]/65 bg-[#24344D]/92 px-3 py-2 shadow-2xl backdrop-blur-md">
+            <div className="flex items-start justify-between gap-2">
+              <div className="space-y-0.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#E9C46A]">
+                    <Info className="h-3.5 w-3.5" />
+                    {activePartInfo.title}
+                  </span>
+                  <span className="rounded border border-[#415A77] bg-[#1B263B]/85 px-1.5 py-0.5 text-[9px] font-medium text-[#E0E1DD]/75">
+                    {activePartInfo.category}
+                  </span>
+                </div>
+                <p className="text-[11px] leading-snug text-[#E0E1DD]/90">
+                  {activePartInfo.description}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClearPinnedPart}
+                title="Kapat"
+                className="shrink-0 cursor-pointer rounded-lg border border-[#415A77] bg-[#1B263B]/70 p-1 text-[#E0E1DD]/70"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="pointer-events-auto relative z-30 flex items-center gap-1.5 rounded-2xl border border-[#415A77] bg-[#24344D]/90 p-1.5 shadow-2xl backdrop-blur-md">
+          <button
+            type="button"
+            onClick={onToggleStopResume}
+            title={rpm > 0 ? "Motoru Durdur" : "Motoru Çalıştır"}
+            className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-all ${
+              rpm > 0
+                ? "border-[#E76F51]/70 bg-[#E76F51]/20 text-[#E76F51]"
+                : "border-[#E9C46A]/70 bg-[#E9C46A]/20 text-[#E9C46A]"
+            }`}
+          >
+            {rpm > 0 ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              setMobileDrawer((cur) => (cur === "controls" ? "none" : "controls"))
+            }
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold transition-all ${
+              mobileDrawer === "controls"
+                ? "border-[#E9C46A] bg-[#E9C46A] text-[#1B263B]"
+                : "border-[#415A77]/70 bg-[#1B263B]/65 text-[#E0E1DD]"
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>Kontroller</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              setMobileDrawer((cur) => (cur === "telemetry" ? "none" : "telemetry"))
+            }
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold transition-all ${
+              mobileDrawer === "telemetry"
+                ? "border-[#E76F51] bg-[#E76F51] text-[#1B263B]"
+                : "border-[#415A77]/70 bg-[#1B263B]/65 text-[#E0E1DD]"
+            }`}
+          >
+            <BarChart3 className="h-3.5 w-3.5" />
+            <span>Dyno</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              setMobileDrawer((cur) => (cur === "view" ? "none" : "view"))
+            }
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold transition-all ${
+              mobileDrawer === "view"
+                ? "border-[#38BDF8] bg-[#38BDF8] text-[#1B263B]"
+                : "border-[#415A77]/70 bg-[#1B263B]/65 text-[#E0E1DD]"
+            }`}
+          >
+            <Camera className="h-3.5 w-3.5" />
+            <span>Görünüm</span>
+          </button>
+        </div>
+      </div>
+
+      {/* DESKTOP BOTTOM BAR: Smooth-Lerp Camera Presets + Interactive Part Info Card (>= lg, untouched) */}
+      <div className="hidden flex-wrap items-end justify-between gap-2 lg:flex">
         <div className="pointer-events-auto flex flex-wrap items-center gap-1 rounded-xl border border-[#415A77] bg-[#24344D]/85 px-2.5 py-1.5 text-xs shadow-xl backdrop-blur-md">
           <Camera className="mr-0.5 h-3.5 w-3.5 text-[#E9C46A]" />
           {cameraButtons.map((cam) => (

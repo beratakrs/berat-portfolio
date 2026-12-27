@@ -131,6 +131,13 @@ export default function OpticsLab({
   const [rayCount, setRayCount] = useState<number>(0);
   const [toolboxOpen, setToolboxOpen] = useState<boolean>(true);
 
+  // Mobilde başlangıçta sol araç kutusunu kapalı başlat (masaüstü açık kalır)
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      setToolboxOpen(false);
+    }
+  }, []);
+
   // Refs for zero-React-overhead 60/120 FPS rendering
   const itemsRef = useRef<SceneItem[]>(items);
   const selectedIdRef = useRef<string | null>(selectedId);
@@ -569,24 +576,24 @@ export default function OpticsLab({
       </div>
 
       {/* TOP BAR: Presets + View Toggles */}
-      <header className="pointer-events-none absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2">
+      <header className="pointer-events-none absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 z-20 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
         {/* Brand + Live Physics Pill */}
-        <div className="pointer-events-auto flex items-center gap-2.5 rounded-xl border border-white/10 bg-zinc-950/85 px-3.5 py-2 backdrop-blur-sm shadow-lg">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-400">
-            <Sparkles className="h-4 w-4" />
+        <div className="pointer-events-auto flex items-center gap-2 sm:gap-2.5 rounded-xl border border-white/10 bg-zinc-950/85 px-2.5 py-1.5 sm:px-3.5 sm:py-2 backdrop-blur-sm shadow-lg">
+          <div className="flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-400">
+            <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </div>
           <div className="leading-tight">
             <h1 className="text-xs sm:text-sm font-semibold tracking-tight text-zinc-100">
               2D Optik Laboratuvarı
             </h1>
-            <p className="text-[10px] text-zinc-400 font-mono">
+            <p className="hidden sm:block text-[10px] text-zinc-400 font-mono">
               Snell &bull; TIR &bull; Cauchy &bull; {rayCount} ışın
             </p>
           </div>
         </div>
 
         {/* Preset Switcher */}
-        <div className="pointer-events-auto flex items-center gap-1 rounded-xl border border-white/10 bg-zinc-950/85 p-1 backdrop-blur-sm shadow-lg">
+        <div className="pointer-events-auto order-3 sm:order-none flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-white/10 bg-zinc-950/85 p-1 backdrop-blur-sm shadow-lg">
           {PRESET_META.map((preset) => {
             const active = activePreset === preset.id;
             return (
@@ -595,7 +602,7 @@ export default function OpticsLab({
                 type="button"
                 onClick={() => loadPreset(preset.id)}
                 title={preset.shortDesc}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-medium transition-colors cursor-pointer ${
                   active
                     ? "bg-sky-500/20 text-sky-300 border border-sky-400/35"
                     : "text-zinc-400 hover:text-zinc-100 hover:bg-white/5 border border-transparent"
@@ -608,11 +615,11 @@ export default function OpticsLab({
         </div>
 
         {/* Utility Toggles */}
-        <div className="pointer-events-auto flex items-center gap-1.5 rounded-xl border border-white/10 bg-zinc-950/85 p-1 backdrop-blur-sm shadow-lg">
+        <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 rounded-xl border border-white/10 bg-zinc-950/85 p-1 backdrop-blur-sm shadow-lg">
           <button
             type="button"
             onClick={() => setShowNormals((v) => !v)}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 sm:px-2.5 text-xs font-medium transition-colors cursor-pointer ${
               showNormals
                 ? "bg-amber-500/20 text-amber-300 border border-amber-400/35"
                 : "text-zinc-400 hover:text-zinc-100 hover:bg-white/5 border border-transparent"
@@ -626,7 +633,7 @@ export default function OpticsLab({
           <button
             type="button"
             onClick={() => setShowGrid((v) => !v)}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 sm:px-2.5 text-xs font-medium transition-colors cursor-pointer ${
               showGrid
                 ? "bg-white/10 text-zinc-100 border border-white/15"
                 : "text-zinc-400 hover:text-zinc-100 hover:bg-white/5 border border-transparent"
@@ -640,7 +647,7 @@ export default function OpticsLab({
           <button
             type="button"
             onClick={clearScene}
-            className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-400 hover:text-rose-300 hover:bg-rose-500/15 border border-transparent transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 sm:px-2.5 text-xs font-medium text-zinc-400 hover:text-rose-300 hover:bg-rose-500/15 border border-transparent transition-colors cursor-pointer"
             title="Sahneyi temizle"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -650,16 +657,16 @@ export default function OpticsLab({
       </header>
 
       {/* LEFT FLOATING TOOLBOX */}
-      <aside className="pointer-events-none absolute left-3 top-20 bottom-4 z-20 flex flex-col justify-start">
-        <div className="pointer-events-auto flex flex-col gap-2 rounded-2xl border border-white/10 bg-zinc-950/85 p-2 backdrop-blur-sm shadow-xl max-h-full overflow-y-auto">
+      <aside className="pointer-events-none absolute left-2.5 bottom-3 sm:left-3 sm:top-20 sm:bottom-4 z-20 flex flex-col justify-end sm:justify-start">
+        <div className="pointer-events-auto flex flex-col gap-2 rounded-2xl border border-white/10 bg-zinc-950/90 sm:bg-zinc-950/85 p-2 backdrop-blur-sm shadow-xl max-h-[55dvh] sm:max-h-full overflow-y-auto">
           <button
             type="button"
             onClick={() => setToolboxOpen((v) => !v)}
-            className="flex items-center justify-between gap-2 rounded-lg px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-zinc-100 cursor-pointer"
+            className="flex items-center justify-between gap-2 rounded-lg px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-300 sm:text-zinc-400 hover:text-zinc-100 cursor-pointer"
           >
             <span className="flex items-center gap-1.5">
               <Plus className="h-3.5 w-3.5 text-sky-400" />
-              {toolboxOpen && "Eleman Ekle"}
+              <span>{toolboxOpen ? "Eleman Ekle" : "Ekle"}</span>
             </span>
           </button>
 
@@ -731,9 +738,9 @@ export default function OpticsLab({
       </aside>
 
       {/* RIGHT FLOATING INSPECTOR PANEL */}
-      <aside className="pointer-events-none absolute right-3 bottom-3 sm:top-20 sm:bottom-auto z-20 w-[264px] max-w-[calc(100vw-24px)]">
+      <aside className="pointer-events-none absolute left-2.5 right-2.5 bottom-3 sm:left-auto sm:right-3 sm:top-20 sm:bottom-auto z-30 sm:z-20 sm:w-[264px]">
         {selectedItem ? (
-          <div className="pointer-events-auto rounded-2xl border border-white/10 bg-zinc-950/88 p-3.5 backdrop-blur-sm shadow-2xl space-y-3.5">
+          <div className="pointer-events-auto max-h-[46dvh] sm:max-h-none overflow-y-auto rounded-2xl border border-white/10 bg-zinc-950/92 sm:bg-zinc-950/88 p-3.5 backdrop-blur-sm shadow-2xl space-y-3.5">
             {/* Header */}
             <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
               <div className="flex items-center gap-2 min-w-0">

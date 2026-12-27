@@ -726,5 +726,38 @@
 
   <script src="web-bridge.js"></script>
   <script src="app.js"></script>
+
+  <!-- Mobil Koşu Listesi & Ayarlar Çekmecesi (Yalnızca <= 860px) -->
+  <div class="rl-mobile-backdrop" id="rlMobileBackdrop" aria-hidden="true"></div>
+  <button type="button" class="rl-mobile-fab" id="rlMobileFab" aria-expanded="false">
+    <span class="rl-fab-icon">☰</span>
+    <span class="rl-fab-label">Koşular &amp; Ayarlar</span>
+  </button>
+  <script>
+    (function () {
+      var fab = document.getElementById('rlMobileFab');
+      var backdrop = document.getElementById('rlMobileBackdrop');
+      if (!fab || !backdrop) return;
+      function setOpen(open) {
+        document.body.classList.toggle('rl-sidebar-open', open);
+        fab.setAttribute('aria-expanded', open ? 'true' : 'false');
+        var ico = fab.querySelector('.rl-fab-icon');
+        var lbl = fab.querySelector('.rl-fab-label');
+        if (ico) ico.textContent = open ? '✕' : '☰';
+        if (lbl) lbl.textContent = open ? 'Kapat' : 'Koşular & Ayarlar';
+      }
+      fab.addEventListener('click', function () {
+        setOpen(!document.body.classList.contains('rl-sidebar-open'));
+      });
+      backdrop.addEventListener('click', function () { setOpen(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+      var runList = document.getElementById('run-list');
+      if (runList) {
+        runList.addEventListener('click', function (e) {
+          if (e.target && e.target.closest('.run-item')) setOpen(false);
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

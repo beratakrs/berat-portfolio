@@ -1284,5 +1284,34 @@
   <script src="js/codegen.js"></script>
   <script src="js/ai_advisor.js"></script>
   <script src="js/main.js"></script>
+
+  <!-- Mobil Kontrol Çekmecesi (Yalnızca <= 768px ekranlarda görünür) -->
+  <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <button type="button" class="mobile-drawer-fab" id="mobile-drawer-fab" aria-expanded="false">
+    <span class="mobile-fab-icon">⚙</span>
+    <span class="mobile-fab-label">Kontroller</span>
+  </button>
+  <script>
+    (function () {
+      var fab = document.getElementById('mobile-drawer-fab');
+      var backdrop = document.getElementById('mobile-drawer-backdrop');
+      if (!fab || !backdrop) return;
+      function setOpen(open) {
+        document.body.classList.toggle('mobile-drawer-open', open);
+        fab.setAttribute('aria-expanded', open ? 'true' : 'false');
+        var lbl = fab.querySelector('.mobile-fab-label');
+        var ico = fab.querySelector('.mobile-fab-icon');
+        if (lbl) lbl.textContent = open ? 'Kapat' : 'Kontroller';
+        if (ico) ico.textContent = open ? '✕' : '⚙';
+      }
+      fab.addEventListener('click', function () {
+        setOpen(!document.body.classList.contains('mobile-drawer-open'));
+      });
+      backdrop.addEventListener('click', function () { setOpen(false); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') setOpen(false);
+      });
+    })();
+  </script>
 </body>
 </html>

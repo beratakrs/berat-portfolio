@@ -68,6 +68,7 @@ export default function WindTunnelSimulator({
     isDownforce: false,
   });
   const [history, setHistory] = useState<TelemetrySample[]>([]);
+  const [mobileControlsOpen, setMobileControlsOpen] = useState<boolean>(false);
 
   // Mutable simulation & canvas refs (zero React re-renders inside 60 FPS loop)
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -1111,13 +1112,13 @@ export default function WindTunnelSimulator({
   );
 
   return (
-    <div className={`w-full text-zinc-100 select-none ${className}`}>
+    <div className={`w-full pb-16 lg:pb-0 text-zinc-100 select-none ${className}`}>
       {/* Top Glass Header Bar */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-zinc-950/75 px-4 py-3 backdrop-blur-xl">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-400/25 bg-sky-500/10 text-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.18)]">
+      <div className="mb-2.5 sm:mb-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3 rounded-2xl border border-white/[0.08] bg-zinc-950/75 px-2.5 py-2 sm:px-4 sm:py-3 backdrop-blur-xl">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl border border-sky-400/25 bg-sky-500/10 text-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.18)]">
             <svg
-              className="h-5 w-5"
+              className="h-4 w-4 sm:h-5 sm:w-5"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -1132,21 +1133,21 @@ export default function WindTunnelSimulator({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-sm font-semibold tracking-tight text-zinc-100 sm:text-base">
+              <h1 className="text-xs font-semibold tracking-tight text-zinc-100 sm:text-base">
                 2D Otomotiv Aerodinamiği &amp; Rüzgar Tüneli
               </h1>
               <span className="hidden rounded-full border border-sky-400/20 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-sky-300 sm:inline-block">
                 RLBM + LES
               </span>
             </div>
-            <p className="text-xs text-zinc-400">
+            <p className="hidden text-xs text-zinc-400 sm:block">
               Regularized D2Q9 Lattice Boltzmann, Zou-He sınırları &amp; Pitot probu ({GRID_NX}×{GRID_NY})
             </p>
           </div>
         </div>
 
         {/* Visualization Mode Segmented Control */}
-        <div className="flex items-center gap-1 rounded-xl border border-white/[0.08] bg-zinc-900/80 p-1">
+        <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-white/[0.08] bg-zinc-900/80 p-1">
           {(
             [
               { id: "smoke", label: "Duman / Akım" },
@@ -1160,7 +1161,7 @@ export default function WindTunnelSimulator({
                 key={mode.id}
                 type="button"
                 onClick={() => setVizMode(mode.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-medium transition-all ${
                   active
                     ? "bg-zinc-100 text-zinc-950 shadow-sm"
                     : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-200"
@@ -1173,7 +1174,7 @@ export default function WindTunnelSimulator({
         </div>
 
         {/* Playback & Reset Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => setIsPaused((p) => !p)}
@@ -1548,8 +1549,32 @@ export default function WindTunnelSimulator({
           </div>
         </div>
 
-        {/* Right Column */}
-        <div className="flex flex-col gap-3 lg:col-span-3">
+        {/* Right Column (Desktop inline, Mobile slide-up drawer) */}
+        {mobileControlsOpen && (
+          <div
+            onClick={() => setMobileControlsOpen(false)}
+            className="fixed inset-0 z-30 bg-black/55 backdrop-blur-[2px] lg:hidden"
+          />
+        )}
+        <div
+          className={`${
+            mobileControlsOpen
+              ? "fixed inset-x-2 bottom-16 z-40 flex max-h-[64dvh] flex-col gap-3 overflow-y-auto rounded-2xl border border-sky-400/30 bg-zinc-950/96 p-3 shadow-2xl backdrop-blur-xl"
+              : "hidden"
+          } lg:static lg:z-auto lg:col-span-3 lg:flex lg:max-h-none lg:flex-col lg:gap-3 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
+        >
+          <div className="flex items-center justify-between border-b border-white/10 pb-2 lg:hidden">
+            <span className="text-xs font-bold uppercase tracking-wider text-sky-300">
+              Tünel &amp; Araç Ayarları
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobileControlsOpen(false)}
+              className="rounded-lg border border-white/15 bg-white/5 px-2 py-0.5 text-xs text-zinc-200"
+            >
+              ✕
+            </button>
+          </div>
           {/* Physics Sliders Card */}
           <div className="rounded-2xl border border-white/[0.08] bg-zinc-950/75 p-4 backdrop-blur-xl">
             <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">
@@ -1692,6 +1717,20 @@ export default function WindTunnelSimulator({
           </div>
         </div>
       </div>
+
+      {/* Mobile Floating Controls Trigger (< lg) */}
+      <button
+        type="button"
+        onClick={() => setMobileControlsOpen((v) => !v)}
+        className={`fixed right-3 bottom-3 z-50 inline-flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-bold shadow-2xl backdrop-blur-md transition-all lg:hidden ${
+          mobileControlsOpen
+            ? "border-sky-400 bg-sky-400 text-zinc-950"
+            : "border-sky-400/45 bg-zinc-950/92 text-zinc-100"
+        }`}
+      >
+        <span>{mobileControlsOpen ? "✕" : "⚙"}</span>
+        <span>{mobileControlsOpen ? "Kapat" : "Tünel Ayarları"}</span>
+      </button>
     </div>
   );
 }
