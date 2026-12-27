@@ -388,14 +388,14 @@ function DevTreeFlowInner() {
       >
         <Background
           variant={BackgroundVariant.Dots}
-          gap={24}
-          size={1.15}
-          color="rgba(148, 163, 184, 0.16)"
+          gap={26}
+          size={1.2}
+          color="rgba(224, 173, 39, 0.16)"
         />
       </ReactFlow>
 
       {/* Bottom-Left Compact Status Legend */}
-      <div className="pointer-events-auto absolute bottom-4 left-4 z-20 flex items-center gap-3 rounded-xl border border-white/10 bg-[#0A0F1D]/82 px-3 py-1.5 text-[10.5px] text-slate-300 shadow-xl shadow-black/50 backdrop-blur-md sm:bottom-5 sm:left-5">
+      <div className="pointer-events-auto absolute bottom-4 left-4 z-20 flex items-center gap-3 rounded-xl border border-white/10 bg-[#0a171b]/85 px-3 py-1.5 text-[10.5px] text-slate-300 shadow-xl shadow-black/50 backdrop-blur-md sm:bottom-5 sm:left-5">
         <span className="flex items-center gap-1.5">
           <span
             className="h-2 w-2 rounded-full bg-[#10B981]"
@@ -418,7 +418,7 @@ function DevTreeFlowInner() {
 
       {/* Bottom-Right Simplified Dark-Theme Zoom / Fit Controls */}
       <div
-        className={`pointer-events-auto absolute bottom-4 z-20 flex items-center gap-1 rounded-xl border border-white/10 bg-[#0A0F1D]/82 p-1 shadow-xl shadow-black/50 backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:bottom-5 ${
+        className={`pointer-events-auto absolute bottom-4 z-20 flex items-center gap-1 rounded-xl border border-white/10 bg-[#0a171b]/85 p-1 shadow-xl shadow-black/50 backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:bottom-5 ${
           isDrawerOpen ? "right-4 sm:right-[452px]" : "right-4 sm:right-5"
         }`}
       >

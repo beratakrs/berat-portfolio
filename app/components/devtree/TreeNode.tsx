@@ -89,11 +89,11 @@ function TreeNodeComponent({ data }: NodeProps<DevTreeFlowNode>) {
   const dynamicBorderColor = isSelected
     ? catMeta.accent
     : isSearchMatch
-      ? "#38BDF8"
+      ? "#e0ad27"
       : isOnActivePath
         ? catMeta.border
         : level === 0
-          ? "rgba(56, 189, 248, 0.38)"
+          ? "rgba(224, 173, 39, 0.45)"
           : level === 1
             ? "rgba(255, 255, 255, 0.14)"
             : "rgba(255, 255, 255, 0.10)";
@@ -101,9 +101,9 @@ function TreeNodeComponent({ data }: NodeProps<DevTreeFlowNode>) {
   const dynamicBoxShadow = isSelected
     ? `0 0 0 1.5px ${catMeta.accent}99, 0 0 28px -4px ${catMeta.accent}66, 0 12px 30px -10px rgba(0, 0, 0, 0.8)`
     : isSearchMatch
-      ? "0 0 0 1px rgba(56, 189, 248, 0.7), 0 0 22px -4px rgba(56, 189, 248, 0.45)"
+      ? "0 0 0 1px rgba(224, 173, 39, 0.75), 0 0 22px -4px rgba(224, 173, 39, 0.45)"
       : level === 0
-        ? "0 0 32px -8px rgba(56, 189, 248, 0.32), 0 12px 28px -10px rgba(0, 0, 0, 0.75)"
+        ? "0 0 32px -8px rgba(224, 173, 39, 0.34), 0 12px 28px -10px rgba(0, 0, 0, 0.75)"
         : isOnActivePath
           ? `0 6px 20px -8px ${catMeta.accent}30`
           : "0 8px 24px -10px rgba(0, 0, 0, 0.65)";
@@ -112,8 +112,8 @@ function TreeNodeComponent({ data }: NodeProps<DevTreeFlowNode>) {
     <div
       className={`group relative flex items-center justify-between gap-2.5 border border-white/10 backdrop-blur-md transition-all duration-200 ${
         isSelected
-          ? "bg-[#121B31]/95"
-          : "bg-[#0D1322]/85 hover:bg-[#11192D]/90"
+          ? "bg-[#11252b]/95"
+          : "bg-[#0c1a1f]/88 hover:bg-[#102229]/92"
       } ${sizeClass}`}
       style={{
         borderColor: dynamicBorderColor,
@@ -164,7 +164,7 @@ function TreeNodeComponent({ data }: NodeProps<DevTreeFlowNode>) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           {level === 0 && (
-            <span className="mb-0.5 font-mono text-[9.5px] font-medium uppercase tracking-[0.14em] text-sky-400/90">
+            <span className="mb-0.5 font-mono text-[9.5px] font-medium uppercase tracking-[0.14em] text-[#e0ad27]">
               Core Root
             </span>
           )}

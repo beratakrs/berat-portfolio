@@ -87,7 +87,7 @@ function NodeDrawerComponent({
     <aside
       aria-label="Kavram detay paneli"
       aria-hidden={!isOpen}
-      className={`fixed inset-y-0 right-0 z-40 flex w-[calc(100vw-0.75rem)] max-w-[420px] flex-col overflow-hidden border-l border-white/10 bg-[#0A0F1D]/90 shadow-2xl shadow-black/75 backdrop-blur-xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:bottom-4 sm:right-4 sm:top-[124px] sm:w-full sm:rounded-2xl sm:border lg:top-[80px] ${
+      className={`fixed inset-y-0 right-0 z-40 flex w-[calc(100vw-0.75rem)] max-w-[420px] flex-col overflow-hidden border-l border-white/10 bg-[#0a171b]/92 shadow-2xl shadow-black/75 backdrop-blur-xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:bottom-4 sm:right-4 sm:top-[124px] sm:w-full sm:rounded-2xl sm:border lg:top-[80px] ${
         isOpen
           ? "translate-x-0"
           : "pointer-events-none translate-x-[calc(100%+2rem)]"
@@ -243,7 +243,7 @@ function NodeDrawerComponent({
           </div>
 
           {/* Footer: Parent Navigation & ESC Hint */}
-          <div className="shrink-0 border-t border-white/10 bg-[#070B14]/60 px-5 py-3.5">
+          <div className="shrink-0 border-t border-white/10 bg-[#081215]/70 px-5 py-3.5">
             {parentNode ? (
               <button
                 type="button"

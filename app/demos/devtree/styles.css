@@ -1,25 +1,54 @@
-/* Scoped styles for DevTree — Beyond Vibecoding interactive demo */
+/* Scoped styles for DevTree — Beyond Vibecoding interactive demo
+   Harmonized with Berat Akarsu's Deep Petrol (/projeler) & Warm Gold (#e0ad27) editorial palette */
 .devtree-root {
-  --bg-night-ink: #070b14;
-  --surface-elevated: #0c1220;
-  --border-subtle: rgba(148, 163, 184, 0.14);
-  --text-primary: #f1f5f9;
-  --text-muted: #94a3b8;
-  background-color: var(--bg-night-ink);
+  --bg-petrol: #081215;
+  --surface-elevated: #0d1b20;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --text-primary: #f4f4f6;
+  --text-muted: #98a8b0;
+  --accent-gold: #e0ad27;
+  background-color: var(--bg-petrol);
   color: var(--text-primary);
 }
 
-/* Soft, diffused top-center studio glow */
+/* Layered Deep Petrol + subtle warm gold editorial studio lighting */
 .devtree-studio-glow {
+  background:
+    radial-gradient(
+      ellipse 78% 52% at 50% -10%,
+      rgba(20, 74, 88, 0.52) 0%,
+      rgba(12, 42, 52, 0.24) 44%,
+      rgba(8, 18, 21, 0) 76%
+    ),
+    radial-gradient(
+      circle at 18% 48%,
+      rgba(224, 173, 39, 0.085) 0%,
+      rgba(224, 173, 39, 0) 48%
+    ),
+    radial-gradient(
+      circle at 86% 82%,
+      rgba(24, 84, 92, 0.22) 0%,
+      rgba(8, 18, 21, 0) 52%
+    );
+}
+
+/* Subtle vignette framing the interactive canvas */
+.devtree-vignette {
   background: radial-gradient(
-    ellipse 70% 48% at 50% -6%,
-    rgba(56, 189, 248, 0.1) 0%,
-    rgba(30, 58, 138, 0.12) 38%,
-    rgba(7, 11, 20, 0) 76%
+    ellipse 85% 85% at 50% 50%,
+    transparent 55%,
+    rgba(4, 9, 11, 0.58) 100%
   );
 }
 
-/* React Flow Night-Ink Studio Overrides & Smooth Disclosure Motion */
+/* Matching organic film/paper grain from the main portfolio */
+.devtree-grain {
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* React Flow Petrol Studio Overrides & Smooth Disclosure Motion */
 .devtree-flow .react-flow {
   background: transparent !important;
 }

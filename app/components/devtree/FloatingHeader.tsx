@@ -157,7 +157,7 @@ function FloatingHeaderComponent({
 
   return (
     <header className="pointer-events-none fixed left-3 right-3 top-3 z-30 flex justify-center sm:left-4 sm:right-4 sm:top-4">
-      <div className="pointer-events-auto flex w-full max-w-[1440px] flex-col gap-2 rounded-2xl border border-white/10 bg-[#0A0F1D]/82 px-3 py-2.5 shadow-2xl shadow-black/60 backdrop-blur-xl lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:px-4">
+      <div className="pointer-events-auto flex w-full max-w-[1440px] flex-col gap-2 rounded-2xl border border-white/10 bg-[#0a171b]/86 px-3 py-2.5 shadow-2xl shadow-black/60 backdrop-blur-xl lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:px-4">
         {/* Top Row on Mobile / Left + Center on Desktop */}
         <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
           {/* Left: Back to Projects (standalone only) + DevTree Brand */}
@@ -174,10 +174,10 @@ function FloatingHeaderComponent({
             )}
 
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-sky-400/25 bg-sky-500/10 text-sky-300">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#e0ad27]/35 bg-[#e0ad27]/12 text-[#e0ad27]">
                 <GitBranch className="h-3.5 w-3.5" />
               </span>
-              <span className="text-sm font-semibold tracking-tight text-slate-100">
+              <span className="text-sm font-semibold tracking-tight text-[#F4F4F6]">
                 DevTree
               </span>
             </div>
@@ -202,7 +202,7 @@ function FloatingHeaderComponent({
                 onKeyDown={handleKeyDown}
                 placeholder="Ara: RLS, Docker, Big O..."
                 aria-label="Kavram ara"
-                className="h-8 w-full rounded-xl border border-white/10 bg-[#070B14]/80 pl-8.5 pr-8 text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-sky-400/45 focus:bg-[#070B14] focus:ring-2 focus:ring-sky-400/15"
+                className="h-8 w-full rounded-xl border border-white/10 bg-[#081215]/85 pl-8.5 pr-8 text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-[#e0ad27]/50 focus:bg-[#081215] focus:ring-2 focus:ring-[#e0ad27]/15"
               />
               {searchQuery && (
                 <button
@@ -225,7 +225,7 @@ function FloatingHeaderComponent({
               <div
                 role="listbox"
                 aria-label="Arama sonuçları"
-                className="absolute left-0 right-0 top-10 z-50 max-h-72 overflow-y-auto rounded-xl border border-white/15 bg-[#0A0F1D]/95 p-1.5 shadow-2xl shadow-black/80 backdrop-blur-xl"
+                className="absolute left-0 right-0 top-10 z-50 max-h-72 overflow-y-auto rounded-xl border border-white/15 bg-[#0a171b]/95 p-1.5 shadow-2xl shadow-black/80 backdrop-blur-xl"
               >
                 {visibleResults.length === 0 ? (
                   <div className="px-3 py-4 text-center text-xs text-slate-400">
@@ -318,7 +318,7 @@ function FloatingHeaderComponent({
                   onClick={() => onFilterChange(filter.id)}
                   className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
                     isActive
-                      ? "border border-sky-400/40 bg-sky-500/15 text-sky-200 shadow-sm shadow-sky-500/15"
+                      ? "border border-[#e0ad27]/45 bg-[#e0ad27]/14 text-[#f5d06a] shadow-sm shadow-[#e0ad27]/10"
                       : "border border-transparent text-slate-400 hover:bg-white/[0.06] hover:text-slate-200"
                   }`}
                 >
@@ -338,16 +338,16 @@ function FloatingHeaderComponent({
                 ? "Sadece ana dalları göster"
                 : "Tüm ağacı genişlet"
             }
-            className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 text-[11px] font-medium text-slate-200 transition hover:border-sky-400/35 hover:bg-sky-500/10 hover:text-sky-100"
+            className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 text-[11px] font-medium text-slate-200 transition hover:border-[#e0ad27]/40 hover:bg-[#e0ad27]/10 hover:text-[#f5d06a]"
           >
             {isAllExpanded ? (
               <>
-                <FoldVertical className="h-3.5 w-3.5 text-sky-400" />
+                <FoldVertical className="h-3.5 w-3.5 text-[#e0ad27]" />
                 <span className="whitespace-nowrap">Sadece Ana Dallar</span>
               </>
             ) : (
               <>
-                <UnfoldVertical className="h-3.5 w-3.5 text-sky-400" />
+                <UnfoldVertical className="h-3.5 w-3.5 text-[#e0ad27]" />
                 <span className="whitespace-nowrap">Tümünü Aç</span>
               </>
             )}
