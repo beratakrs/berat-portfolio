@@ -558,6 +558,7 @@ table {
   color: #f4f2ee;
   margin-top: 2.4em;
   margin-bottom: 0.7em;
+  clear: both;
 }
 
 .article-prose h3 {
@@ -568,6 +569,7 @@ table {
   color: #f4f2ee;
   margin-top: 2em;
   margin-bottom: 0.6em;
+  clear: both;
 }
 
 .article-prose strong {
@@ -588,6 +590,7 @@ table {
   font-size: 1.2rem;
   line-height: 1.75;
   color: #f0ede6;
+  clear: both;
 }
 
 .article-prose a {
@@ -622,10 +625,46 @@ table {
 .article-prose img {
   display: block;
   width: 100%;
-  margin: 2.25rem 0;
-  border-radius: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.85);
+  margin: 1.75rem 0;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 22px 54px -22px rgba(0, 0, 0, 0.85);
+}
+
+.article-prose::after {
+  content: '';
+  display: table;
+  clear: both;
+}
+
+@media (min-width: 768px) {
+  .article-prose p:has(> img) {
+    float: right;
+    clear: right;
+    width: 48%;
+    margin: 0.35rem -3rem 1.35rem 2rem;
+  }
+
+  .article-prose p:has(> img):nth-of-type(even) {
+    float: left;
+    clear: left;
+    margin: 0.35rem 2rem 1.35rem -3rem;
+  }
+
+  .article-prose p:has(> img) > img {
+    margin: 0;
+  }
+}
+
+@media (min-width: 1200px) {
+  .article-prose p:has(> img) {
+    width: 52%;
+    margin: 0.35rem -5.5rem 1.4rem 2.25rem;
+  }
+
+  .article-prose p:has(> img):nth-of-type(even) {
+    margin: 0.35rem 2.25rem 1.4rem -5.5rem;
+  }
 }
 
 .article-prose pre {
