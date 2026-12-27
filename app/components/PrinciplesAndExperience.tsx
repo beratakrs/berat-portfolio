@@ -129,7 +129,7 @@ export function ExperienceSection({
           </div>
         </div>
 
-        <CodingProfilesStrip className="mt-12" />
+        <CodingProfilesStrip className="mt-12" includeSocials />
       </div>
     </section>
   )
