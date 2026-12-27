@@ -23,18 +23,18 @@ export function AboutSection({ about }: { about: AboutContent }) {
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
-            <p className="font-mono text-xs font-medium text-[#F2B705]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#e0ad27]">
               {kicker}
             </p>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-[#F4F4F6] sm:text-4xl">
+            <h2 className="mt-3 font-editorial text-3xl font-bold tracking-[-0.02em] text-[#F4F2EE] sm:text-4xl">
               {title}
             </h2>
           </div>
           <div className="space-y-5 lg:col-span-7">
-            <p className="text-base leading-[1.8] text-[#D2D6DF] sm:text-lg">
+            <p className="font-reading text-base leading-[1.8] text-[#DEDAD2] sm:text-[17.5px]">
               {intro}
             </p>
-            <p className="text-sm leading-[1.8] text-[#A1A6B2] sm:text-base">
+            <p className="font-reading text-[15px] leading-[1.8] text-[#B8B5AE] sm:text-[16px]">
               {body}
             </p>
           </div>

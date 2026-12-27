@@ -94,6 +94,37 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   const searchIndex = getSearchIndex()
+  const personJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: 'Berat Akarsu',
+    url: baseUrl,
+    email: 'mailto:beratakarsu2541@gmail.com',
+    jobTitle: 'Computer Engineering Student & Software Developer',
+    description:
+      'Ege Üniversitesi Bilgisayar Mühendisliği (%100 İngilizce) öğrencisi. Full-stack web platformları ve otonom araç yazılımları geliştiriyorum.',
+    affiliation: {
+      '@type': 'CollegeOrUniversity',
+      name: 'Ege University',
+    },
+    sameAs: [
+      'https://github.com/beratakrs',
+      'https://www.linkedin.com/in/berat-akarsu-02b9bb223',
+      'https://leetcode.com/u/lioberat/',
+      'https://www.codewars.com/users/lioberat',
+      'https://www.hackerrank.com/profile/beratakarsu2541',
+    ],
+    knowsAbout: [
+      'Full-Stack Web Development',
+      'Next.js',
+      'TypeScript',
+      'Python',
+      'Autonomous Vehicles',
+      'ROS 2',
+      'PID Control',
+      '2D LiDAR',
+    ],
+  }
 
   return (
     <html
@@ -102,6 +133,10 @@ export default function RootLayout({
       className={`${inter.variable} ${jetbrainsMono.variable} ${anton.variable} ${fraunces.variable} ${lora.variable} dark text-[#F4F4F6]`}
     >
       <body className="antialiased min-h-screen font-sans selection:bg-[#F2B705] selection:text-[#08090B]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
         <SiteShell searchIndex={searchIndex}>{children}</SiteShell>
         <Analytics />
         <SpeedInsights />

@@ -22,6 +22,61 @@ import { CodingProfilesStrip } from './CodingProfilesStrip'
 import { InteractiveModal } from './InteractiveModal'
 import { useLanguage } from './language-provider'
 
+const EN_NODE_COPY: Record<
+  string,
+  { summary: string; vibecodingWarning: string; realWorldLink?: string }
+> = {
+  'prog-languages': {
+    summary:
+      'Every programming language offers a different memory model, type system, and runtime trade-off. Picking the right language for the right problem is a core sign of engineering maturity.',
+    vibecodingWarning:
+      'AI often carries habits from one language into another (e.g. forcing dynamic Python patterns into strict TypeScript or C++). Always verify modern language idioms and compiler warnings.',
+    realWorldLink: 'C/C++ for systems, TypeScript for web, SQL/Python for data.',
+  },
+  'lang-c': {
+    summary:
+      'The high-level systems language closest to hardware; memory addresses, pointer arithmetic, and manual memory management stay directly under your control. It forms the backbone of operating systems, compilers, and embedded software.',
+    vibecodingWarning:
+      'AI-generated C code frequently introduces buffer overflows, null pointer dereferences, memory leaks, and undefined behavior. Always compile with `-Wall -Wextra` and run AddressSanitizer.',
+    realWorldLink: 'Microcontroller drivers and Linux kernel modules.',
+  },
+  'lang-cpp': {
+    summary:
+      'A high-performance language combining C-level hardware control with zero-cost abstractions, RAII, and templates. Widely used in game engines, robotics, financial systems, and high-throughput servers.',
+    vibecodingWarning:
+      'AI often falls back to legacy C++98/03 raw `new/delete` and skips `std::unique_ptr` / RAII. Always check ownership semantics, copy overhead, and dangling references.',
+    realWorldLink: 'ROS 2 nodes, real-time computer vision, and game engines.',
+  },
+  'lang-python': {
+    summary:
+      'A readable, dynamic language backed by a rich ecosystem. The go-to standard for data science, AI, automation scripts, and rapid backend prototyping.',
+    vibecodingWarning:
+      'AI frequently writes mutable default arguments (`def f(x=[])`), omits type hints, or swallows errors with `except Exception: pass`. Always audit virtual environments (venv/uv), pinned dependencies, and memory usage.',
+    realWorldLink: 'FastAPI services, data pipelines, and AI agent scripts.',
+  },
+  'lang-java': {
+    summary:
+      'A strongly typed object-oriented language running on the JVM with a mature enterprise ecosystem. Heavily used in large-scale banking, e-commerce, and distributed backend systems.',
+    vibecodingWarning:
+      'LLMs can produce unnecessary boilerplate, outdated Java 8 patterns, or broken `equals/hashCode` implementations. Review modern Java features (records, pattern matching) and null safety (`Optional`).',
+    realWorldLink: 'Enterprise microservices built with Spring Boot.',
+  },
+  'lang-ts-js': {
+    summary:
+      'JavaScript is the universal language of web browsers and Node.js; TypeScript layers static type safety on top so bugs are caught at compile time in large codebases. Together they form the backbone of modern full-stack web development.',
+    vibecodingWarning:
+      'When hitting a type error, AI tends to hide it with `any`, `as unknown as X`, or `@ts-ignore`. Keep `strict: true` enabled and verify async `Promise` error handling and `undefined` paths.',
+    realWorldLink: 'Next.js App Router portfolio, interactive maps, and Node.js APIs.',
+  },
+  'lang-sql': {
+    summary:
+      'The language for defining schemas, querying, and enforcing integrity in relational databases. It requires set-based thinking and is one of the biggest drivers of real-world application performance.',
+    vibecodingWarning:
+      'AI easily generates N+1 ORM queries, missing `WHERE` clauses, or unindexed `SELECT *` scans. Always inspect query plans with `EXPLAIN ANALYZE` and verify column types before production.',
+    realWorldLink: 'PostgreSQL reporting queries, analytical views, and migrations.',
+  },
+}
+
 const STATUS_META: Record<
   DevTreeStatus,
   { labelTr: string; labelEn: string; color: string; badgeClass: string; glow: string }
@@ -70,6 +125,10 @@ export function HomeDevTreeLanguages() {
   }
 
   const selectedStatus = STATUS_META[selectedNode.status]
+  const enCopy = locale === 'en' ? EN_NODE_COPY[selectedNode.id] : undefined
+  const activeSummary = enCopy?.summary ?? selectedNode.summary
+  const activeWarning = enCopy?.vibecodingWarning ?? selectedNode.vibecodingWarning
+  const activeRealWorldLink = enCopy?.realWorldLink ?? selectedNode.realWorldLink
   const rowCount = languageNodes.length
   const svgHeight = 360
   const centerY = svgHeight / 2
@@ -464,7 +523,7 @@ export function HomeDevTreeLanguages() {
                     <span>{locale === 'en' ? 'Overview' : 'Bu Nedir?'}</span>
                   </div>
                   <p className="text-[13.5px] leading-relaxed text-slate-200/95">
-                    {selectedNode.summary}
+                    {activeSummary}
                   </p>
                 </div>
 
@@ -479,19 +538,19 @@ export function HomeDevTreeLanguages() {
                     </span>
                   </div>
                   <p className="text-[12.5px] leading-relaxed text-amber-100/90">
-                    {selectedNode.vibecodingWarning}
+                    {activeWarning}
                   </p>
                 </div>
 
                 {/* Real World Link */}
-                {selectedNode.realWorldLink && (
+                {activeRealWorldLink && (
                   <div className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.025] px-3.5 py-2.5">
                     <Compass className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-400" />
                     <p className="text-xs leading-relaxed text-slate-300">
                       <span className="font-medium text-slate-200">
                         {locale === 'en' ? 'Context: ' : 'Pratik Bağlam: '}
                       </span>
-                      {selectedNode.realWorldLink}
+                      {activeRealWorldLink}
                     </p>
                   </div>
                 )}

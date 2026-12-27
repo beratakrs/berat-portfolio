@@ -1,6 +1,6 @@
 'use client'
 
-import { CheckCircle2, Copy, Loader2, Send } from 'lucide-react'
+import { Check, CheckCircle2, Copy, Loader2, Send } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { UI_COPY } from 'app/lib/i18n'
 import { useLanguage } from './language-provider'
@@ -91,12 +91,21 @@ export function ContactSection() {
           <button
             type="button"
             onClick={copyEmail}
-            className="mt-7 inline-flex items-center gap-3 rounded-xl border border-white/[0.1] bg-white/[0.02] px-4 py-2.5 font-mono text-xs text-[#F4F2EE] transition-colors hover:border-[#e0ad27]/50"
+            className={`mt-7 inline-flex items-center gap-3 rounded-xl border px-4 py-2.5 font-mono text-xs transition-colors ${
+              copied
+                ? 'border-[#e0ad27]/60 bg-[#e0ad27]/10 text-[#F4F2EE]'
+                : 'border-white/[0.1] bg-white/[0.02] text-[#F4F2EE] hover:border-[#e0ad27]/50'
+            }`}
           >
-            {email}
-            <Copy
-              className={`h-3.5 w-3.5 ${copied ? 'text-[#F2B705]' : 'text-[#8E94A0]'}`}
-            />
+            <span>{email}</span>
+            {copied ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#e0ad27]">
+                <Check className="h-3.5 w-3.5" />
+                {locale === 'en' ? 'Copied' : 'Kopyalandı'}
+              </span>
+            ) : (
+              <Copy className="h-3.5 w-3.5 text-[#8E94A0]" />
+            )}
           </button>
           <div className="mt-8 flex flex-wrap gap-6 text-sm text-[#A1A6B2]">
             <a
