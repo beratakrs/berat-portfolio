@@ -202,7 +202,7 @@ function FloatingHeaderComponent({
                 onKeyDown={handleKeyDown}
                 placeholder="Ara: RLS, Docker, Big O..."
                 aria-label="Kavram ara"
-                className="h-8 w-full rounded-xl border border-white/10 bg-[#081215]/85 pl-8.5 pr-8 text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-[#e0ad27]/50 focus:bg-[#081215] focus:ring-2 focus:ring-[#e0ad27]/15"
+                className="h-8 w-full rounded-xl border border-white/10 bg-[#081215]/85 pl-9 pr-8 text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-[#e0ad27]/50 focus:bg-[#081215] focus:ring-2 focus:ring-[#e0ad27]/15"
               />
               {searchQuery && (
                 <button

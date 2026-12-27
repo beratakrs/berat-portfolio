@@ -375,7 +375,7 @@ function DevTreeFlowInner() {
         nodeTypes={nodeTypes}
         onNodeClick={handleNodeClick}
         onPaneClick={handlePaneClick}
-        className="dark"
+        style={{ background: "transparent", backgroundColor: "transparent" }}
         fitView
         fitViewOptions={{ padding: 0.24, maxZoom: 1.02 }}
         minZoom={0.2}
@@ -389,8 +389,9 @@ function DevTreeFlowInner() {
         <Background
           variant={BackgroundVariant.Dots}
           gap={26}
-          size={1.2}
-          color="rgba(224, 173, 39, 0.16)"
+          size={1.25}
+          color="rgba(224, 173, 39, 0.2)"
+          bgColor="transparent"
         />
       </ReactFlow>
 

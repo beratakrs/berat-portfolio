@@ -11,33 +11,34 @@
   color: var(--text-primary);
 }
 
-/* Layered Deep Petrol + subtle warm gold editorial studio lighting */
+/* Layered Deep Petrol + warm gold editorial studio lighting (matches card cover) */
 .devtree-studio-glow {
   background:
     radial-gradient(
-      ellipse 78% 52% at 50% -10%,
-      rgba(20, 74, 88, 0.52) 0%,
-      rgba(12, 42, 52, 0.24) 44%,
-      rgba(8, 18, 21, 0) 76%
+      ellipse 78% 58% at 52% -4%,
+      rgba(22, 86, 102, 0.62) 0%,
+      rgba(12, 46, 56, 0.32) 45%,
+      rgba(8, 18, 21, 0) 78%
     ),
     radial-gradient(
-      circle at 18% 48%,
-      rgba(224, 173, 39, 0.085) 0%,
-      rgba(224, 173, 39, 0) 48%
+      circle at 20% 50%,
+      rgba(224, 173, 39, 0.14) 0%,
+      rgba(224, 173, 39, 0.04) 32%,
+      rgba(8, 18, 21, 0) 60%
     ),
     radial-gradient(
-      circle at 86% 82%,
-      rgba(24, 84, 92, 0.22) 0%,
-      rgba(8, 18, 21, 0) 52%
+      circle at 84% 78%,
+      rgba(26, 94, 104, 0.3) 0%,
+      rgba(8, 18, 21, 0) 56%
     );
 }
 
 /* Subtle vignette framing the interactive canvas */
 .devtree-vignette {
   background: radial-gradient(
-    ellipse 85% 85% at 50% 50%,
-    transparent 55%,
-    rgba(4, 9, 11, 0.58) 100%
+    ellipse 88% 88% at 50% 50%,
+    transparent 58%,
+    rgba(4, 10, 12, 0.5) 100%
   );
 }
 
@@ -48,9 +49,15 @@
   background-repeat: repeat;
 }
 
-/* React Flow Petrol Studio Overrides & Smooth Disclosure Motion */
-.devtree-flow .react-flow {
+/* Force React Flow canvas & background layer to stay 100% transparent so Deep Petrol glow shows through */
+.devtree-flow .react-flow,
+.devtree-flow .react-flow__renderer,
+.devtree-flow .react-flow__pane,
+.devtree-flow .react-flow__background {
+  --xy-background-color: transparent !important;
+  --xy-background-color-default: transparent !important;
   background: transparent !important;
+  background-color: transparent !important;
 }
 
 .devtree-flow .react-flow__pane {
