@@ -3,6 +3,7 @@
 import { Download } from 'lucide-react'
 import type { ExperienceItem } from 'app/lib/content'
 import { UI_COPY } from 'app/lib/i18n'
+import { CodingProfilesStrip } from './CodingProfilesStrip'
 import { useLanguage } from './language-provider'
 
 export function PrinciplesSection() {
@@ -127,6 +128,8 @@ export function ExperienceSection({
             ))}
           </div>
         </div>
+
+        <CodingProfilesStrip className="mt-12" />
       </div>
     </section>
   )

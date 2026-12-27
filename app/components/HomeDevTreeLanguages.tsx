@@ -18,6 +18,7 @@ import {
 } from 'app/components/devtree/devTreeData'
 import { NodeIcon } from 'app/components/devtree/NodeIcon'
 import { getInteractiveDemoBySlug } from 'app/lib/interactive'
+import { CodingProfilesStrip } from './CodingProfilesStrip'
 import { InteractiveModal } from './InteractiveModal'
 import { useLanguage } from './language-provider'
 
@@ -518,6 +519,8 @@ export function HomeDevTreeLanguages() {
               )}
             </div>
           </div>
+
+          <CodingProfilesStrip className="mt-8" />
         </div>
       </section>
 
