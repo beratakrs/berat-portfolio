@@ -1,0 +1,40 @@
+{
+  "title": "DevTree — Beyond Vibecoding",
+  "order": 2,
+  "category": "Eğitim",
+  "year": "2026",
+  "role": "Etkileşimli Harita & İçerik Tasarımcısı",
+  "summary": "Bilgisayar mühendisliği ve yazılım geliştirme kavramlarını 8 ana dalda kademeli açılan 2D interaktif ağaç üzerinde sunan; her kavram için özet, gerçek dünya bağlamı ve Vibecoding risk uyarısı barındıran harita.",
+  "stack": [
+    "Next.js",
+    "React Flow",
+    "TypeScript",
+    "Tailwind CSS",
+    "Bilgisayar Mühendisliği"
+  ],
+  "highlightMetric": "2D İnteraktif Kavram Ağacı",
+  "visualType": "topography",
+  "imageAlt": "DevTree 2D bilgisayar mühendisliği ve yazılım kavram ağacı",
+  "featured": false,
+  "bentoSpan": "md:col-span-3 lg:col-span-4 lg:row-span-1",
+  "client": "Yazılım Mühendisliği & Vibecoding Rehberi",
+  "problem": "Yapay zekâ destekli kod üretiminde (vibecoding) mimari, güvenlik, veritabanı ve sistem temellerini bilmeden ilerlemek üretimde fark edilmesi zor kritik açıklar ve teknik borç üretiyor.",
+  "architecture": "@xyflow/react üzerine çakışmasız yatay ağaç yerleşim motoru, kademeli açılım (progressive disclosure), canlı kavram arama, kategori hızlı filtreleri ve her düğüm için özel 'Vibecoding Uyarısı' içeren sağ detay çekmecesi kuruldu.",
+  "outcome": "Programlama, CS temelleri, yazılım mimarisi, web, güvenlik, yapay zekâ, DevOps ve düşük seviye sistemler tek bir etkileşimli haritada aranabilir ve adım adım keşfedilebilir hale getirildi.",
+  "metrics": [
+    {
+      "value": "8 Ana Dal",
+      "label": "Programlamadan güvenlik ve gömülü sistemlere"
+    },
+    {
+      "value": "Canlı Arama",
+      "label": "Kavrama anında odaklanan React Flow haritası"
+    },
+    {
+      "value": "Vibecoding",
+      "label": "Her düğümde gerçek üretim riski ve uyarı notu"
+    }
+  ],
+  "repoLabel": "devtree · React Flow",
+  "demoSlug": "devtree"
+}

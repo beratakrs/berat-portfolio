@@ -13,6 +13,20 @@ export interface InteractiveDemo {
 
 export const INTERACTIVE_DEMOS: InteractiveDemo[] = [
   {
+    slug: 'devtree',
+    projectId: 'devtree',
+    title: 'DevTree — Beyond Vibecoding',
+    titleEn: 'DevTree — Beyond Vibecoding',
+    kicker: 'İnteraktif · React Flow · 2D Kavram Haritası',
+    kickerEn: 'Interactive · React Flow · 2D Concept Tree',
+    caption:
+      '8 ana yazılım mühendisliği dalını yatay olarak açıp kapatın; üst bardan kavram arayın (RLS, Docker, Big O...) veya kategori filtresi uygulayın. Herhangi bir düğüme tıklayarak kavram özetini, Vibecoding uyarısını ve pratik örnekleri sağ panelden inceleyebilirsiniz.',
+    captionEn:
+      'Expand and collapse 8 core software engineering branches horizontally; search concepts (RLS, Docker, Big O...) or filter by domain from the top bar. Click any node to read its summary, Vibecoding warning, and practical engineering context in the side drawer.',
+    embedUrl: '/demos/devtree',
+    room: 'projects',
+  },
+  {
     slug: '3d-engine',
     projectId: '3d-engine',
     title: '3D İçten Yanmalı Motor & Dyno Simülatörü',

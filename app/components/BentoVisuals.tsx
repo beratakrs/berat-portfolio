@@ -336,6 +336,73 @@ function PidLidarVisual() {
   )
 }
 
+function DevTreeVisual() {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#070b14]">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_10%,rgba(56,189,248,0.16),transparent_65%)]" />
+      <svg viewBox="0 0 400 250" className="h-full w-full" aria-hidden="true">
+        <defs>
+          <pattern id="dtDots" width="18" height="18" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="0.9" fill="rgba(148,163,184,0.18)" />
+          </pattern>
+        </defs>
+        <rect width="400" height="250" fill="url(#dtDots)" />
+        {/* Bezier tree edges */}
+        <path d="M108 125 C140 125 144 62 178 62" fill="none" stroke="#60a5fa" strokeOpacity="0.65" strokeWidth="1.6" />
+        <path d="M108 125 C140 125 144 104 178 104" fill="none" stroke="#38bdf8" strokeOpacity="0.85" strokeWidth="2" />
+        <path d="M108 125 C140 125 144 146 178 146" fill="none" stroke="#f87171" strokeOpacity="0.6" strokeWidth="1.6" />
+        <path d="M108 125 C140 125 144 188 178 188" fill="none" stroke="#c084fc" strokeOpacity="0.6" strokeWidth="1.6" />
+        {/* Level 2 edges */}
+        <path d="M268 104 C290 104 294 82 316 82" fill="none" stroke="#38bdf8" strokeOpacity="0.7" strokeWidth="1.5" />
+        <path d="M268 104 C290 104 294 122 316 122" fill="none" stroke="#34d399" strokeOpacity="0.65" strokeWidth="1.5" />
+        <path d="M268 146 C290 146 294 162 316 162" fill="none" stroke="#f87171" strokeOpacity="0.6" strokeWidth="1.5" />
+        {/* Root node */}
+        <rect x="22" y="106" width="86" height="38" rx="8" fill="#0d1322" stroke="#38bdf8" strokeOpacity="0.7" strokeWidth="1.4" />
+        <circle cx="34" cy="125" r="3" fill="#38bdf8" />
+        <rect x="43" y="121" width="52" height="7" rx="3" fill="#e2e8f0" fillOpacity="0.8" />
+        {/* Level 1 nodes */}
+        {[
+          { y: 48, color: '#60a5fa', dot: '#10b981' },
+          { y: 90, color: '#38bdf8', dot: '#10b981', active: true },
+          { y: 132, color: '#f87171', dot: '#f59e0b' },
+          { y: 174, color: '#c084fc', dot: '#64748b' },
+        ].map((n) => (
+          <g key={n.y}>
+            <rect
+              x="178"
+              y={n.y}
+              width="90"
+              height="28"
+              rx="6"
+              fill={n.active ? '#121b31' : '#0d1322'}
+              stroke={n.active ? '#38bdf8' : 'rgba(255,255,255,0.14)'}
+              strokeWidth={n.active ? '1.4' : '1'}
+            />
+            <rect x="179" y={n.y + 5} width="2.5" height="18" rx="1" fill={n.color} />
+            <rect x="190" y={n.y + 11} width="54" height="6" rx="2.5" fill="#cbd5e1" fillOpacity="0.7" />
+            <circle cx="256" cy={n.y + 14} r="3" fill={n.dot} />
+          </g>
+        ))}
+        {/* Level 2 leaf nodes */}
+        {[
+          { y: 70, dot: '#10b981' },
+          { y: 110, dot: '#f59e0b' },
+          { y: 150, dot: '#10b981' },
+        ].map((n) => (
+          <g key={n.y}>
+            <rect x="316" y={n.y} width="66" height="24" rx="5" fill="#0d1322" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
+            <rect x="324" y={n.y + 9} width="38" height="5" rx="2" fill="#94a3b8" fillOpacity="0.75" />
+            <circle cx="371" cy={n.y + 12} r="2.5" fill={n.dot} />
+          </g>
+        ))}
+        <text x="24" y="230" fill="#7dd3fc" fontSize="10" fontFamily="monospace">
+          DEVTREE · 8 BRANCHES · BEYOND VIBECODING
+        </text>
+      </svg>
+    </div>
+  )
+}
+
 export function ProjectVisual({
   projectId,
   visualType,
@@ -360,6 +427,8 @@ export function ProjectVisual({
   }
 
   switch (projectId) {
+    case 'devtree':
+      return <DevTreeVisual />
     case '3d-engine':
       return <Engine3DVisual />
     case 'wind-tunnel':

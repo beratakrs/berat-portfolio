@@ -34,7 +34,7 @@ export const UI_COPY = {
           label: 'Bilgisayar Mühendisliği · %100 İngilizce',
         },
         {
-          value: '9 Proje',
+          value: '10 Proje',
           label: 'Web, 3D WebGL, CFD, optik, finans, veri analitiği ve yapay zekâ',
         },
         {
@@ -242,7 +242,7 @@ export const UI_COPY = {
           label: 'Computer Engineering · 100% English',
         },
         {
-          value: '9 Projects',
+          value: '10 Projects',
           label: 'Focused on web, 3D WebGL, CFD, optics, finance, analytics, and AI',
         },
         {
@@ -613,6 +613,26 @@ const PROJECT_TRANSLATIONS_EN: Record<string, ProjectTranslation> = {
       { value: '5 Layouts', label: 'I3, I4, I6, V6 & V8 firing kinematics' },
       { value: 'Turbo & Dyno', label: 'Live torque/HP curve & 6-speed gearbox' },
       { value: 'Web Audio', label: 'RPM & cylinder-aware procedural sound' },
+    ],
+  },
+  devtree: {
+    title: 'DevTree — Beyond Vibecoding',
+    role: 'Interactive Map & Content Designer',
+    summary:
+      'Interactive 2D software engineering concept tree across 8 core branches with progressive disclosure, live search, real-world context, and Vibecoding risk warnings.',
+    highlightMetric: '2D Interactive Concept Tree',
+    imageAlt: 'DevTree 2D computer science and software engineering concept tree',
+    client: 'Software Engineering & Vibecoding Guide',
+    problem:
+      'Building with AI code generation (vibecoding) without understanding architecture, security, databases, and systems fundamentals introduces silent production bugs and technical debt.',
+    architecture:
+      'Built a collision-free horizontal tree layout on @xyflow/react with progressive disclosure, instant concept search, category filters, and a detail drawer featuring tailored Vibecoding warnings.',
+    outcome:
+      'Brings programming, CS fundamentals, architecture, web, security, AI, DevOps, and low-level systems into one searchable, interactive visual roadmap.',
+    metrics: [
+      { value: '8 Branches', label: 'From programming to security & embedded' },
+      { value: 'Live Search', label: 'React Flow map jumping straight to concepts' },
+      { value: 'Vibecoding', label: 'Real production risk & warning on every node' },
     ],
   },
 }
