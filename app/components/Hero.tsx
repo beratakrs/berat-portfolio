@@ -31,10 +31,10 @@ export function Hero({ hero }: { hero?: HeroContent }) {
       : hero?.captionTitle || t.defaultCaptionTitle
 
   return (
-    <section id="ust" className="relative py-14 sm:py-20 lg:py-24">
+    <section id="ust" className="relative pt-6 pb-12 sm:pt-8 sm:pb-16 lg:pt-10 lg:pb-16">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="flex flex-col justify-between lg:col-span-6 lg:py-3">
+          <div className="flex flex-col justify-between lg:col-span-6 lg:py-1">
             <div>
               <div className="animate-settle flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#A1A6B2]">
                 <span>{t.tags[0]}</span>
@@ -43,17 +43,17 @@ export function Hero({ hero }: { hero?: HeroContent }) {
                 <span className="text-[#565C6B]">·</span>
                 <span>{t.tags[2]}</span>
               </div>
-              <h1 className="animate-settle-delay-1 mt-6 max-w-3xl font-display text-[clamp(2.45rem,5vw,4.65rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-[#F4F4F6]">
+              <h1 className="animate-settle-delay-1 mt-4 max-w-2xl font-display text-[clamp(2.2rem,3.9vw,3.85rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#F4F4F6]">
                 {headline}
               </h1>
-              <p className="animate-settle-delay-2 mt-6 max-w-[56ch] text-base leading-[1.75] text-[#A1A6B2] sm:text-[17px]">
+              <p className="animate-settle-delay-2 mt-5 max-w-[54ch] text-[15px] leading-[1.7] text-[#A1A6B2] sm:text-base">
                 {description}
               </p>
             </div>
-            <div className="animate-settle-delay-3 mt-10 flex flex-wrap items-center gap-4">
+            <div className="animate-settle-delay-3 mt-7 flex flex-wrap items-center gap-4">
               <Link
                 href="/projeler"
-                className="group inline-flex min-h-[46px] items-center gap-2.5 rounded-xl bg-[#F2B705] px-6 py-3 text-sm font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948]"
+                className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#F2B705] px-6 py-2.5 text-sm font-semibold text-[#08090B] transition-colors hover:bg-[#F7C948]"
               >
                 {t.exploreProjects}
                 <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
@@ -61,7 +61,7 @@ export function Hero({ hero }: { hero?: HeroContent }) {
             </div>
           </div>
           <div className="animate-settle-delay-2 lg:col-span-6">
-            <div className="bento-spotlight group relative h-[340px] w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111318] sm:h-[420px] lg:h-full lg:min-h-[480px]">
+            <div className="bento-spotlight group relative h-[320px] w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111318] sm:h-[380px] lg:h-full lg:min-h-[420px] lg:max-h-[540px]">
               <img
                 src={image}
                 alt={alt}
