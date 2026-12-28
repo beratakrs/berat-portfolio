@@ -163,7 +163,7 @@ export function Navbar({ searchIndex = [] }: { searchIndex?: SearchItem[] }) {
           <SearchModal items={searchIndex} />
           <a
             href="/#iletisim"
-            className="hidden min-h-11 items-center justify-center rounded-lg border border-white/[0.12] px-4 py-2 text-sm font-medium text-[#F4F4F6] transition-colors hover:border-[#F2B705]/60 hover:text-[#F2B705] sm:inline-flex"
+            className="hidden min-h-11 items-center justify-center px-2.5 py-2 text-sm font-medium text-[#F4F4F6] transition-colors hover:text-[#F2B705] sm:inline-flex"
           >
             {t.contactCta}
           </a>
