@@ -1,0 +1,298 @@
+import { assemble, AssemblyResult } from '../assembler';
+import { PresetProgram } from '../ISA';
+
+/**
+ * 16. Yılan Oyunu (SNAKE.ASM) — Saf 8-Bit MC-816 Assembly (4 KB Mini-FS uyumlu)
+ *  - VRAM (0x0400-0x04FF): 16x16 Ekran (Kafa=Cyan 0x01, Gövde=Yeşil 0x02, Elma=Kırmızı 0x04)
+ *  - Klavye (0x0500-0x0501): W/A/S/D veya Yön Tuşları (180° ters dönüş engelli), R/Enter: Restart
+ *  - PRNG (0x0502), Timer (0x0503), Audio (0x0504-0x0505), 7-Seg (0x0506-0x0507), DMA (0x0508-0x0509)
+ *  - LCD (0x0800-0x081F), UART (0x0510), Kalıcı Rekor HISCORE.DAT (0x1FF0)
+ *
+ * RAM Yerleşimi:
+ *  - 0x0000 - 0x02BF: Oyun Kodu
+ *  - 0x02C0 - 0x02DF: 32B LCD/UART Metinleri ("SNAKE! WASD PLAY" / "GAME OVER! SKOR:")
+ *  - 0x0300 - 0x033F: 64B Yılan Gövdesi Ring Buffer
+ *  - 0x0340 - 0x0349: Oyun Değişkenleri (DIR, HEAD, TAIL, SCORE, APPLE, NEXT, TMR, HI, OLDH, WAIT)
+ */
+export const SNAKE_ASM_SOURCE = `; SNAKE.ASM (WASD|R:Restart)
+.org 0
+S:
+LDI R0,0
+STORE R0,[0x509]
+LDI R0,1
+STORE R0,[0x508]
+LDI R0,0
+STORE R0,[0x507]
+STORE R0,[0x506]
+STORE R0,[0x340]
+STORE R0,[0x342]
+STORE R0,[0x343]
+STORE R0,[0x349]
+LDI R0,2
+STORE R0,[0x341]
+LDI R1,0xD0
+LDI R2,0
+LDI R3,16
+LI:
+LOADX R0,[0x200+R1]
+STOREX R0,[0x800+R2]
+INC R1
+INC R2
+DEC R3
+JNZ LI
+LDI R1,0
+LDI R4,0x85
+STOREX R4,[0x300+R1]
+LDI R0,2
+STOREX R0,[0x400+R4]
+INC R1
+INC R4
+STOREX R4,[0x300+R1]
+STOREX R0,[0x400+R4]
+INC R1
+INC R4
+STOREX R4,[0x300+R1]
+LDI R0,1
+STOREX R0,[0x400+R4]
+CALL AP
+LOAD R0,[0x503]
+STORE R0,[0x346]
+ML:
+LOAD R0,[0x501]
+CMPI R0,0
+JZ CT
+LOAD R1,[0x500]
+LOAD R2,[0x340]
+CMPI R1,'D'
+JZ KR
+CMPI R1,'S'
+JZ KD
+CMPI R1,'A'
+JZ KL
+CMPI R1,'W'
+JZ KU
+JMP CT
+KR:
+CMPI R2,2
+JZ CT
+LDI R0,0
+JMP SD
+KD:
+CMPI R2,3
+JZ CT
+LDI R0,1
+JMP SD
+KL:
+CMPI R2,0
+JZ CT
+LDI R0,2
+JMP SD
+KU:
+CMPI R2,1
+JZ CT
+LDI R0,3
+SD:
+STORE R0,[0x340]
+CT:
+LOAD R0,[0x503]
+LOAD R1,[0x346]
+CMP R0,R1
+JZ ML
+STORE R0,[0x346]
+LOAD R2,[0x349]
+INC R2
+CMPI R2,2
+JC SW
+LDI R2,0
+STORE R2,[0x349]
+JMP GS
+SW:
+STORE R2,[0x349]
+JMP ML
+GS:
+LOAD R1,[0x341]
+LOADX R4,[0x300+R1]
+STORE R4,[0x348]
+LOAD R2,[0x340]
+CMPI R2,0
+JZ MR
+CMPI R2,1
+JZ MD
+CMPI R2,2
+JZ M2
+CMPI R4,16
+JC GO
+SUBI R4,16
+JMP CC
+MR:
+LDI R6,15
+AND R5,R4,R6
+CMPI R5,15
+JZ GO
+INC R4
+JMP CC
+MD:
+CMPI R4,0xF0
+JC MDO
+JMP GO
+MDO:
+ADDI R4,16
+JMP CC
+M2:
+LDI R6,15
+AND R5,R4,R6
+CMPI R5,0
+JZ GO
+DEC R4
+CC:
+STORE R4,[0x345]
+LOADX R0,[0x400+R4]
+CMPI R0,2
+JZ GO
+CMPI R0,1
+JZ GO
+CMPI R0,4
+JZ AA
+LOAD R2,[0x342]
+LOADX R5,[0x300+R2]
+LDI R0,0
+STOREX R0,[0x400+R5]
+INC R2
+LDI R6,63
+AND R2,R2,R6
+STORE R2,[0x342]
+JMP AH
+AA:
+LOAD R3,[0x343]
+INC R3
+STORE R3,[0x343]
+STORE R3,[0x506]
+LDI R0,0x9A
+STORE R0,[0x504]
+LDI R0,20
+STORE R0,[0x505]
+CALL AP
+AH:
+LOAD R5,[0x348]
+LDI R0,2
+STOREX R0,[0x400+R5]
+LOAD R1,[0x341]
+INC R1
+LDI R6,63
+AND R1,R1,R6
+STORE R1,[0x341]
+LOAD R4,[0x345]
+STOREX R4,[0x300+R1]
+LDI R0,1
+STOREX R0,[0x400+R4]
+JMP ML
+AP:
+LOAD R4,[0x502]
+LOADX R0,[0x400+R4]
+CMPI R0,0
+JNZ AP
+LDI R0,4
+STOREX R0,[0x400+R4]
+STORE R4,[0x344]
+RET
+GO:
+LDI R0,18
+STORE R0,[0x504]
+LDI R0,70
+STORE R0,[0x505]
+LOAD R3,[0x343]
+LOAD R2,[0x8FF0]
+CMP R2,R3
+JC NH
+JMP SO
+NH:
+STORE R3,[0x8FF0]
+MOV R2,R3
+SO:
+STORE R2,[0x347]
+LDI R1,0xE0
+LDI R4,0
+LDI R5,16
+GM:
+LOADX R0,[0x200+R1]
+STOREX R0,[0x800+R4]
+STORE R0,[0x510]
+INC R1
+INC R4
+DEC R5
+JNZ GM
+LOAD R0,[0x343]
+LDI R4,16
+CALL P2
+LDI R0,' '
+STORE R0,[0x510]
+LDI R0,'H'
+STORE R0,[0x510]
+STOREX R0,[0x800+R4]
+INC R4
+LDI R0,'I'
+STORE R0,[0x510]
+STOREX R0,[0x800+R4]
+INC R4
+LDI R0,':'
+STORE R0,[0x510]
+STOREX R0,[0x800+R4]
+INC R4
+LOAD R0,[0x347]
+CALL P2
+LDI R0,10
+STORE R0,[0x510]
+WR:
+LOAD R0,[0x501]
+CMPI R0,0
+JZ WR
+LOAD R1,[0x500]
+CMPI R1,'R'
+JZ S
+CMPI R1,13
+JZ S
+JMP WR
+P2:
+LDI R2,48
+PL:
+CMPI R0,10
+JC PO
+SUBI R0,10
+INC R2
+JMP PL
+PO:
+STORE R2,[0x510]
+STOREX R2,[0x800+R4]
+INC R4
+ADDI R0,48
+STORE R0,[0x510]
+STOREX R0,[0x800+R4]
+INC R4
+RET
+.org 0x2D0
+.byte 83,78,65,75,69,33,32,87,65,83,68,32,80,76,65,89
+.byte 71,65,77,69,32,79,86,69,82,33,32,83,75,79,82,58
+`;
+
+const compiledSnake: AssemblyResult = assemble(SNAKE_ASM_SOURCE);
+
+if (!compiledSnake.success) {
+  throw new Error(
+    `SNAKE.ASM derleme hatası: ${compiledSnake.errors
+      .map((e) => `L${e.line}: ${e.message}`)
+      .join('; ')}`
+  );
+}
+
+export const SNAKE_COMPILED = compiledSnake;
+
+export const PROGRAM_SNAKE_GAME: PresetProgram = {
+  id: 'snake-game',
+  name: '16. Yılan Oyunu (SNAKE.ASM)',
+  description:
+    '4 KB Mini-FS diskten çalışan tam oynanabilir 8-Bit Yılan Oyunu! W/A/S/D ile oyna, PRNG elma, 7-Segment skor, Buzzer SFX, DMA temizlik ve HISCORE.DAT kalıcı rekor.',
+  codeOffset: 0x0000,
+  codeBytes: Array.from(compiledSnake.bytes.slice(0, compiledSnake.endAddress)),
+  dataInitializer: [],
+  disassemblyEnd: compiledSnake.endAddress,
+};

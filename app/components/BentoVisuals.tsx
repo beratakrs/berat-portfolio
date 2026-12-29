@@ -403,6 +403,96 @@ function DevTreeVisual() {
   )
 }
 
+function Mc816Visual() {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#091117]">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_0%,rgba(22,86,102,0.42),transparent_70%),radial-gradient(circle_at_24%_68%,rgba(224,173,39,0.16),transparent_55%)]" />
+      <svg viewBox="0 0 400 250" className="h-full w-full" aria-hidden="true">
+        <defs>
+          <pattern id="mc816Grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M20 0H0V20" fill="none" stroke="rgba(255,255,255,0.035)" strokeWidth="1" />
+          </pattern>
+        </defs>
+        <rect width="400" height="250" fill="url(#mc816Grid)" />
+
+        {/* System Bus Traces (Address / Data / Control) */}
+        <path d="M168 92 H242 M168 112 H242 M168 132 H242" stroke="#e0ad27" strokeOpacity="0.65" strokeWidth="1.6" />
+        <path d="M126 160 V192 H276 V162" fill="none" stroke="#38bdf8" strokeOpacity="0.45" strokeWidth="1.4" />
+        <path d="M294 112 H356" stroke="#34d399" strokeOpacity="0.55" strokeWidth="1.4" />
+        <circle cx="205" cy="92" r="2.8" fill="#e0ad27" />
+        <circle cx="222" cy="112" r="2.8" fill="#38bdf8" />
+        <circle cx="190" cy="132" r="2.8" fill="#34d399" />
+
+        {/* CPU Package */}
+        <rect x="44" y="64" width="124" height="96" rx="10" fill="#0d1b22" stroke="#e0ad27" strokeOpacity="0.82" strokeWidth="1.5" />
+        {/* CPU Pins */}
+        {[78, 96, 114, 132, 148].map((py) => (
+          <g key={py}>
+            <line x1="36" y1={py} x2="44" y2={py} stroke="#e0ad27" strokeOpacity="0.55" strokeWidth="2" />
+            <line x1="168" y1={py} x2="174" y2={py} stroke="#e0ad27" strokeOpacity="0.55" strokeWidth="2" />
+          </g>
+        ))}
+        <text x="58" y="88" fill="#e0ad27" fontSize="10" fontFamily="monospace" fontWeight="700">
+          MC-816 CPU
+        </text>
+        <rect x="58" y="98" width="44" height="20" rx="4" fill="rgba(224,173,39,0.12)" stroke="rgba(224,173,39,0.4)" strokeWidth="1" />
+        <text x="68" y="111" fill="#f4f4f6" fontSize="8.5" fontFamily="monospace">
+          ALU
+        </text>
+        <rect x="110" y="98" width="44" height="20" rx="4" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.4)" strokeWidth="1" />
+        <text x="118" y="111" fill="#cbd5e1" fontSize="8.5" fontFamily="monospace">
+          PIPE
+        </text>
+        <rect x="58" y="126" width="96" height="20" rx="4" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
+        <text x="66" y="139" fill="#94a3b8" fontSize="8" fontFamily="monospace">
+          R0..R3 · PC · SP
+        </text>
+
+        {/* RAM + L1 Cache */}
+        <rect x="242" y="54" width="114" height="44" rx="7" fill="#0c1a1f" stroke="rgba(56,189,248,0.45)" strokeWidth="1.2" />
+        <text x="254" y="73" fill="#38bdf8" fontSize="9" fontFamily="monospace" fontWeight="600">
+          1 KB RAM · L1
+        </text>
+        <text x="254" y="87" fill="#94a3b8" fontSize="7.5" fontFamily="monospace">
+          MMU · DMA · IRQ
+        </text>
+
+        {/* GPU / Micro-OS Monitor Block */}
+        <rect x="242" y="110" width="114" height="52" rx="7" fill="#0c1a1f" stroke="rgba(52,211,153,0.45)" strokeWidth="1.2" />
+        <text x="254" y="129" fill="#34d399" fontSize="9" fontFamily="monospace" fontWeight="600">
+          16×16 GPU
+        </text>
+        <text x="254" y="143" fill="#94a3b8" fontSize="7.5" fontFamily="monospace">
+          MICRO-OS · VRAM
+        </text>
+        {/* Tiny pixel matrix accent */}
+        {[0, 1, 2, 3].map((c) => (
+          <rect
+            key={c}
+            x={320 + c * 7}
+            y={122}
+            width="5"
+            height="5"
+            rx="1"
+            fill={c % 2 === 0 ? '#34d399' : '#e0ad27'}
+            fillOpacity={c === 1 ? 0.9 : 0.45}
+          />
+        ))}
+
+        {/* ROM / Disk Pill */}
+        <rect x="44" y="178" width="106" height="28" rx="6" fill="#0c1a1f" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
+        <text x="55" y="195" fill="#cbd5e1" fontSize="8" fontFamily="monospace">
+          BIOS ROM · 4KB DISK
+        </text>
+
+        <text x="24" y="232" fill="#e0ad27" fillOpacity="0.88" fontSize="10" fontFamily="monospace">
+          MC-816 · 8-BIT CPU · ASSEMBLY · MICRO-OS
+        </text>
+      </svg>
+    </div>
+  )
+}
+
 export function ProjectVisual({
   projectId,
   visualType,
@@ -427,6 +517,8 @@ export function ProjectVisual({
   }
 
   switch (projectId) {
+    case 'mc-816':
+      return <Mc816Visual />
     case 'devtree':
       return <DevTreeVisual />
     case '3d-engine':

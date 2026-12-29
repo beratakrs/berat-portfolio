@@ -1,0 +1,42 @@
+{
+  "title": "MC-816 — İnteraktif Mini Bilgisayar Simülatörü",
+  "order": 2,
+  "category": "Eğitim",
+  "year": "2026",
+  "role": "Sistem Mimarisi & Emülatör Geliştiricisi",
+  "summary": "8-bit CPU, 16-bit adres yolu, 3 aşamalı pipeline, L1 cache, MMU, DMA, kesme denetleyicisi, canlı Assembly derleyici, 16x16 GPU ve çalışan Micro-OS masaüstü ortamına sahip interaktif sanal bilgisayar.",
+  "stack": [
+    "TypeScript",
+    "React",
+    "Next.js",
+    "Tailwind CSS",
+    "Assembly & ISA",
+    "Computer Architecture",
+    "Web Audio API"
+  ],
+  "highlightMetric": "Tam Yığın Emülatör · Micro-OS",
+  "visualType": "topography",
+  "imageAlt": "MC-816 interaktif mini bilgisayar anakartı, CPU, RAM, GPU ve veri yolu simülasyonu",
+  "featured": true,
+  "bentoSpan": "md:col-span-3 lg:col-span-4 lg:row-span-1",
+  "client": "Bilgisayar Mimarisi & Sistem Programlama",
+  "problem": "CPU fetch-decode-execute döngüsü, veri/adres yolları, bellek haritalı G/Ç (MMIO), kesmeler (IRQ), önbellek (L1 Cache) ve bir işletim sisteminin donanım üzerinde nasıl ayağa kalktığı ders kitaplarında birbirinden kopuk kalıyordu.",
+  "architecture": "Özel bir 8-bit/16-bit komut seti (ISA), canlı Assembly derleyicisi, 3 aşamalı pipeline, L1 önbellek, MMU, DMA denetleyicisi, UART seri terminali, 4 KB dosya sistemli sanal disk, 16x16 VRAM GPU, Web Audio ses çipi ve üzerinde çalışan Micro-OS + Snake oyunu tek bir etkileşimli anakart tuvalinde birleştirildi.",
+  "outcome": "Ziyaretçiler doğrudan tarayıcıda Assembly kodu yazıp derleyebilir, saat döngülerini adım adım izleyebilir, BIOS'tan Micro-OS'i boot edip GUI masaüstünü açabilir ve donanım seviyesinde Snake çalıştırabilir.",
+  "metrics": [
+    {
+      "value": "8-bit / 16-bit",
+      "label": "CPU, ALU, 3 aşamalı pipeline ve adres yolu"
+    },
+    {
+      "value": "Assembly + OS",
+      "label": "Canlı assembler, BIOS boot ve Micro-OS GUI"
+    },
+    {
+      "value": "L1 · MMU · DMA",
+      "label": "Önbellek, kesme denetleyicisi, UART ve 16x16 GPU"
+    }
+  ],
+  "repoLabel": "MC-816 · Virtual Computer",
+  "demoSlug": "mc-816"
+}

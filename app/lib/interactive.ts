@@ -13,6 +13,20 @@ export interface InteractiveDemo {
 
 export const INTERACTIVE_DEMOS: InteractiveDemo[] = [
   {
+    slug: 'mc-816',
+    projectId: 'mc-816',
+    title: 'MC-816 — İnteraktif Mini Bilgisayar Simülatörü',
+    titleEn: 'MC-816 — Interactive Micro-Computer Simulator',
+    kicker: 'İnteraktif · 8-Bit CPU · Assembly & Micro-OS',
+    kickerEn: 'Interactive · 8-Bit CPU · Assembly & Micro-OS',
+    caption:
+      'Anakart üzerindeki CPU, RAM, ROM, L1 Cache, MMU, DMA ve GPU bloklarına tıklayıp inceleyin; sağ panelden kendi Assembly kodunuzu yazıp Ctrl+Enter ile derleyin veya BIOS’tan Micro-OS’i boot edip harici monitörde GPU/GUI masaüstünü ve Snake oyununu çalıştırın.',
+    captionEn:
+      'Inspect CPU, RAM, ROM, L1 Cache, MMU, DMA, and GPU blocks live on the motherboard; write and assemble your own Assembly code with Ctrl+Enter, or boot Micro-OS from BIOS to launch the external GPU monitor, GUI desktop, and Snake.',
+    embedUrl: '/demos/mc-816',
+    room: 'projects',
+  },
+  {
     slug: 'devtree',
     projectId: 'devtree',
     title: 'DevTree — Beyond Vibecoding',

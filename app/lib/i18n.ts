@@ -34,8 +34,8 @@ export const UI_COPY = {
           label: 'Bilgisayar Mühendisliği · %100 İngilizce',
         },
         {
-          value: '10 Proje',
-          label: 'Web, 3D WebGL, CFD, optik, finans, veri analitiği ve yapay zekâ',
+          value: '11 Proje',
+          label: 'Web, CPU mimarisi, 3D WebGL, CFD, optik, finans ve yapay zekâ',
         },
         {
           value: 'Full-stack',
@@ -242,8 +242,8 @@ export const UI_COPY = {
           label: 'Computer Engineering · 100% English',
         },
         {
-          value: '10 Projects',
-          label: 'Focused on web, 3D WebGL, CFD, optics, finance, analytics, and AI',
+          value: '11 Projects',
+          label: 'Focused on web, CPU architecture, 3D WebGL, CFD, optics, and AI',
         },
         {
           value: 'Full-stack',
@@ -437,6 +437,27 @@ type ProjectTranslation = Partial<
 >
 
 const PROJECT_TRANSLATIONS_EN: Record<string, ProjectTranslation> = {
+  'mc-816': {
+    title: 'MC-816 — Interactive Micro-Computer Simulator',
+    role: 'Systems Architecture & Emulator Developer',
+    summary:
+      'Interactive virtual computer featuring an 8-bit CPU, 16-bit address bus, 3-stage pipeline, L1 cache, MMU, DMA, interrupt controller, live Assembly compiler, 16x16 GPU, and a working Micro-OS desktop.',
+    highlightMetric: 'Full-Stack Emulator · Micro-OS',
+    imageAlt:
+      'MC-816 interactive micro-computer motherboard, CPU, RAM, GPU, and system bus simulation',
+    client: 'Computer Architecture & Systems Programming',
+    problem:
+      'CPU fetch-decode-execute cycles, system buses, MMIO, hardware interrupts, L1 caching, and how an operating system boots on bare hardware often feel disconnected in textbooks.',
+    architecture:
+      'Combined a custom 8-bit/16-bit ISA, live Assembler, 3-stage pipeline, L1 cache, MMU, DMA controller, UART serial terminal, 4 KB virtual disk filesystem, 16x16 VRAM GPU, Web Audio chip, and Micro-OS + Snake on one interactive motherboard canvas.',
+    outcome:
+      'Visitors can write and assemble custom Assembly code directly in the browser, step through clock cycles, boot Micro-OS from BIOS, open the GUI desktop, and play Snake on the virtual GPU.',
+    metrics: [
+      { value: '8-bit / 16-bit', label: 'CPU, ALU, 3-stage pipeline & address bus' },
+      { value: 'Assembly + OS', label: 'Live assembler, BIOS boot & Micro-OS GUI' },
+      { value: 'L1 · MMU · DMA', label: 'Cache, IRQ controller, UART & 16x16 GPU' },
+    ],
+  },
   ototeshis: {
     title: 'ototeshis.com.tr',
     role: 'Founding Developer',
