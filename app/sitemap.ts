@@ -3,7 +3,9 @@ import { getBlogPosts } from 'app/blog/utils'
 import { INTERACTIVE_DEMOS } from 'app/lib/interactive'
 
 export const baseUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://beratakarsu.vercel.app'
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.URL ||
+  'https://beratakarsu.netlify.app'
 ).replace(/\/$/, '')
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

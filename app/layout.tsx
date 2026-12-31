@@ -1,8 +1,6 @@
 import './global.css'
 import type { Metadata } from 'next'
 import { Anton, Fraunces, Inter, JetBrains_Mono, Lora } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/react'
-import { SpeedInsights } from '@vercel/speed-insights/next'
 import { SiteShell } from './components/site-shell'
 import { getSearchIndex } from './lib/search-index'
 import { baseUrl } from './sitemap'
@@ -138,8 +136,6 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
         <SiteShell searchIndex={searchIndex}>{children}</SiteShell>
-        <Analytics />
-        <SpeedInsights />
       </body>
     </html>
   )
