@@ -34,7 +34,7 @@ export const UI_COPY = {
           label: 'Bilgisayar Mühendisliği · %100 İngilizce',
         },
         {
-          value: '11 Proje',
+          value: '12 Proje',
           label: 'Web, CPU mimarisi, 3D WebGL, CFD, optik, finans ve yapay zekâ',
         },
         {
@@ -242,7 +242,7 @@ export const UI_COPY = {
           label: 'Computer Engineering · 100% English',
         },
         {
-          value: '11 Projects',
+          value: '12 Projects',
           label: 'Focused on web, CPU architecture, 3D WebGL, CFD, optics, and AI',
         },
         {
@@ -437,6 +437,27 @@ type ProjectTranslation = Partial<
 >
 
 const PROJECT_TRANSLATIONS_EN: Record<string, ProjectTranslation> = {
+  'pdf-studio': {
+    title: 'PDF Studio — Local PDF Builder & Merger',
+    role: 'Full-stack & Client-Side Developer',
+    summary:
+      'Privacy-first PDF studio running 100% in the browser with zero uploads — merge PDF, JPG, PNG, WebP, and iPhone HEIC files with drag-and-drop reordering, cropping, document scan filters, compression, and page numbering.',
+    highlightMetric: '100% Client-Side · Zero Upload',
+    imageAlt:
+      'Privacy-first local PDF merger, page reorder grid, and document crop interface',
+    client: 'Personal Productivity & Privacy-First Web Tool',
+    problem:
+      'Online PDF tools upload sensitive documents (IDs, contracts, study notes) to remote servers and impose file size or daily usage limits.',
+    architecture:
+      'Combined pdf-lib, a locally bundled pdf.js worker, heic2any, and an HTML5 Canvas image pipeline entirely on the client. Added @dnd-kit touch/desktop reordering, freeform crop, document scan filters, A4/margin/compression profiles, and live size estimation.',
+    outcome:
+      'Users can merge, crop, filter, compress, and export multi-page PDFs — including iPhone HEIC photos — in seconds without a single byte leaving their device.',
+    metrics: [
+      { value: '100% Local', label: 'Files never leave your browser' },
+      { value: 'PDF + HEIC', label: 'PDF, JPG, PNG, WebP & iPhone HEIC support' },
+      { value: 'Crop & Scan', label: 'Drag-and-drop reorder, filters & compression' },
+    ],
+  },
   'mc-816': {
     title: 'MC-816 — Interactive Micro-Computer Simulator',
     role: 'Systems Architecture & Emulator Developer',

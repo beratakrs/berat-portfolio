@@ -1,0 +1,42 @@
+{
+  "title": "PDF Aracı — Yerel PDF Oluşturucu & Birleştirici",
+  "order": 2,
+  "category": "Web Platformu",
+  "year": "2026",
+  "role": "Full-stack & İstemci Tarafı Geliştirici",
+  "summary": "PDF, JPG, PNG, WebP ve iPhone HEIC dosyalarını sunucuya yüklemeden %100 tarayıcıda birleştiren, sürükle-bırak sıralama, kırpma, belge tarayıcı filtresi, sıkıştırma ve sayfa numaralandırma sunan gizlilik odaklı PDF stüdyosu.",
+  "stack": [
+    "TypeScript",
+    "React",
+    "pdf-lib",
+    "pdf.js",
+    "@dnd-kit",
+    "heic2any",
+    "HTML5 Canvas"
+  ],
+  "highlightMetric": "%100 Tarayıcıda · Sıfır Sunucu",
+  "visualType": "datastream",
+  "imageAlt": "Gizlilik odaklı yerel PDF birleştirici, sayfa sıralama ve belge düzenleyici arayüzü",
+  "featured": true,
+  "bentoSpan": "md:col-span-3 lg:col-span-4 lg:row-span-1",
+  "client": "Kişisel Üretkenlik & Gizlilik Odaklı Web Aracı",
+  "problem": "Çevrimiçi PDF birleştirme ve düzenleme siteleri hassas belgeleri (kimlik, sözleşme, ders notu) uzak sunuculara yüklüyor, dosya boyutu veya günlük işlem sınırı koyuyordu.",
+  "architecture": "pdf-lib, yerel bundled pdf.js worker, heic2any ve HTML5 Canvas görüntü işleme boru hattı tamamen istemci tarafında birleştirildi. @dnd-kit ile masaüstü/mobil dokunmatik sürükle-bırak sıralama, serbest kırpma, siyah-beyaz/kontrast belge filtreleri, A4/kenar boşluğu/sıkıştırma profilleri ve canlı boyut tahmini eklendi.",
+  "outcome": "Tek satır sunucu isteği olmadan iPhone HEIC fotoğraflarından çok sayfalı PDF'lere kadar tüm belgeler saniyeler içinde birleştirilip, düzenlenip, sıkıştırılarak yerel olarak indirilebiliyor.",
+  "metrics": [
+    {
+      "value": "%100 Yerel",
+      "label": "Dosyalar cihazınızdan dışarı çıkmaz"
+    },
+    {
+      "value": "PDF + HEIC",
+      "label": "PDF, JPG, PNG, WebP ve iPhone HEIC desteği"
+    },
+    {
+      "value": "Kırp & Tara",
+      "label": "Sürükle-bırak sıralama, belge filtresi ve sıkıştırma"
+    }
+  ],
+  "repoLabel": "PDF Studio · Client-Side",
+  "demoSlug": "pdf-studio"
+}

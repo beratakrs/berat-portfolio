@@ -13,6 +13,20 @@ export interface InteractiveDemo {
 
 export const INTERACTIVE_DEMOS: InteractiveDemo[] = [
   {
+    slug: 'pdf-studio',
+    projectId: 'pdf-studio',
+    title: 'PDF Aracı — Yerel PDF Oluşturucu & Birleştirici',
+    titleEn: 'PDF Studio — Local PDF Builder & Merger',
+    kicker: 'İnteraktif · %100 Tarayıcıda · Sıfır Sunucu',
+    kickerEn: 'Interactive · 100% Client-Side · Zero Upload',
+    caption:
+      'PDF, JPG, PNG, WebP veya iPhone HEIC dosyalarınızı sürükleyip bırakın; sayfaları yeniden sıralayın, kırpın, döndürün, belge tarayıcı filtresi ve sıkıştırma uygulayıp sayfa numarası ekleyin. Hiçbir dosyanız sunucuya gönderilmez — tüm işlem tarayıcınızda yapılır.',
+    captionEn:
+      'Drop PDF, JPG, PNG, WebP, or iPhone HEIC files to reorder pages with drag-and-drop, crop, rotate, apply document scan filters, compress, and add page numbers. Zero uploads — everything runs 100% locally in your browser.',
+    embedUrl: '/demos/pdf-studio',
+    room: 'projects',
+  },
+  {
     slug: 'mc-816',
     projectId: 'mc-816',
     title: 'MC-816 — İnteraktif Mini Bilgisayar Simülatörü',

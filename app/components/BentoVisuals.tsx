@@ -403,6 +403,69 @@ function DevTreeVisual() {
   )
 }
 
+function PdfStudioVisual() {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#0a0d12]">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_0%,rgba(59,130,246,0.22),transparent_70%),radial-gradient(circle_at_78%_72%,rgba(224,173,39,0.14),transparent_55%)]" />
+      <svg viewBox="0 0 400 250" className="h-full w-full" aria-hidden="true">
+        <defs>
+          <pattern id="pdfGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+            <path d="M22 0H0V22" fill="none" stroke="rgba(255,255,255,0.035)" strokeWidth="1" />
+          </pattern>
+        </defs>
+        <rect width="400" height="250" fill="url(#pdfGrid)" />
+
+        {/* Page Card 1 */}
+        <g transform="translate(46 46)">
+          <rect width="84" height="114" rx="8" fill="#12161f" stroke="rgba(255,255,255,0.14)" strokeWidth="1.2" />
+          <rect x="12" y="14" width="38" height="6" rx="3" fill="#e2e8f0" fillOpacity="0.8" />
+          <rect x="12" y="28" width="60" height="4" rx="2" fill="#64748b" fillOpacity="0.65" />
+          <rect x="12" y="38" width="52" height="4" rx="2" fill="#64748b" fillOpacity="0.55" />
+          <rect x="12" y="54" width="60" height="36" rx="4" fill="rgba(59,130,246,0.12)" stroke="rgba(59,130,246,0.35)" strokeWidth="1" />
+          <text x="12" y="104" fill="#94a3b8" fontSize="8" fontFamily="monospace">01 · A4</text>
+        </g>
+
+        {/* Active Dragged / Cropped Page Card 2 */}
+        <g transform="translate(154 34)">
+          <rect width="92" height="124" rx="9" fill="#141b26" stroke="#e0ad27" strokeOpacity="0.85" strokeWidth="1.6" />
+          {/* Crop corner brackets */}
+          <path d="M12 24 V16 H20 M80 24 V16 H72 M12 88 V96 H20 M80 88 V96 H72" fill="none" stroke="#e0ad27" strokeWidth="1.5" />
+          <rect x="20" y="24" width="52" height="64" rx="3" fill="rgba(224,173,39,0.08)" stroke="rgba(224,173,39,0.35)" strokeDasharray="3 3" strokeWidth="1" />
+          <rect x="28" y="36" width="36" height="5" rx="2" fill="#f4f4f6" fillOpacity="0.85" />
+          <rect x="28" y="48" width="30" height="4" rx="2" fill="#cbd5e1" fillOpacity="0.55" />
+          <rect x="28" y="58" width="34" height="4" rx="2" fill="#cbd5e1" fillOpacity="0.45" />
+          <text x="14" y="113" fill="#e0ad27" fontSize="8.5" fontFamily="monospace" fontWeight="700">02 · CROP</text>
+        </g>
+
+        {/* Page Card 3 */}
+        <g transform="translate(270 46)">
+          <rect width="84" height="114" rx="8" fill="#12161f" stroke="rgba(255,255,255,0.14)" strokeWidth="1.2" />
+          <rect x="12" y="16" width="60" height="44" rx="4" fill="rgba(16,185,129,0.1)" stroke="rgba(16,185,129,0.35)" strokeWidth="1" />
+          <circle cx="28" cy="34" r="5" fill="#34d399" fillOpacity="0.6" />
+          <path d="M16 54 L34 38 L48 48 L58 40 L68 54 Z" fill="#34d399" fillOpacity="0.3" />
+          <rect x="12" y="72" width="54" height="4" rx="2" fill="#64748b" fillOpacity="0.6" />
+          <rect x="12" y="82" width="42" height="4" rx="2" fill="#64748b" fillOpacity="0.45" />
+          <text x="12" y="104" fill="#94a3b8" fontSize="8" fontFamily="monospace">03 · HEIC</text>
+        </g>
+
+        {/* Merge flow arrows */}
+        <path d="M134 102 H149 M250 102 H265" stroke="#e0ad27" strokeOpacity="0.7" strokeWidth="1.5" strokeDasharray="3 2" />
+
+        {/* Local Privacy Pill */}
+        <rect x="46" y="176" width="166" height="24" rx="6" fill="rgba(16,185,129,0.09)" stroke="rgba(16,185,129,0.35)" strokeWidth="1" />
+        <circle cx="58" cy="188" r="3" fill="#10b981" />
+        <text x="68" y="191" fill="#a7f3d0" fontSize="8.5" fontFamily="monospace">
+          100% LOCAL · ZERO UPLOAD
+        </text>
+
+        <text x="24" y="232" fill="#e0ad27" fillOpacity="0.88" fontSize="10" fontFamily="monospace">
+          PDF STUDIO · MERGE · CROP · FILTER · COMPRESS
+        </text>
+      </svg>
+    </div>
+  )
+}
+
 function Mc816Visual() {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#091117]">
@@ -517,6 +580,8 @@ export function ProjectVisual({
   }
 
   switch (projectId) {
+    case 'pdf-studio':
+      return <PdfStudioVisual />
     case 'mc-816':
       return <Mc816Visual />
     case 'devtree':
