@@ -403,6 +403,89 @@ function DevTreeVisual() {
   )
 }
 
+function NeuralNetworkVisual() {
+  const layers = [
+    { x: 64, ys: [74, 124, 174] },
+    { x: 156, ys: [52, 98, 144, 190] },
+    { x: 248, ys: [58, 108, 158, 192] },
+    { x: 336, ys: [94, 154] },
+  ]
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#04060a]">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_45%,rgba(116,212,228,0.2),transparent_70%),radial-gradient(circle_at_76%_30%,rgba(224,173,39,0.16),transparent_55%)]" />
+      <svg viewBox="0 0 400 250" className="h-full w-full" aria-hidden="true">
+        <defs>
+          <pattern id="nnGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M24 0H0V24" fill="none" stroke="rgba(255,255,255,0.03)" strokeWidth="1" />
+          </pattern>
+        </defs>
+        <rect width="400" height="250" fill="url(#nnGrid)" />
+
+        {/* Subtle orbital ring */}
+        <ellipse cx="200" cy="124" rx="154" ry="86" fill="none" stroke="rgba(116,212,228,0.12)" strokeDasharray="3 5" strokeWidth="1" />
+
+        {/* Curved synapse filaments */}
+        {layers.slice(0, -1).map((layer, lIdx) => {
+          const next = layers[lIdx + 1]
+          return layer.ys.map((y1, i) =>
+            next.ys.map((y2, j) => {
+              const hot = (lIdx === 0 && i === 1 && j === 1) || (lIdx === 1 && i === 1 && j === 1) || (lIdx === 2 && i === 1 && j === 0)
+              const mx = (layer.x + next.x) / 2
+              return (
+                <path
+                  key={`${lIdx}-${i}-${j}`}
+                  d={`M ${layer.x} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${next.x} ${y2}`}
+                  fill="none"
+                  stroke={hot ? '#e0ad27' : '#74d4e4'}
+                  strokeOpacity={hot ? 0.85 : 0.2}
+                  strokeWidth={hot ? 1.8 : 0.9}
+                />
+              )
+            })
+          )
+        })}
+
+        {/* Travelling pulse dots */}
+        <circle cx="110" cy="108" r="2.8" fill="#e0ad27" />
+        <circle cx="202" cy="103" r="3" fill="#74d4e4" />
+        <circle cx="292" cy="100" r="2.8" fill="#e0ad27" />
+
+        {/* Neuron nodes */}
+        {layers.map((layer, lIdx) =>
+          layer.ys.map((y, idx) => {
+            const active = (lIdx === 1 && idx === 1) || (lIdx === 2 && idx === 1) || (lIdx === 3 && idx === 0)
+            return (
+              <g key={`n-${lIdx}-${idx}`}>
+                {active && (
+                  <circle cx={layer.x} cy={y} r="11" fill="rgba(224,173,39,0.16)" />
+                )}
+                <circle
+                  cx={layer.x}
+                  cy={y}
+                  r={active ? 6.2 : 4.8}
+                  fill={active ? '#0d1b22' : '#081018'}
+                  stroke={active ? '#e0ad27' : '#74d4e4'}
+                  strokeWidth={active ? 1.8 : 1.2}
+                />
+                <circle
+                  cx={layer.x}
+                  cy={y}
+                  r={active ? 2.4 : 1.6}
+                  fill={active ? '#e0ad27' : '#74d4e4'}
+                />
+              </g>
+            )
+          })
+        )}
+
+        <text x="24" y="232" fill="#74d4e4" fillOpacity="0.9" fontSize="10" fontFamily="monospace">
+          NEURAL NETWORK · 3D GLSL · LIVE BACKPROP
+        </text>
+      </svg>
+    </div>
+  )
+}
+
 function PdfStudioVisual() {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#0a0d12]">
@@ -580,6 +663,8 @@ export function ProjectVisual({
   }
 
   switch (projectId) {
+    case 'neural-network':
+      return <NeuralNetworkVisual />
     case 'pdf-studio':
       return <PdfStudioVisual />
     case 'mc-816':

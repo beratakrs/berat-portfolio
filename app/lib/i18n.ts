@@ -34,8 +34,8 @@ export const UI_COPY = {
           label: 'Bilgisayar Mühendisliği · %100 İngilizce',
         },
         {
-          value: '12 Proje',
-          label: 'Web, CPU mimarisi, 3D WebGL, CFD, optik, finans ve yapay zekâ',
+          value: '13 Proje',
+          label: 'Web, yapay zekâ, CPU mimarisi, 3D WebGL, CFD, optik ve finans',
         },
         {
           value: 'Full-stack',
@@ -242,8 +242,8 @@ export const UI_COPY = {
           label: 'Computer Engineering · 100% English',
         },
         {
-          value: '12 Projects',
-          label: 'Focused on web, CPU architecture, 3D WebGL, CFD, optics, and AI',
+          value: '13 Projects',
+          label: 'Focused on web, AI, CPU architecture, 3D WebGL, CFD, and optics',
         },
         {
           value: 'Full-stack',
@@ -437,6 +437,27 @@ type ProjectTranslation = Partial<
 >
 
 const PROJECT_TRANSLATIONS_EN: Record<string, ProjectTranslation> = {
+  'neural-network': {
+    title: '3D Neural Network Visualizer',
+    role: '3D WebGL & AI Developer',
+    summary:
+      'Interactive 3D neural network laboratory rendering forward passes, backpropagation, activation pulses, and live decision boundaries in real time with custom GLSL shaders.',
+    highlightMetric: 'Real-Time 3D WebGL · GLSL',
+    imageAlt:
+      '3D neural network visualization with curved synapse filaments, glowing neurons, and activation pulses',
+    client: 'Deep Learning & 3D Data Visualization',
+    problem:
+      'Weight updates, gradient flow, layer activations, and evolving decision boundaries often remain abstract when studied only through matrix equations.',
+    architecture:
+      'Combined a custom TypeScript neural engine (XOR, Spiral, Circles, and interactive grid drawing datasets), a Zustand simulation bridge, custom GLSL neuron/synapse/pulse shaders, a live decision boundary canvas, loss chart, and clickable neuron inspector in one 3D FUI.',
+    outcome:
+      'Visitors can tweak layer architecture, activation functions, and learning rate on the fly, step through or play live training, and click any 3D neuron to inspect its weights and gradients.',
+    metrics: [
+      { value: '3D GLSL', label: 'Custom neuron, synapse & pulse shaders' },
+      { value: 'Live Backprop', label: 'Real-time training on XOR, Spiral, Circles & draw pad' },
+      { value: 'FUI Telemetry', label: 'Decision boundary map, loss curve & neuron inspector' },
+    ],
+  },
   'pdf-studio': {
     title: 'PDF Studio — Local PDF Builder & Merger',
     role: 'Full-stack & Client-Side Developer',

@@ -1,0 +1,49 @@
+/* Precision hairline range slider */
+.neural-net-root input[type='range'].fui-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.22);
+  outline: none;
+  cursor: pointer;
+}
+
+.neural-net-root input[type='range'].fui-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 7px;
+  height: 7px;
+  background: #74d4e4;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.neural-net-root input[type='range'].fui-slider::-moz-range-thumb {
+  width: 7px;
+  height: 7px;
+  background: #74d4e4;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+/* Outlined editorial background watermark */
+.neural-net-root .fui-outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.055);
+}
+
+/* Minimal hairline scrollbar */
+.neural-net-root ::-webkit-scrollbar {
+  width: 2px;
+  height: 2px;
+}
+
+.neural-net-root ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.neural-net-root ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+}

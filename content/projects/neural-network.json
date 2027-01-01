@@ -1,0 +1,42 @@
+{
+  "title": "3D Yapay Sinir Ağı Görselleştirici",
+  "order": 2,
+  "category": "Yapay Zeka",
+  "year": "2026",
+  "role": "3D WebGL & Yapay Zekâ Geliştiricisi",
+  "summary": "İleri yayılım (forward pass), geri yayılım (backpropagation), aktivasyon darbe akışları ve karar sınırlarını özel GLSL shader'larla gerçek zamanlı 3D uzayda canlandıran etkileşimli yapay sinir ağı laboratuvarı.",
+  "stack": [
+    "Three.js",
+    "GLSL Shaders",
+    "TypeScript",
+    "Next.js",
+    "Zustand",
+    "Neural Engine",
+    "Backpropagation"
+  ],
+  "highlightMetric": "Gerçek Zamanlı 3D WebGL · GLSL",
+  "visualType": "topography",
+  "imageAlt": "3D uzayda nöronlar, kavisli sinaps filamentleri ve aktivasyon darbeleriyle yapay sinir ağı görselleştirmesi",
+  "featured": true,
+  "bentoSpan": "md:col-span-3 lg:col-span-4 lg:row-span-1",
+  "client": "Derin Öğrenme & 3D Veri Görselleştirme",
+  "problem": "Yapay sinir ağlarındaki ağırlık güncellemeleri, gradyan akışı, katman aktivasyonları ve karar sınırlarının nasıl şekillendiği yalnızca matris denklemleriyle soyut kalıyordu.",
+  "architecture": "Sıfırdan yazılmış TypeScript sinir ağı motoru (XOR, Spiral, Daireler ve ızgara çizim veri setleri), Zustand simülasyon köprüsü, özel GLSL nöron/sinaps/darbe shader katmanları, canlı karar sınırı haritası, kayıp grafiği ve tıklanabilir nöron denetçisi tek bir 3D FUI arayüzünde birleştirildi.",
+  "outcome": "Kullanıcılar katman ve nöron sayılarını, aktivasyon fonksiyonlarını ve öğrenme oranını anlık değiştirip eğitimi adım adım veya canlı izleyebilir; nöronlara tıklayıp ağırlık ve gradyanları doğrudan 3D sahnede inceleyebilir.",
+  "metrics": [
+    {
+      "value": "3D GLSL",
+      "label": "Özel nöron, sinaps ve aktivasyon darbe shader'ları"
+    },
+    {
+      "value": "Canlı Eğitim",
+      "label": "XOR, Spiral, Circles & çizim pad'i ile gerçek zamanlı backprop"
+    },
+    {
+      "value": "FUI Telemetri",
+      "label": "Karar sınırı haritası, loss grafiği ve nöron denetçisi"
+    }
+  ],
+  "repoLabel": "Neural Network · 3D WebGL",
+  "demoSlug": "neural-network"
+}

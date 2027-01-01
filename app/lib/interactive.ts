@@ -13,6 +13,20 @@ export interface InteractiveDemo {
 
 export const INTERACTIVE_DEMOS: InteractiveDemo[] = [
   {
+    slug: 'neural-network',
+    projectId: 'neural-network',
+    title: '3D Yapay Sinir Ağı Görselleştirici',
+    titleEn: '3D Neural Network Visualizer',
+    kicker: 'İnteraktif · Three.js GLSL · Canlı Backprop',
+    kickerEn: 'Interactive · Three.js GLSL · Live Backprop',
+    caption:
+      '3D sahneyi döndürüp yakınlaştırın; XOR, Spiral, Daireler veya çizim pad’i veri setlerini seçip katman mimarisini, aktivasyon fonksiyonunu ve öğrenme hızını değiştirin. İleri/geri yayılım darbelerini, canlı karar sınırını, loss grafiğini ve herhangi bir nöronun ağırlıklarını gerçek zamanlı inceleyin.',
+    captionEn:
+      'Orbit and zoom the 3D filament network; pick XOR, Spiral, Circles, or the drawing pad dataset and tune layer architecture, activation functions, and learning rate. Watch forward/backward pulses, live decision boundaries, loss curves, and per-neuron weights in real time.',
+    embedUrl: '/demos/neural-network',
+    room: 'projects',
+  },
+  {
     slug: 'pdf-studio',
     projectId: 'pdf-studio',
     title: 'PDF Aracı — Yerel PDF Oluşturucu & Birleştirici',
