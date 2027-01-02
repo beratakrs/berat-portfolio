@@ -3,7 +3,9 @@ import {
   NeuralEngine,
   SCALE_PRESETS,
   generateDataset,
+  splitDatasetSamples,
   type ActivationType,
+  type DataSample,
   type Dataset,
   type DatasetId,
   type DominantPathResult,
@@ -11,6 +13,7 @@ import {
   type NetworkSnapshot,
   type OptimizerType,
   type ScalePresetId,
+  type SynapseLensMode,
 } from 'app/components/neural-network/engine';
 import type { SceneController } from 'app/components/neural-network/scene';
 import { useSimStore, type LossHistoryPoint } from './useSimStore';
@@ -29,6 +32,8 @@ export class SimulationBridge {
   private scene: SceneController;
   private engine: NeuralEngine;
   private dataset: Dataset;
+  private trainSamples: DataSample[] = [];
+  private valSamples: DataSample[] = [];
 
   private isPlaying = true;
   private datasetId: DatasetId = 'circles';
@@ -37,6 +42,11 @@ export class SimulationBridge {
   private hiddenActivation: ActivationType = 'tanh';
   private optimizer: OptimizerType = 'adam';
   private dropoutRate = 0;
+  private residualConnections = false;
+  private manifoldEnabled = false;
+  private manifoldGridBuffer: Float32Array;
+  private l2Regularization = 0.0001;
+  private noiseLevel = 0.06;
   private layerSpread = 1.0;
   private learningRate = 0.018;
   private epochsPerSecond = 10;
@@ -59,7 +69,10 @@ export class SimulationBridge {
 
   constructor(scene: SceneController) {
     this.scene = scene;
-    this.dataset = generateDataset(this.datasetId);
+    const mRes = scene.getManifoldResolution();
+    this.manifoldGridBuffer = new Float32Array(mRes * mRes);
+    this.dataset = generateDataset(this.datasetId, undefined, this.noiseLevel);
+    this.rebuildSplits();
     this.engine = this.createEngine();
 
     this.mountEngineToScene();
@@ -69,6 +82,12 @@ export class SimulationBridge {
     this.syncHudImmediate();
   }
 
+  private rebuildSplits(): void {
+    const split = splitDatasetSamples(this.dataset.samples, 0.8);
+    this.trainSamples = split.train;
+    this.valSamples = split.val;
+  }
+
   private createEngine(): NeuralEngine {
     return new NeuralEngine({
       layerSizes: this.layerSizes,
@@ -76,6 +95,8 @@ export class SimulationBridge {
       outputActivation: this.dataset.outputSize > 1 ? 'softmax' : 'sigmoid',
       optimizer: this.optimizer,
       dropoutRate: this.dropoutRate,
+      residualConnections: this.residualConnections,
+      l2Regularization: this.l2Regularization,
       learningRate: this.learningRate,
       momentum: 0.9,
       batchSize: 24,
@@ -95,6 +116,8 @@ export class SimulationBridge {
       this.engine.getSnapshot(),
       this.engine.getLayerStats()
     );
+    this.scene.setResidualVisible(this.residualConnections);
+    this.refreshManifold3D();
     this.selectedNode = null;
     this.hoveredNode = null;
     this.currentDominantPath = null;
@@ -118,7 +141,7 @@ export class SimulationBridge {
       let snapshot: NetworkSnapshot = this.engine.getSnapshot();
 
       for (let i = 0; i < requestedSteps; i++) {
-        snapshot = this.engine.stepEpoch(this.dataset.samples);
+        snapshot = this.engine.stepEpoch(this.trainSamples, this.valSamples);
         this.recordHistory(snapshot);
         executed++;
         if (performance.now() - startMs >= FRAME_TRAINING_BUDGET_MS) break;
@@ -144,6 +167,7 @@ export class SimulationBridge {
       if (now - this.lastHudSyncMs >= HUD_SYNC_INTERVAL_MS) {
         this.lastHudSyncMs = now;
         this.boundaryVersion += 1;
+        this.refreshManifold3D();
         this.syncHudTelemetry(snapshot);
       }
     }
@@ -154,6 +178,8 @@ export class SimulationBridge {
       epoch: snapshot.epoch,
       loss: snapshot.loss,
       accuracy: snapshot.accuracy,
+      valLoss: snapshot.valLoss,
+      valAccuracy: snapshot.valAccuracy,
     });
     if (this.lossHistory.length > MAX_LOSS_HISTORY) {
       this.lossHistory.shift();
@@ -193,6 +219,9 @@ export class SimulationBridge {
       epoch: snapshot.epoch,
       loss: snapshot.loss,
       accuracy: snapshot.accuracy,
+      valLoss: snapshot.valLoss,
+      valAccuracy: snapshot.valAccuracy,
+      layerStats: this.engine.getLayerStats(),
       lossHistory: [...this.lossHistory],
       boundaryVersion: this.boundaryVersion,
       checkpointEpochs: this.checkpoints.map((c) => c.epoch),
@@ -226,6 +255,10 @@ export class SimulationBridge {
       mutedCount: this.engine.getMutedNodeCount(),
       optimizer: this.optimizer,
       dropoutRate: this.dropoutRate,
+      residualConnections: this.residualConnections,
+      manifoldEnabled: this.manifoldEnabled && this.dataset.inputSize === 2,
+      l2Regularization: this.l2Regularization,
+      noiseLevel: this.noiseLevel,
       layerSpread: this.layerSpread,
       hiddenActivation: this.hiddenActivation,
       learningRate: this.learningRate,
@@ -233,6 +266,9 @@ export class SimulationBridge {
       epoch: snapshot.epoch,
       loss: snapshot.loss,
       accuracy: snapshot.accuracy,
+      valLoss: snapshot.valLoss,
+      valAccuracy: snapshot.valAccuracy,
+      layerStats: this.engine.getLayerStats(),
       lossHistory: [...this.lossHistory],
       boundaryVersion: this.boundaryVersion,
       sampleCount: this.dataset.samples.length,
@@ -276,7 +312,7 @@ export class SimulationBridge {
 
   public stepOnce(): void {
     this.isPlaying = false;
-    const snapshot = this.engine.stepEpoch(this.dataset.samples);
+    const snapshot = this.engine.stepEpoch(this.trainSamples, this.valSamples);
     this.recordHistory(snapshot);
     this.boundaryVersion += 1;
 
@@ -341,11 +377,13 @@ export class SimulationBridge {
    * so the network learns and reshapes its decision boundary in real time.
    */
   public addCustomSample(x: number, y: number, label: 0 | 1): void {
-    this.dataset.samples.push({
+    const sample: DataSample = {
       inputs: new Float32Array([x, y]),
       targets: new Float32Array([label]),
       label,
-    });
+    };
+    this.dataset.samples.push(sample);
+    this.trainSamples.push(sample);
     this.boundaryVersion += 1;
 
     // Immediately fire a forward signal for the newly painted point
@@ -364,6 +402,8 @@ export class SimulationBridge {
       ...this.dataset,
       samples: [],
     };
+    this.trainSamples = [];
+    this.valSamples = [];
     this.lossHistory = [];
     this.boundaryVersion += 1;
     this.engine.reset();
@@ -397,7 +437,8 @@ export class SimulationBridge {
     if (this.datasetId === id) return;
     const prevInputSize = this.dataset.inputSize;
     this.datasetId = id;
-    this.dataset = generateDataset(id);
+    this.dataset = generateDataset(id, undefined, this.noiseLevel);
+    this.rebuildSplits();
 
     // Switch architecture cleanly when moving between 2D (2->1) and 8×8 (64->4)
     if (this.dataset.inputSize !== prevInputSize) {
@@ -518,9 +559,28 @@ export class SimulationBridge {
     this.syncHudImmediate();
   }
 
+  public setL2Regularization(l2: number): void {
+    const clamped = Math.max(0, Math.min(0.05, l2));
+    this.l2Regularization = clamped;
+    this.engine.updateHyperparameters({ l2Regularization: clamped });
+    this.syncHudImmediate();
+  }
+
+  public setNoiseLevel(noise: number): void {
+    const clamped = Math.max(0, Math.min(0.45, noise));
+    if (Math.abs(this.noiseLevel - clamped) < 0.005) return;
+    this.noiseLevel = clamped;
+    this.dataset = generateDataset(this.datasetId, undefined, this.noiseLevel);
+    this.rebuildSplits();
+    const snapshot = this.engine.evaluateDataset(this.trainSamples, this.valSamples);
+    this.boundaryVersion += 1;
+    this.scene.updateSnapshot(snapshot, this.engine.getLayerStats());
+    this.syncHudImmediate();
+  }
+
   public setPruneRatio(ratio: number): void {
     this.engine.setPruneRatio(ratio);
-    const snapshot = this.engine.evaluateDataset(this.dataset.samples);
+    const snapshot = this.engine.evaluateDataset(this.trainSamples, this.valSamples);
     this.boundaryVersion += 1;
     this.scene.updateSnapshot(snapshot, this.engine.getLayerStats());
     this.refreshDominantIsolation();
@@ -529,7 +589,7 @@ export class SimulationBridge {
 
   public toggleMuteNode(nodeIndex: number): void {
     this.engine.toggleMuteNode(nodeIndex);
-    const snapshot = this.engine.evaluateDataset(this.dataset.samples);
+    const snapshot = this.engine.evaluateDataset(this.trainSamples, this.valSamples);
     this.boundaryVersion += 1;
     this.scene.updateSnapshot(snapshot, this.engine.getLayerStats());
     this.refreshDominantIsolation();
@@ -538,7 +598,7 @@ export class SimulationBridge {
 
   public clearMutedNodes(): void {
     this.engine.clearMutedNodes();
-    const snapshot = this.engine.evaluateDataset(this.dataset.samples);
+    const snapshot = this.engine.evaluateDataset(this.trainSamples, this.valSamples);
     this.boundaryVersion += 1;
     this.scene.updateSnapshot(snapshot, this.engine.getLayerStats());
     this.refreshDominantIsolation();
@@ -588,6 +648,72 @@ export class SimulationBridge {
 
   public resetCamera(): void {
     this.scene.resetCamera();
+  }
+
+  public toggleResidualConnections(): void {
+    this.residualConnections = !this.residualConnections;
+    this.engine.updateHyperparameters({
+      residualConnections: this.residualConnections,
+    });
+    this.scene.setResidualVisible(this.residualConnections);
+    const snapshot = this.engine.evaluateDataset(this.trainSamples, this.valSamples);
+    this.boundaryVersion += 1;
+    this.scene.updateSnapshot(snapshot, this.engine.getLayerStats());
+    this.refreshManifold3D();
+    this.syncHudImmediate();
+  }
+
+  public toggleManifold(): void {
+    this.manifoldEnabled = !this.manifoldEnabled;
+    this.refreshManifold3D();
+    this.syncHudImmediate();
+  }
+
+  private refreshManifold3D(): void {
+    const show = this.manifoldEnabled && this.dataset.inputSize === 2;
+    this.scene.setManifoldVisible(show);
+    if (show) {
+      this.engine.predictGrid2D(
+        this.scene.getManifoldResolution(),
+        this.dataset.domain,
+        this.manifoldGridBuffer
+      );
+      this.scene.updateManifoldGrid(this.manifoldGridBuffer);
+    }
+  }
+
+  public toggleBloom(): void {
+    const next = !this.scene.isBloomEnabled();
+    this.scene.setBloomEnabled(next);
+    useSimStore.getState().patchTelemetry({ bloomEnabled: next });
+  }
+
+  public setLensMode(mode: SynapseLensMode): void {
+    this.scene.setLensMode(mode);
+    useSimStore.getState().patchTelemetry({ lensMode: mode });
+  }
+
+  public predictNodeField2D(
+    layerIndex: number,
+    localIndex: number,
+    resolution: number,
+    outBuffer: Float32Array
+  ): void {
+    this.engine.predictNodeGrid2D(
+      layerIndex,
+      localIndex,
+      resolution,
+      this.dataset.domain,
+      outBuffer
+    );
+  }
+
+  public getNodeReceptiveField8x8(
+    layerIndex: number,
+    localIndex: number,
+    outBuffer: Float32Array
+  ): boolean {
+    return this.engine.getReceptiveField8x8(layerIndex, localIndex, outBuffer);
   }
 
   public getDataset(): Dataset {

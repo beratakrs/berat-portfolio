@@ -17,6 +17,9 @@ export function computeNetworkLayout(
   const nodePositions = new Float32Array(totalNodes * 3);
   const nodeLayers = new Uint16Array(totalNodes);
   const nodeLocalIndices = new Uint16Array(totalNodes);
+  const nodeHubCenterY = new Float32Array(totalNodes);
+  const nodeHubCenterZ = new Float32Array(totalNodes);
+  const nodeHubRadius = new Float32Array(totalNodes);
   const edgeNodeIndices = new Uint32Array(totalEdges * 2);
   const edgeControlPoints = new Float32Array(totalEdges * 6);
   const layerXPositions = new Float32Array(numLayers);
@@ -82,6 +85,9 @@ export function computeNetworkLayout(
       let nx = x;
       let y = 0;
       let z = 0;
+      let hubCy = 0;
+      let hubCz = 0;
+      let hubR = ringRadius;
 
       if (isGrid8x8) {
         const row = Math.floor(i / 8);
@@ -89,9 +95,11 @@ export function computeNetworkLayout(
         const cellSpacing = 0.92;
         y = (3.5 - row) * cellSpacing;
         z = (col - 3.5) * cellSpacing;
+        hubR = 0;
       } else if (count === 1) {
         y = 0;
         z = 0;
+        hubR = 1.1;
       } else if (count <= 3) {
         const spacing = 2.4;
         const center = (count - 1) * 0.5;
@@ -121,12 +129,18 @@ export function computeNetworkLayout(
         nx = hub.x;
         y = hub.y + Math.cos(angle) * hub.radiusY;
         z = hub.z + Math.sin(angle) * hub.radiusZ;
+        hubCy = hub.y;
+        hubCz = hub.z;
+        hubR = hub.radiusY;
       }
 
       const p = globalIdx * 3;
       nodePositions[p] = nx;
       nodePositions[p + 1] = y;
       nodePositions[p + 2] = z;
+      nodeHubCenterY[globalIdx] = hubCy;
+      nodeHubCenterZ[globalIdx] = hubCz;
+      nodeHubRadius[globalIdx] = hubR;
 
       const dist = Math.hypot(nx, y, z);
       if (dist > maxExtent) maxExtent = dist;
@@ -140,8 +154,6 @@ export function computeNetworkLayout(
     const outSize = layerSizes[l]!;
     const inOffset = layerNodeOffsets[l - 1]!;
     const outOffset = layerNodeOffsets[l]!;
-    const rSrc = Math.max(1.4, layerRadii[l - 1]!);
-    const rDst = Math.max(1.4, layerRadii[l]!);
 
     for (let o = 0; o < outSize; o++) {
       for (let i = 0; i < inSize; i++) {
@@ -161,22 +173,65 @@ export function computeNetworkLayout(
         const dz = nodePositions[dp + 2]!;
 
         const spanX = dx - sx;
-        const srcMag = Math.hypot(sy, sz) || 1;
-        const dstMag = Math.hypot(dy, dz) || 1;
-
         const hash = Math.sin((edgeCursor + 1) * 12.9898 + l * 78.233) * 43758.5453;
         const frac = hash - Math.floor(hash);
-        // Stronger tangential wrap + radial bow for dense caustic circular rings
-        const swirl = (frac - 0.5) * 1.9;
-        const radialLift = 1.04 + (frac - 0.35) * 0.45;
+        const fiberJitter = (frac - 0.5) * 0.28;
 
-        const c1x = sx + spanX * (0.33 + (frac - 0.5) * 0.1);
-        const c1y = sy * radialLift + (-sz / srcMag) * swirl * Math.min(2.1, rSrc * 0.48);
-        const c1z = sz * radialLift + (sy / srcMag) * swirl * Math.min(2.1, rSrc * 0.48);
+        // Orbital Edge Bundling: wrap filaments tangentially around each node's
+        // owning orbital ring/sub-hub so circles form luminous caustic rims with
+        // clean dark cavities inside.
+        const srcCy = nodeHubCenterY[srcIdx]!;
+        const srcCz = nodeHubCenterZ[srcIdx]!;
+        const srcHubR = nodeHubRadius[srcIdx]!;
+        const dstCy = nodeHubCenterY[dstIdx]!;
+        const dstCz = nodeHubCenterZ[dstIdx]!;
+        const dstHubR = nodeHubRadius[dstIdx]!;
 
-        const c2x = sx + spanX * (0.67 - (frac - 0.5) * 0.1);
-        const c2y = dy * radialLift + (dz / dstMag) * swirl * Math.min(2.1, rDst * 0.48);
-        const c2z = dz * radialLift + (-dy / dstMag) * swirl * Math.min(2.1, rDst * 0.48);
+        const sRelY = sy - srcCy;
+        const sRelZ = sz - srcCz;
+        const sRelMag = Math.hypot(sRelY, sRelZ);
+        const dRelY = dy - dstCy;
+        const dRelZ = dz - dstCz;
+        const dRelMag = Math.hypot(dRelY, dRelZ);
+
+        // Source tangent oriented toward destination to avoid awkward kinks
+        let c1x = sx + spanX * (0.31 + fiberJitter * 0.18);
+        let c1y = sy;
+        let c1z = sz;
+        if (srcHubR > 0.05 && sRelMag > 0.05) {
+          const sTanY = -sRelZ / sRelMag;
+          const sTanZ = sRelY / sRelMag;
+          const sDot = sTanY * (dy - sy) + sTanZ * (dz - sz);
+          const sDir = sDot >= 0 ? 1 : -1;
+          const sWrap = Math.min(2.6, Math.max(0.85, srcHubR * 0.62)) * (0.86 + frac * 0.28);
+          const sRadialPush = 1.07 + fiberJitter * 0.32;
+          c1y = srcCy + sRelY * sRadialPush + sTanY * sDir * sWrap;
+          c1z = srcCz + sRelZ * sRadialPush + sTanZ * sDir * sWrap;
+        } else {
+          // 8x8 pixel matrix or center single-node: gentle laminar fan-out
+          c1y = sy * (1.03 + fiberJitter * 0.18);
+          c1z = sz * (1.03 + fiberJitter * 0.18);
+        }
+
+        // Destination tangent arriving smoothly onto destination's orbital rim
+        let c2x = sx + spanX * (0.69 - fiberJitter * 0.18);
+        let c2y = dy;
+        let c2z = dz;
+        if (dstHubR > 0.05 && dRelMag > 0.05) {
+          const dTanY = -dRelZ / dRelMag;
+          const dTanZ = dRelY / dRelMag;
+          const dDot = dTanY * (sy - dy) + dTanZ * (sz - dz);
+          const dDir = dDot >= 0 ? 1 : -1;
+          const dWrap = Math.min(2.6, Math.max(0.85, dstHubR * 0.62)) * (0.86 + (1 - frac) * 0.28);
+          const dRadialPush = 1.07 - fiberJitter * 0.32;
+          c2y = dstCy + dRelY * dRadialPush + dTanY * dDir * dWrap;
+          c2z = dstCz + dRelZ * dRadialPush + dTanZ * dDir * dWrap;
+        } else {
+          // Single output node: sleek converging optical cone
+          c2x = sx + spanX * 0.72;
+          c2y = dy + (sy - dy) * (0.18 + frac * 0.12);
+          c2z = dz + (sz - dz) * (0.18 + frac * 0.12);
+        }
 
         const cp = edgeCursor * 6;
         edgeControlPoints[cp] = c1x;

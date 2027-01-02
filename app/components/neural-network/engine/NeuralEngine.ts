@@ -52,6 +52,7 @@ export class NeuralEngine {
   private scratchPre: Float32Array[] = [];
   private scratchAct: Float32Array[] = [];
   private dropoutMasks: Float32Array[] = [];
+  private neuronMaxAbsAct: Float32Array[] = [];
   private sampleOrder: Int32Array = new Int32Array(0);
   private absWeightScratch: Float32Array = new Float32Array(0);
 
@@ -68,6 +69,7 @@ export class NeuralEngine {
       l2Regularization: 0.0001,
       optimizer: 'adam',
       dropoutRate: 0,
+      residualConnections: false,
       ...config,
       layerSizes: [...config.layerSizes],
     };
@@ -114,6 +116,8 @@ export class NeuralEngine {
       epoch: 0,
       loss: 0,
       accuracy: 0,
+      valLoss: 0,
+      valAccuracy: 0,
       activations: new Float32Array(topology.totalNodes),
       biases: new Float32Array(topology.totalNodes),
       weights: new Float32Array(topology.totalEdges),
@@ -141,6 +145,7 @@ export class NeuralEngine {
     this.scratchPre = new Array(numLayers);
     this.scratchAct = new Array(numLayers);
     this.dropoutMasks = new Array(numLayers);
+    this.neuronMaxAbsAct = new Array(numLayers);
 
     for (let l = 0; l < numLayers; l++) {
       const size = sizes[l]!;
@@ -150,6 +155,7 @@ export class NeuralEngine {
       this.scratchPre[l] = new Float32Array(size);
       this.scratchAct[l] = new Float32Array(size);
       this.dropoutMasks[l] = new Float32Array(size).fill(1);
+      this.neuronMaxAbsAct[l] = new Float32Array(size);
 
       if (l > 0) {
         const prevSize = sizes[l - 1]!;
@@ -213,10 +219,15 @@ export class NeuralEngine {
     this.snapshot.epoch = 0;
     this.snapshot.loss = 0;
     this.snapshot.accuracy = 0;
+    this.snapshot.valLoss = 0;
+    this.snapshot.valAccuracy = 0;
     this.snapshot.activations.fill(0);
     this.snapshot.gradientMagnitudes.fill(0);
     this.snapshot.prunedEdges.fill(0);
     this.snapshot.mutedNodes.fill(0);
+    for (let l = 0; l < sizes.length; l++) {
+      this.neuronMaxAbsAct[l]!.fill(0);
+    }
   }
 
   /**
@@ -242,6 +253,7 @@ export class NeuralEngine {
         | 'l2Regularization'
         | 'optimizer'
         | 'dropoutRate'
+        | 'residualConnections'
       >
     >
   ): void {
@@ -332,20 +344,109 @@ export class NeuralEngine {
   }
 
   /**
-   * Non-training evaluation pass over the dataset (used to immediately reflect
-   * Accuracy & Loss impact after muting a neuron or adjusting weight pruning).
+   * Non-destructively evaluates loss & accuracy on any sample subset
+   * using scratch buffers (no dropout, honors pruning & muting).
    */
-  public evaluateDataset(samples: DataSample[]): NetworkSnapshot {
-    if (samples.length === 0) return this.snapshot;
+  public evaluateMetrics(samples: DataSample[]): { loss: number; accuracy: number } {
+    const count = samples.length;
+    if (count === 0) return { loss: 0, accuracy: 0 };
+
+    const { layerSizes: sizes, layerNodeOffsets, layerEdgeOffsets } = this.topology;
+    const numLayers = sizes.length;
+    const hiddenAct = this.config.hiddenActivation;
+    const isSigmoidOut = this.config.outputActivation === 'sigmoid';
+    const pruned = this.snapshot.prunedEdges;
+    const muted = this.snapshot.mutedNodes;
+    const inScratch = this.scratchAct[0]!;
+    const outScratch = this.scratchAct[numLayers - 1]!;
 
     let totalLoss = 0;
     let correct = 0;
-    const isSigmoid = this.config.outputActivation === 'sigmoid';
 
-    for (let i = 0; i < samples.length; i++) {
-      const sample = samples[i]!;
+    for (let s = 0; s < count; s++) {
+      const sample = samples[s]!;
+      inScratch.set(sample.inputs);
+
+      for (let l = 1; l < numLayers; l++) {
+        const inSize = sizes[l - 1]!;
+        const outSize = sizes[l]!;
+        const prevAct = this.scratchAct[l - 1]!;
+        const w = this.weights[l]!;
+        const b = this.biases[l]!;
+        const z = this.scratchPre[l]!;
+        const a = this.scratchAct[l]!;
+        const nodeOffset = layerNodeOffsets[l]!;
+        const edgeOffset = layerEdgeOffsets[l - 1]!;
+        const isLast = l === numLayers - 1;
+        const skipAct =
+          this.config.residualConnections && !isLast && l >= 3
+            ? this.scratchAct[l - 2]!
+            : null;
+
+        for (let o = 0; o < outSize; o++) {
+          if (!isLast && muted[nodeOffset + o] === 1) {
+            z[o] = 0;
+            a[o] = 0;
+            continue;
+          }
+          let sum = b[o]!;
+          const rowOffset = o * inSize;
+          for (let i = 0; i < inSize; i++) {
+            if (pruned[edgeOffset + rowOffset + i] === 1) continue;
+            sum += w[rowOffset + i]! * prevAct[i]!;
+          }
+          if (skipAct !== null && o < skipAct.length) {
+            sum += 0.5 * skipAct[o]!;
+          }
+          z[o] = sum;
+          if (!isLast) {
+            a[o] = activate(sum, hiddenAct);
+          } else if (isSigmoidOut) {
+            a[o] = sigmoid(sum);
+          }
+        }
+        if (isLast && !isSigmoidOut) {
+          softmaxInto(z, a);
+        }
+      }
+
+      if (isSigmoidOut) {
+        const pred = outScratch[0]!;
+        totalLoss += binaryCrossEntropy(pred, sample.targets[0]!);
+        if ((pred >= 0.5 ? 1 : 0) === sample.label) correct++;
+      } else {
+        totalLoss += categoricalCrossEntropy(outScratch, sample.targets);
+        let bestIdx = 0;
+        let bestVal = -Infinity;
+        for (let k = 0; k < outScratch.length; k++) {
+          if (outScratch[k]! > bestVal) {
+            bestVal = outScratch[k]!;
+            bestIdx = k;
+          }
+        }
+        if (bestIdx === sample.label) correct++;
+      }
+    }
+
+    return {
+      loss: totalLoss / count,
+      accuracy: correct / count,
+    };
+  }
+
+  public evaluateDataset(
+    samples: DataSample[],
+    valSamples?: DataSample[]
+  ): NetworkSnapshot {
+    if (samples.length === 0) return this.snapshot;
+    let totalLoss = 0;
+    let correct = 0;
+    const isSigmoidOut = this.config.outputActivation === 'sigmoid';
+
+    for (let s = 0; s < samples.length; s++) {
+      const sample = samples[s]!;
       const out = this.forward(sample.inputs, false);
-      if (isSigmoid) {
+      if (isSigmoidOut) {
         const pred = out[0]!;
         totalLoss += binaryCrossEntropy(pred, sample.targets[0]!);
         if ((pred >= 0.5 ? 1 : 0) === sample.label) correct++;
@@ -365,6 +466,16 @@ export class NeuralEngine {
 
     this.snapshot.loss = totalLoss / samples.length;
     this.snapshot.accuracy = correct / samples.length;
+
+    if (valSamples && valSamples.length > 0) {
+      const valMetrics = this.evaluateMetrics(valSamples);
+      this.snapshot.valLoss = valMetrics.loss;
+      this.snapshot.valAccuracy = valMetrics.accuracy;
+    } else {
+      this.snapshot.valLoss = this.snapshot.loss;
+      this.snapshot.valAccuracy = this.snapshot.accuracy;
+    }
+
     this.syncActivationsOnly();
     return this.snapshot;
   }
@@ -454,6 +565,10 @@ export class NeuralEngine {
       const nodeOffset = layerNodeOffsets[l]!;
       const edgeOffset = layerEdgeOffsets[l - 1]!;
       const isLast = l === numLayers - 1;
+      const skipAct =
+        this.config.residualConnections && !isLast && l >= 3
+          ? this.activations[l - 2]!
+          : null;
 
       for (let o = 0; o < outSize; o++) {
         if (!isLast && muted[nodeOffset + o] === 1) {
@@ -469,6 +584,9 @@ export class NeuralEngine {
           const edgeIdx = edgeOffset + rowOffset + i;
           if (pruned[edgeIdx] === 1) continue;
           sum += w[rowOffset + i]! * prevAct[i]!;
+        }
+        if (skipAct !== null && o < skipAct.length) {
+          sum += 0.5 * skipAct[o]!;
         }
         z[o] = sum;
 
@@ -510,11 +628,21 @@ export class NeuralEngine {
   }
 
   /**
-   * Executes one full training epoch over the provided dataset using mini-batch SGD + Momentum.
+   * Executes one full training epoch over the provided training samples and
+   * optionally evaluates generalization on a held-out validation split.
    */
-  public stepEpoch(samples: DataSample[]): NetworkSnapshot {
+  public stepEpoch(
+    samples: DataSample[],
+    valSamples?: DataSample[]
+  ): NetworkSnapshot {
     const sampleCount = samples.length;
     if (sampleCount === 0) return this.snapshot;
+
+    const sizes = this.topology.layerSizes;
+    const numLayers = sizes.length;
+    for (let l = 1; l < numLayers - 1; l++) {
+      this.neuronMaxAbsAct[l]!.fill(0);
+    }
 
     if (this.sampleOrder.length !== sampleCount) {
       this.sampleOrder = new Int32Array(sampleCount);
@@ -529,8 +657,6 @@ export class NeuralEngine {
       this.sampleOrder[j] = tmp;
     }
 
-    const sizes = this.topology.layerSizes;
-    const numLayers = sizes.length;
     const batchSize = Math.max(1, Math.min(this.config.batchSize, sampleCount));
     const lr = this.config.learningRate;
     const momentum = this.config.momentum;
@@ -553,6 +679,16 @@ export class NeuralEngine {
       for (let s = start; s < end; s++) {
         const sample = samples[this.sampleOrder[s]!]!;
         const output = this.forward(sample.inputs, true);
+
+        // Track peak absolute activation per hidden neuron for Dead ReLU / dead neuron diagnostics
+        for (let l = 1; l < numLayers - 1; l++) {
+          const actL = this.activations[l]!;
+          const maxL = this.neuronMaxAbsAct[l]!;
+          for (let i = 0; i < actL.length; i++) {
+            const av = Math.abs(actL[i]!);
+            if (av > maxL[i]!) maxL[i] = av;
+          }
+        }
 
         // Loss & Accuracy
         if (this.config.outputActivation === 'sigmoid') {
@@ -597,6 +733,10 @@ export class NeuralEngine {
           const curDrop = this.dropoutMasks[l]!;
           const curNodeOffset = this.topology.layerNodeOffsets[l]!;
           const nextEdgeOffset = this.topology.layerEdgeOffsets[l]!;
+          const skipTargetDelta =
+            this.config.residualConnections && l + 2 < lastLayer
+              ? this.deltas[l + 2]!
+              : null;
 
           for (let i = 0; i < curSize; i++) {
             if (muted[curNodeOffset + i] === 1 || curDrop[i] === 0) {
@@ -608,6 +748,9 @@ export class NeuralEngine {
               const localEdge = o * curSize + i;
               if (pruned[nextEdgeOffset + localEdge] === 1) continue;
               errSum += nextW[localEdge]! * nextDelta[o]!;
+            }
+            if (skipTargetDelta !== null && i < skipTargetDelta.length) {
+              errSum += 0.5 * skipTargetDelta[i]!;
             }
             curDelta[i] =
               errSum *
@@ -708,9 +851,157 @@ export class NeuralEngine {
     this.snapshot.epoch += 1;
     this.snapshot.loss = totalLoss / sampleCount;
     this.snapshot.accuracy = correctCount / sampleCount;
+
+    if (valSamples && valSamples.length > 0) {
+      const valMetrics = this.evaluateMetrics(valSamples);
+      this.snapshot.valLoss = valMetrics.loss;
+      this.snapshot.valAccuracy = valMetrics.accuracy;
+    } else {
+      this.snapshot.valLoss = this.snapshot.loss;
+      this.snapshot.valAccuracy = this.snapshot.accuracy;
+    }
+
     this.syncSnapshotBuffers();
 
     return this.snapshot;
+  }
+
+  /**
+   * Non-destructively evaluates the 2D Feature Map (Receptive Field) of ANY
+   * specific hidden or output neuron across the 2D coordinate domain.
+   */
+  public predictNodeGrid2D(
+    targetLayer: number,
+    targetLocalIndex: number,
+    resolution: number,
+    domain: [number, number],
+    outBuffer: Float32Array
+  ): void {
+    const { layerSizes: sizes, layerNodeOffsets, layerEdgeOffsets } = this.topology;
+    const numLayers = sizes.length;
+    if (
+      sizes[0] !== 2 ||
+      targetLayer < 1 ||
+      targetLayer >= numLayers ||
+      targetLocalIndex < 0 ||
+      targetLocalIndex >= sizes[targetLayer]!
+    ) {
+      outBuffer.fill(0);
+      return;
+    }
+
+    const [minVal, maxVal] = domain;
+    const span = maxVal - minVal;
+    const hiddenAct = this.config.hiddenActivation;
+    const isSoftmax = this.config.outputActivation === 'softmax';
+    const pruned = this.snapshot.prunedEdges;
+    const muted = this.snapshot.mutedNodes;
+    const inputScratch = this.scratchAct[0]!;
+    const targetAct = this.scratchAct[targetLayer]!;
+
+    for (let row = 0; row < resolution; row++) {
+      const y = maxVal - (row / (resolution - 1)) * span;
+      for (let col = 0; col < resolution; col++) {
+        const x = minVal + (col / (resolution - 1)) * span;
+        inputScratch[0] = x;
+        inputScratch[1] = y;
+
+        // Early-exit forward pass stopping at targetLayer
+        for (let l = 1; l <= targetLayer; l++) {
+          const inSize = sizes[l - 1]!;
+          const outSize = sizes[l]!;
+          const prevAct = this.scratchAct[l - 1]!;
+          const w = this.weights[l]!;
+          const b = this.biases[l]!;
+          const z = this.scratchPre[l]!;
+          const a = this.scratchAct[l]!;
+          const nodeOffset = layerNodeOffsets[l]!;
+          const edgeOffset = layerEdgeOffsets[l - 1]!;
+          const isLast = l === numLayers - 1;
+          const skipAct =
+            this.config.residualConnections && !isLast && l >= 3
+              ? this.scratchAct[l - 2]!
+              : null;
+
+          for (let o = 0; o < outSize; o++) {
+            if (!isLast && muted[nodeOffset + o] === 1) {
+              z[o] = 0;
+              a[o] = 0;
+              continue;
+            }
+            let sum = b[o]!;
+            const rowOffset = o * inSize;
+            for (let i = 0; i < inSize; i++) {
+              if (pruned[edgeOffset + rowOffset + i] === 1) continue;
+              sum += w[rowOffset + i]! * prevAct[i]!;
+            }
+            if (skipAct !== null && o < skipAct.length) {
+              sum += 0.5 * skipAct[o]!;
+            }
+            z[o] = sum;
+            if (!isLast) {
+              a[o] = activate(sum, hiddenAct);
+            } else if (!isSoftmax) {
+              a[o] = sigmoid(sum);
+            }
+          }
+
+          if (isLast && isSoftmax) {
+            softmaxInto(z, a);
+          }
+        }
+
+        outBuffer[row * resolution + col] = targetAct[targetLocalIndex]!;
+      }
+    }
+  }
+
+  /**
+   * Computes an interpretable 8×8 (64-pixel) linear receptive field template for
+   * any neuron in the 8×8 shapes network by back-projecting weights to the input grid.
+   */
+  public getReceptiveField8x8(
+    targetLayer: number,
+    targetLocalIndex: number,
+    outBuffer: Float32Array
+  ): boolean {
+    const { layerSizes: sizes, layerEdgeOffsets } = this.topology;
+    if (
+      sizes[0] !== 64 ||
+      targetLayer < 1 ||
+      targetLayer >= sizes.length ||
+      targetLocalIndex < 0 ||
+      targetLocalIndex >= sizes[targetLayer]! ||
+      outBuffer.length < 64
+    ) {
+      return false;
+    }
+
+    const pruned = this.snapshot.prunedEdges;
+    let cur = new Float32Array(sizes[targetLayer]!);
+    cur[targetLocalIndex] = 1.0;
+
+    for (let l = targetLayer; l >= 1; l--) {
+      const inSize = sizes[l - 1]!;
+      const outSize = sizes[l]!;
+      const w = this.weights[l]!;
+      const edgeOff = layerEdgeOffsets[l - 1]!;
+      const next = new Float32Array(inSize);
+
+      for (let o = 0; o < outSize; o++) {
+        const coeff = cur[o]!;
+        if (Math.abs(coeff) < 1e-6) continue;
+        const rowOff = o * inSize;
+        for (let i = 0; i < inSize; i++) {
+          if (pruned[edgeOff + rowOff + i] === 1) continue;
+          next[i] = next[i]! + coeff * w[rowOff + i]!;
+        }
+      }
+      cur = next;
+    }
+
+    outBuffer.set(cur.subarray(0, 64));
+    return true;
   }
 
   /**
@@ -753,6 +1044,10 @@ export class NeuralEngine {
           const nodeOffset = layerNodeOffsets[l]!;
           const edgeOffset = layerEdgeOffsets[l - 1]!;
           const isLast = l === numLayers - 1;
+          const skipAct =
+            this.config.residualConnections && !isLast && l >= 3
+              ? this.scratchAct[l - 2]!
+              : null;
 
           for (let o = 0; o < outSize; o++) {
             if (!isLast && muted[nodeOffset + o] === 1) {
@@ -765,6 +1060,9 @@ export class NeuralEngine {
             for (let i = 0; i < inSize; i++) {
               if (pruned[edgeOffset + rowOffset + i] === 1) continue;
               sum += w[rowOffset + i]! * prevAct[i]!;
+            }
+            if (skipAct !== null && o < skipAct.length) {
+              sum += 0.5 * skipAct[o]!;
             }
             z[o] = sum;
             if (!isLast) {
@@ -1053,8 +1351,11 @@ export class NeuralEngine {
    * Computes per-layer activation and weight magnitude stats for Semantic Zoom overlays.
    */
   public getLayerStats(): LayerStat[] {
-    const sizes = this.topology.layerSizes;
+    const { layerSizes: sizes, layerNodeOffsets, layerEdgeOffsets } = this.topology;
     const stats: LayerStat[] = [];
+    const gradMags = this.snapshot.gradientMagnitudes;
+    const muted = this.snapshot.mutedNodes;
+    const hasTrained = this.snapshot.epoch > 0;
 
     for (let l = 0; l < sizes.length; l++) {
       const act = this.activations[l]!;
@@ -1062,11 +1363,31 @@ export class NeuralEngine {
       for (let i = 0; i < act.length; i++) sumAct += Math.abs(act[i]!);
 
       let meanWeight = 0;
+      let meanGradNorm = 0;
       if (l > 0) {
         const w = this.weights[l]!;
         let sumW = 0;
         for (let i = 0; i < w.length; i++) sumW += Math.abs(w[i]!);
         meanWeight = w.length > 0 ? sumW / w.length : 0;
+
+        const edgeOff = layerEdgeOffsets[l - 1]!;
+        let sumG = 0;
+        for (let i = 0; i < w.length; i++) sumG += gradMags[edgeOff + i]!;
+        meanGradNorm = w.length > 0 ? sumG / w.length : 0;
+      }
+
+      let deadNeuronRatio = 0;
+      if (hasTrained && l > 0 && l < sizes.length - 1) {
+        const maxL = this.neuronMaxAbsAct[l]!;
+        const nodeOff = layerNodeOffsets[l]!;
+        let aliveEligible = 0;
+        let deadCount = 0;
+        for (let i = 0; i < maxL.length; i++) {
+          if (muted[nodeOff + i] === 1) continue;
+          aliveEligible++;
+          if (maxL[i]! <= 1e-4) deadCount++;
+        }
+        deadNeuronRatio = aliveEligible > 0 ? deadCount / aliveEligible : 0;
       }
 
       stats.push({
@@ -1074,6 +1395,8 @@ export class NeuralEngine {
         nodeCount: sizes[l]!,
         meanAbsActivation: act.length > 0 ? sumAct / act.length : 0,
         meanAbsWeight: meanWeight,
+        meanGradNorm,
+        deadNeuronRatio,
       });
     }
 

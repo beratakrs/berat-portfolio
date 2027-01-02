@@ -1,6 +1,7 @@
 export type ActivationType = 'tanh' | 'sigmoid' | 'relu' | 'leaky_relu';
 export type OutputActivationType = 'sigmoid' | 'softmax';
 export type OptimizerType = 'adam' | 'sgd';
+export type SynapseLensMode = 'weights' | 'gradient' | 'signal';
 export type DatasetId = 'circles' | 'spiral' | 'xor' | 'shapes';
 export type ScalePresetId = 'compact' | 'dense' | 'macro';
 
@@ -11,6 +12,7 @@ export interface NetworkConfig {
   outputActivation: OutputActivationType;
   optimizer?: OptimizerType;
   dropoutRate?: number;
+  residualConnections?: boolean;
   learningRate: number;
   momentum: number;
   batchSize: number;
@@ -37,6 +39,10 @@ export interface NetworkSnapshot {
   epoch: number;
   loss: number;
   accuracy: number;
+  /** Validation split loss (equals loss if no validation set provided) */
+  valLoss: number;
+  /** Validation split accuracy (equals accuracy if no validation set provided) */
+  valAccuracy: number;
   /** Flat activation per neuron across all layers */
   activations: Float32Array;
   /** Flat bias per neuron (0 for input layer) */
@@ -96,6 +102,10 @@ export interface LayerStat {
   nodeCount: number;
   meanAbsActivation: number;
   meanAbsWeight: number;
+  /** Average smoothed incoming gradient magnitude for this layer */
+  meanGradNorm: number;
+  /** Fraction (0..1) of non-muted hidden neurons with near-zero activation across the last epoch */
+  deadNeuronRatio: number;
 }
 
 export interface EngineCheckpoint {

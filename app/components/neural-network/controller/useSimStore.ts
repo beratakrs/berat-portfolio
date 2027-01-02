@@ -2,9 +2,11 @@ import { create } from 'zustand';
 import type {
   ActivationType,
   DatasetId,
+  LayerStat,
   NeuronDetail,
   OptimizerType,
   ScalePresetId,
+  SynapseLensMode,
 } from 'app/components/neural-network/engine';
 import type { SimulationBridge } from './SimulationBridge';
 
@@ -12,6 +14,8 @@ export interface LossHistoryPoint {
   epoch: number;
   loss: number;
   accuracy: number;
+  valLoss: number;
+  valAccuracy: number;
 }
 
 export interface DominantPathSummary {
@@ -40,7 +44,13 @@ export interface SimStoreState {
   mutedCount: number;
   optimizer: OptimizerType;
   dropoutRate: number;
+  residualConnections: boolean;
+  l2Regularization: number;
+  noiseLevel: number;
   layerSpread: number;
+  bloomEnabled: boolean;
+  manifoldEnabled: boolean;
+  lensMode: SynapseLensMode;
   hiddenActivation: ActivationType;
   learningRate: number;
   epochsPerSecond: number;
@@ -49,6 +59,9 @@ export interface SimStoreState {
   epoch: number;
   loss: number;
   accuracy: number;
+  valLoss: number;
+  valAccuracy: number;
+  layerStats: LayerStat[];
   lossHistory: LossHistoryPoint[];
   boundaryVersion: number;
   sampleCount: number;
@@ -83,7 +96,13 @@ export const useSimStore = create<SimStoreState>((set) => ({
   mutedCount: 0,
   optimizer: 'adam',
   dropoutRate: 0,
+  residualConnections: false,
+  l2Regularization: 0.0001,
+  noiseLevel: 0.06,
   layerSpread: 1.0,
+  bloomEnabled: true,
+  manifoldEnabled: false,
+  lensMode: 'weights',
   hiddenActivation: 'tanh',
   learningRate: 0.018,
   epochsPerSecond: 10,
@@ -91,6 +110,9 @@ export const useSimStore = create<SimStoreState>((set) => ({
   epoch: 0,
   loss: 0,
   accuracy: 0,
+  valLoss: 0,
+  valAccuracy: 0,
+  layerStats: [],
   lossHistory: [],
   boundaryVersion: 0,
   sampleCount: 240,

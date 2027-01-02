@@ -4,6 +4,7 @@ export {
   DATASET_REGISTRY,
   SCALE_PRESETS,
   generateDataset,
+  splitDatasetSamples,
 } from './datasets/registry';
 export type { ScalePreset } from './datasets/registry';
 export type {
@@ -26,5 +27,6 @@ export type {
   OptimizerType,
   OutputActivationType,
   ScalePresetId,
+  SynapseLensMode,
   WeightConnectionInfo,
 } from './types';

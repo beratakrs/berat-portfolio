@@ -1,15 +1,22 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import type {
   DominantPathResult,
   LayerStat,
   NetworkSnapshot,
   NetworkTopology,
+  SynapseLensMode,
 } from 'app/components/neural-network/engine';
 import { computeNetworkLayout } from './LayoutEngine';
+import { ManifoldSurfaceLayer } from './layers/ManifoldSurfaceLayer';
 import { NeuronLayer } from './layers/NeuronLayer';
 import { OrbitRingsLayer } from './layers/OrbitRingsLayer';
 import { PulseLayer, type PulseMode } from './layers/PulseLayer';
+import { ResidualArcsLayer } from './layers/ResidualArcsLayer';
 import { StarfieldLayer } from './layers/StarfieldLayer';
 import { SynapseLayer } from './layers/SynapseLayer';
 import { SemanticOverlay } from './SemanticOverlay';
@@ -25,12 +32,17 @@ export type FrameCallback = (deltaSeconds: number, elapsedSeconds: number) => vo
 export class SceneController {
   private container: HTMLElement;
   private renderer: THREE.WebGLRenderer;
+  private composer: EffectComposer;
+  private bloomPass: UnrealBloomPass;
+  private bloomEnabled = true;
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
   private controls: OrbitControls;
 
   private starfield: StarfieldLayer;
   private orbitRings: OrbitRingsLayer;
+  private residualArcs: ResidualArcsLayer;
+  private manifoldSurface: ManifoldSurfaceLayer;
   private neurons: NeuronLayer;
   private synapses: SynapseLayer;
   private pulses: PulseLayer;
@@ -75,6 +87,8 @@ export class SceneController {
     this.renderer.setSize(width, height);
     this.renderer.setClearColor(0x020203, 1);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.06;
     container.appendChild(this.renderer.domElement);
 
     // Pure pitch-black editorial scene & subtle depth fog
@@ -107,16 +121,34 @@ export class SceneController {
     this.scene.add(this.networkGroup);
 
     this.orbitRings = new OrbitRingsLayer();
+    this.residualArcs = new ResidualArcsLayer();
+    this.manifoldSurface = new ManifoldSurfaceLayer();
     this.synapses = new SynapseLayer();
     this.neurons = new NeuronLayer(pixelRatio);
     this.pulses = new PulseLayer(pixelRatio);
     this.networkGroup.add(this.orbitRings.object);
+    this.networkGroup.add(this.residualArcs.object);
+    this.networkGroup.add(this.manifoldSurface.object);
     this.networkGroup.add(this.synapses.object);
     this.networkGroup.add(this.neurons.object);
     this.networkGroup.add(this.pulses.object);
 
     // Semantic Zoom 2D Canvas overlay
     this.semanticOverlay = new SemanticOverlay(container, width, height, pixelRatio);
+
+    // Selective Optical Bloom post-processing (caustic glow on overlapping white filaments)
+    this.composer = new EffectComposer(this.renderer);
+    this.composer.setPixelRatio(pixelRatio);
+    this.composer.setSize(width, height);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(width, height),
+      0.44, // subtle editorial optical strength
+      0.36, // tight halo radius
+      0.62  // high threshold: only bright caustic hubs & pulses bloom
+    );
+    this.composer.addPass(this.bloomPass);
+    this.composer.addPass(new OutputPass());
 
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
     this.resizeObserver.observe(container);
@@ -136,9 +168,16 @@ export class SceneController {
     this.layerStats = layerStats ?? null;
 
     this.orbitRings.rebuild(layout);
+    this.residualArcs.rebuild(layout);
     this.neurons.rebuild(layout);
     this.synapses.rebuild(layout);
     this.pulses.rebuild(layout);
+
+    let maxRingR = 4.0;
+    for (let l = 0; l < layout.layerRadii.length; l++) {
+      if (layout.layerRadii[l]! > maxRingR) maxRingR = layout.layerRadii[l]!;
+    }
+    this.manifoldSurface.setBaseY(-(maxRingR + 3.4));
 
     if (initialSnapshot) {
       this.updateSnapshot(initialSnapshot, layerStats);
@@ -161,9 +200,16 @@ export class SceneController {
     const layout = computeNetworkLayout(this.topology, this.layerSpread);
     this.layout = layout;
     this.orbitRings.rebuild(layout);
+    this.residualArcs.rebuild(layout);
     this.neurons.rebuild(layout);
     this.synapses.rebuild(layout);
     this.pulses.rebuild(layout);
+
+    let maxRingR = 4.0;
+    for (let l = 0; l < layout.layerRadii.length; l++) {
+      if (layout.layerRadii[l]! > maxRingR) maxRingR = layout.layerRadii[l]!;
+    }
+    this.manifoldSurface.setBaseY(-(maxRingR + 3.4));
 
     if (this.lastSnapshot) {
       this.neurons.updateFromSnapshot(this.lastSnapshot);
@@ -224,6 +270,41 @@ export class SceneController {
     this.onFrame = cb;
   }
 
+  public setResidualVisible(visible: boolean): void {
+    this.residualArcs.setVisible(visible);
+  }
+
+  public setManifoldVisible(visible: boolean): void {
+    this.manifoldSurface.setVisible(visible);
+  }
+
+  public isManifoldVisible(): boolean {
+    return this.manifoldSurface.isVisible();
+  }
+
+  public getManifoldResolution(): number {
+    return this.manifoldSurface.resolution;
+  }
+
+  public updateManifoldGrid(grid: Float32Array): void {
+    this.manifoldSurface.updateFromGrid(grid);
+  }
+
+  public setLensMode(mode: SynapseLensMode): void {
+    this.synapses.setLensMode(mode);
+    if (this.lastSnapshot) {
+      this.synapses.updateFromSnapshot(this.lastSnapshot);
+    }
+  }
+
+  public setBloomEnabled(enabled: boolean): void {
+    this.bloomEnabled = enabled;
+  }
+
+  public isBloomEnabled(): boolean {
+    return this.bloomEnabled;
+  }
+
   public resetCamera(): void {
     const radius = this.layout?.boundsRadius ?? 14;
     this.frameCameraToBounds(radius);
@@ -273,6 +354,9 @@ export class SceneController {
 
     this.renderer.setPixelRatio(pixelRatio);
     this.renderer.setSize(width, height);
+    this.composer.setPixelRatio(pixelRatio);
+    this.composer.setSize(width, height);
+    this.bloomPass.setSize(width, height);
 
     this.starfield.setPixelRatio(pixelRatio);
     this.neurons.setPixelRatio(pixelRatio);
@@ -308,7 +392,11 @@ export class SceneController {
       }
 
       this.controls.update();
-      this.renderer.render(this.scene, this.camera);
+      if (this.bloomEnabled) {
+        this.composer.render();
+      } else {
+        this.renderer.render(this.scene, this.camera);
+      }
       this.semanticOverlay.render(
         this.camera,
         this.layout,
@@ -334,10 +422,14 @@ export class SceneController {
     this.controls.dispose();
     this.starfield.dispose();
     this.orbitRings.dispose();
+    this.residualArcs.dispose();
+    this.manifoldSurface.dispose();
     this.neurons.dispose();
     this.synapses.dispose();
     this.pulses.dispose();
     this.semanticOverlay.dispose();
+    this.bloomPass.dispose();
+    this.composer.dispose();
     this.renderer.dispose();
 
     if (this.renderer.domElement.parentNode === this.container) {

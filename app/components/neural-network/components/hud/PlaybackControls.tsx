@@ -12,6 +12,9 @@ export function PlaybackControls() {
   const isPlaying = useSimStore((s) => s.isPlaying);
   const epochsPerSecond = useSimStore((s) => s.epochsPerSecond);
   const layerSizes = useSimStore((s) => s.layerSizes);
+  const datasetId = useSimStore((s) => s.datasetId);
+  const bloomEnabled = useSimStore((s) => s.bloomEnabled);
+  const manifoldEnabled = useSimStore((s) => s.manifoldEnabled);
   const checkpointEpochs = useSimStore((s) => s.checkpointEpochs);
   const activeCheckpointIndex = useSimStore((s) => s.activeCheckpointIndex);
 
@@ -136,6 +139,34 @@ export function PlaybackControls() {
         </div>
 
         <span className="h-3 w-px bg-white/15" />
+
+        {datasetId !== 'shapes' && (
+          <button
+            type="button"
+            onClick={() => useSimStore.getState().bridge?.toggleManifold()}
+            className={`transition-colors ${
+              manifoldEnabled
+                ? 'text-[#74d4e4] hover:text-white'
+                : 'text-zinc-500 hover:text-zinc-300'
+            }`}
+            title="3D Karar Yüzeyi (Manifold Topoğrafisi) Aç/Kapat"
+          >
+            MANIFOLD
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => useSimStore.getState().bridge?.toggleBloom()}
+          className={`transition-colors ${
+            bloomEnabled
+              ? 'text-[#74d4e4] hover:text-white'
+              : 'text-zinc-500 hover:text-zinc-300'
+          }`}
+          title="Optik Bloom (Parlama) Efektini Aç/Kapat"
+        >
+          BLOOM
+        </button>
 
         <button
           type="button"

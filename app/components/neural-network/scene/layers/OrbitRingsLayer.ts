@@ -43,9 +43,10 @@ export class OrbitRingsLayer {
       // Primary grand orbital ring in YZ plane
       this.pushRing(verts, x, 0, 0, rMain, rMain * 0.88, RING_SEGMENTS);
 
-      // Concentric outer echo ring on hidden layers
+      // Concentric outer echo ring + radial degree ticks on hidden layers
       if (l > 0 && l < layerSizes.length - 1) {
         this.pushRing(verts, x, 0, 0, rMain * 1.1, rMain * 0.968, RING_SEGMENTS);
+        this.pushRadialTicks(verts, x, 0, 0, rMain * 1.02, rMain * 0.897, 36);
       }
 
       // Fine cross-axis registration hairlines
@@ -54,7 +55,7 @@ export class OrbitRingsLayer {
       verts.push(x, 0, -axisR * 0.88, x, 0, axisR * 0.88);
     }
 
-    // Interlocking satellite sub-hub circles
+    // Interlocking satellite sub-hub circles + center micro cross-reticles
     for (let h = 0; h < subHubs.length; h++) {
       const hub = subHubs[h]!;
       this.pushRing(
@@ -74,6 +75,14 @@ export class OrbitRingsLayer {
         hub.radiusY * 1.08,
         hub.radiusZ * 1.08,
         SUBHUB_SEGMENTS
+      );
+      // Precision center reticle inside each sub-hub
+      const ret = Math.min(0.28, hub.radiusY * 0.14);
+      verts.push(
+        hub.x, hub.y - ret, hub.z,
+        hub.x, hub.y + ret, hub.z,
+        hub.x, hub.y, hub.z - ret,
+        hub.x, hub.y, hub.z + ret
       );
     }
 
@@ -104,6 +113,33 @@ export class OrbitRingsLayer {
         x,
         cy + Math.cos(a1) * radiusY,
         cz + Math.sin(a1) * radiusZ
+      );
+    }
+  }
+
+  private pushRadialTicks(
+    verts: number[],
+    x: number,
+    cy: number,
+    cz: number,
+    radiusY: number,
+    radiusZ: number,
+    tickCount: number
+  ): void {
+    for (let t = 0; t < tickCount; t++) {
+      const a = (t / tickCount) * Math.PI * 2;
+      const isMajor = t % 9 === 0;
+      const innerScale = isMajor ? 0.97 : 1.0;
+      const outerScale = isMajor ? 1.09 : 1.05;
+      const cosA = Math.cos(a);
+      const sinA = Math.sin(a);
+      verts.push(
+        x,
+        cy + cosA * radiusY * innerScale,
+        cz + sinA * radiusZ * innerScale,
+        x,
+        cy + cosA * radiusY * outerScale,
+        cz + sinA * radiusZ * outerScale
       );
     }
   }

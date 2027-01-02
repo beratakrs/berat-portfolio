@@ -29,10 +29,19 @@ export function ArchitecturePanel() {
   const totalEdges = useSimStore((s) => s.totalEdges);
   const optimizer = useSimStore((s) => s.optimizer);
   const dropoutRate = useSimStore((s) => s.dropoutRate);
+  const residualConnections = useSimStore((s) => s.residualConnections);
+  const l2Regularization = useSimStore((s) => s.l2Regularization);
+  const noiseLevel = useSimStore((s) => s.noiseLevel);
+  const layerStats = useSimStore((s) => s.layerStats);
   const layerSpread = useSimStore((s) => s.layerSpread);
   const mutedCount = useSimStore((s) => s.mutedCount);
 
   const hiddenLayers = layerSizes.slice(1, -1);
+  const hiddenStats = layerStats.slice(1, -1);
+  const maxGradNorm = Math.max(
+    0.001,
+    ...hiddenStats.map((st) => st.meanGradNorm)
+  );
 
   const updateHiddenNeuron = (hiddenIdx: number, delta: number) => {
     const next = [...layerSizes];
@@ -170,6 +179,30 @@ export function ArchitecturePanel() {
         />
       </div>
 
+      {/* Data Noise (for 2D datasets — triggers real Overfitting vs Regularization) */}
+      {datasetId !== 'shapes' && (
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between font-mono text-[9px] tracking-[0.14em] uppercase">
+            <span className="text-zinc-400">NOISE</span>
+            <span className="text-zinc-300 tabular-nums">
+              {Math.round(noiseLevel * 100)}%
+            </span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={0.4}
+            step={0.02}
+            value={noiseLevel}
+            onChange={(e) =>
+              useSimStore.getState().bridge?.setNoiseLevel(Number(e.target.value))
+            }
+            className="fui-slider w-full"
+            aria-label="Veri gürültüsü oranı"
+          />
+        </div>
+      )}
+
       {/* Weight Pruning (Lottery Ticket Explorer) */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between font-mono text-[9px] tracking-[0.14em] uppercase">
@@ -239,6 +272,95 @@ export function ArchitecturePanel() {
           </div>
         </div>
       </div>
+
+      {/* L2 Weight Decay & Residual Skip Connections */}
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[9px] tracking-[0.14em] text-zinc-400 uppercase">
+            L2 DECAY
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              useSimStore.getState().bridge?.toggleResidualConnections()
+            }
+            disabled={hiddenLayers.length < 3}
+            title="Katmanlar arası Residual/Skip atlama bağlantıları (L → L+2)"
+            className={`px-1.5 py-[1px] font-mono text-[8.5px] tracking-wider uppercase transition-colors disabled:opacity-30 ${
+              residualConnections
+                ? 'bg-[#74d4e4] font-semibold text-black'
+                : 'border border-white/20 text-zinc-400 hover:border-[#74d4e4] hover:text-white'
+            }`}
+          >
+            RES {residualConnections ? 'ON' : 'OFF'}
+          </button>
+        </div>
+        <div className="grid grid-cols-4 border border-white/15">
+          {[
+            { val: 0, label: '0' },
+            { val: 0.0001, label: '1e-4' },
+            { val: 0.001, label: '1e-3' },
+            { val: 0.01, label: '1e-2' },
+          ].map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() =>
+                useSimStore.getState().bridge?.setL2Regularization(item.val)
+              }
+              className={`py-1 font-mono text-[8.5px] transition-colors ${
+                Math.abs(l2Regularization - item.val) < 1e-6
+                  ? 'bg-white font-semibold text-black'
+                  : 'text-zinc-400 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Layer Gradient Flow & Dead ReLU Diagnostics */}
+      {hiddenStats.length > 0 && (
+        <div className="flex flex-col gap-1 border-t border-white/10 pt-2">
+          <div className="flex items-center justify-between font-mono text-[9px] tracking-[0.14em] uppercase">
+            <span className="text-zinc-400">GRAD FLOW</span>
+            <span className="text-[8px] text-zinc-500">DIAG</span>
+          </div>
+          <div className="flex flex-col gap-1">
+            {hiddenStats.map((st, idx) => {
+              const barPct = Math.min(100, (st.meanGradNorm / maxGradNorm) * 100);
+              const isDeadWarn = st.deadNeuronRatio > 0.3;
+              const isVanishing = st.meanGradNorm > 0 && st.meanGradNorm < 0.0005;
+              return (
+                <div
+                  key={st.layerIndex}
+                  className="flex items-center gap-1.5 font-mono text-[8.5px]"
+                >
+                  <span className="w-5 text-zinc-500">H{idx + 1}</span>
+                  <div className="h-[4px] flex-1 bg-white/10">
+                    <div
+                      className={`h-full transition-all ${
+                        isDeadWarn || isVanishing ? 'bg-rose-400' : 'bg-[#74d4e4]'
+                      }`}
+                      style={{ width: `${Math.max(4, barPct)}%` }}
+                    />
+                  </div>
+                  <span
+                    className={`w-12 text-right tabular-nums ${
+                      isDeadWarn ? 'text-rose-400' : 'text-zinc-400'
+                    }`}
+                  >
+                    {isDeadWarn
+                      ? `D:${Math.round(st.deadNeuronRatio * 100)}%`
+                      : st.meanGradNorm.toFixed(3)}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {mutedCount > 0 && (
         <button
